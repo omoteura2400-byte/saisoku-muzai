@@ -1247,6 +1247,7 @@
       let recordsTab = "normal"; // "normal" | "endless"
       let rafId = null;
       let countdownStartTime = 0;
+      let currentCountdownMs = COUNTDOWN_MS;
       let inputStartTime = 0;
       let typedBuffer = "";
       let keystrokeCount = 0;
@@ -1508,24 +1509,38 @@
         hudTotalEl.textContent = `${formatSeconds(endlessTotalMs, 3)} 秒`;
       }
 
+      function getNextCountdownMs() {
+        if (playMode === "endless" && endlessClearCount >= 3) {
+          // 1.00s to 3.00s inclusive in 0.01s increments
+          return 1000 + Math.floor(Math.random() * 201) * 10;
+        }
+        return COUNTDOWN_MS;
+      }
+
       function startCountdownRound() {
         stopAnimationLoop();
         state = "countdown";
         typedBuffer = "";
         keystrokeCount = 0;
         prefixTimestamps = [null, null, null, null];
+        currentCountdownMs = getNextCountdownMs();
 
         if (playMode === "endless") {
           endlessHudEl.classList.remove("hidden");
           updateEndlessHud();
+          const isRandomInterval = endlessClearCount >= 3;
           phaseLabelEl.textContent =
             endlessClearCount === 0
               ? "エンドレス：ラウンド 1 準備中"
-              : `クリア！次のラウンド ${endlessClearCount + 1} まで`;
+              : isRandomInterval
+                ? `クリア！ラウンド ${endlessClearCount + 1}（ランダム間隔）`
+                : `クリア！次のラウンド ${endlessClearCount + 1} まで`;
           practiceHintEl.textContent =
             endlessLastRoundMs !== null
-              ? `直前ラウンド：${formatSeconds(endlessLastRoundMs, 3)} 秒（誤入力すると即終了！）`
-              : "0.00秒になったら開始（誤入力をすると即終了になります！）";
+              ? isRandomInterval
+                ? `直前ラウンド：${formatSeconds(endlessLastRoundMs, 3)} 秒（1〜3秒ランダム間隔・ミス即終了！）`
+                : `直前ラウンド：${formatSeconds(endlessLastRoundMs, 3)} 秒（誤入力すると即終了！）`
+              : "0.00秒になったら開始（4回目以降は1〜3秒ランダム／ミス即終了！）";
         } else {
           endlessHudEl.classList.add("hidden");
           phaseLabelEl.textContent = "カウントダウン中";
@@ -1534,7 +1549,7 @@
 
         phaseLabelEl.className = "phase-label countdown";
         timerDisplayEl.className = "timer-display countdown";
-        timerValueEl.textContent = "3.00";
+        timerValueEl.textContent = (currentCountdownMs / 1000).toFixed(2);
         progressBarEl.className = "progress-bar";
         progressBarEl.style.transform = "scaleX(1)";
         btnRetryEl.classList.add("hidden");
@@ -1565,7 +1580,7 @@
         if (state !== "countdown") return;
 
         const elapsed = now - countdownStartTime;
-        const remaining = COUNTDOWN_MS - elapsed;
+        const remaining = currentCountdownMs - elapsed;
 
         if (remaining <= 0) {
           beginInputPhase(now);
@@ -1573,7 +1588,7 @@
         }
 
         timerValueEl.textContent = (remaining / 1000).toFixed(2);
-        const ratio = Math.max(0, Math.min(1, remaining / COUNTDOWN_MS));
+        const ratio = Math.max(0, Math.min(1, remaining / currentCountdownMs));
         progressBarEl.style.transform = `scaleX(${ratio})`;
         rafId = requestAnimationFrame(tickCountdown);
       }
