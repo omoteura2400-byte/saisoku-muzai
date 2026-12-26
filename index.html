@@ -885,10 +885,13 @@
 
     .endless-fail-note {
       font-size: 0.9rem;
+      line-height: 1.7;
+      white-space: pre-line;
+      text-align: left;
       color: #fca5a5;
       background: rgba(239, 68, 68, 0.12);
       border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 8px 14px;
+      padding: 10px 16px;
       border-radius: 12px;
     }
 
@@ -3004,6 +3007,7 @@
       let endlessClearCount = 0;
       let endlessTotalMs = 0;
       let endlessRounds = [];
+      let endlessMisses = [];
       let endlessLastRoundMs = null;
       let endlessMissStartTime = 0;
 
@@ -3719,6 +3723,7 @@
         endlessClearCount = 0;
         endlessTotalMs = 0;
         endlessRounds = [];
+        endlessMisses = [];
         endlessLastRoundMs = null;
 
         startCountdownRound();
@@ -3932,6 +3937,7 @@
       function handleEndlessMistake(expectedLabel, pressedLabel) {
         endlessLives = Math.max(0, endlessLives - 1);
         endlessStreak = 0;
+        endlessMisses.push(`ラウンド ${endlessRoundNumber} で誤入力（〇${expectedLabel} / ×${pressedLabel}）`);
         updateEndlessHud();
         updateEndlessStreakDisplay();
 
@@ -3969,7 +3975,10 @@
 
         const course = getCourse(currentCourseId);
         const inheritedTags = normalizeTags(carryOverTags);
-        const failReason = `ラウンド ${endlessRoundNumber} で誤入力（〇${expectedLabel} / ×${pressedLabel}）`;
+        const failReason =
+          endlessMisses.length > 0
+            ? endlessMisses.join("\n")
+            : `ラウンド ${endlessRoundNumber} で誤入力（〇${expectedLabel} / ×${pressedLabel}）`;
         const { id: savedId, score, rank, total, isNewRecord } = addEndlessRecord(
           endlessClearCount,
           endlessTotalMs,
@@ -4045,8 +4054,9 @@
 
         const meta = document.createElement("div");
         meta.className = "detail-meta";
+        meta.style.whiteSpace = "pre-line";
         const avg = record.clearCount > 0 ? formatSeconds(record.totalTimeMs / record.clearCount, 3) : "--";
-        meta.textContent = `1回平均：${avg} 秒${record.failReason ? ` ／ ${record.failReason}` : ""}`;
+        meta.textContent = `1回平均：${avg} 秒${record.failReason ? `\n${record.failReason}` : ""}`;
         td.appendChild(meta);
 
         return td;
