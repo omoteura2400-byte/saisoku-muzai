@@ -314,8 +314,92 @@
       gap: 14px;
       width: 100%;
       justify-content: center;
+      align-items: flex-start;
       flex-wrap: wrap;
       margin-top: 8px;
+    }
+
+    .endless-btn-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-help {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: help;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-help:hover,
+    .btn-help:focus-visible {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: #fbbf24;
+      transform: scale(1.08);
+      outline: none;
+    }
+
+    .help-popup {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-4px);
+      width: 248px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      color: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.55;
+      text-align: left;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      z-index: 30;
+    }
+
+    .help-popup::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      background: #0f172a;
+      border-top: 1px solid rgba(251, 191, 36, 0.42);
+      border-left: 1px solid rgba(251, 191, 36, 0.42);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .help-wrap:hover .help-popup,
+    .help-wrap:focus-within .help-popup {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
     }
 
     .btn {
@@ -1037,7 +1121,15 @@
 
       <div class="button-group">
         <button id="btn-start" class="btn btn-primary" type="button">はじめる</button>
-        <button id="btn-endless" class="btn btn-endless" type="button">エンドレス</button>
+        <div class="endless-btn-slot">
+          <button id="btn-endless" class="btn btn-endless" type="button">エンドレス</button>
+          <div class="help-wrap">
+            <button id="btn-endless-help" class="btn-help" type="button" aria-label="エンドレスモードの説明" aria-describedby="endless-help-popup">？</button>
+            <div id="endless-help-popup" class="help-popup" role="tooltip">
+              誤入力で即終了の連続モード。1〜3回目は3秒間隔、4回目以降は1〜3秒のランダム間隔になります。
+            </div>
+          </div>
+        </div>
         <button id="btn-records" class="btn btn-secondary" type="button">記録</button>
       </div>
     </section>
