@@ -3006,6 +3006,7 @@
       let endlessStreak = 0;
       let endlessClearCount = 0;
       let endlessTotalMs = 0;
+      let endlessScore = 0;
       let endlessRounds = [];
       let endlessMisses = [];
       let endlessLastRoundMs = null;
@@ -3364,30 +3365,57 @@
         }
       }
 
-      function computeEndlessScore(clearCount, totalTimeMs) {
+      function computeEndlessRoundScore(roundTimeMs, streak = 1) {
+        if (typeof roundTimeMs !== "number" || !Number.isFinite(roundTimeMs) || roundTimeMs <= 0) {
+          return 0;
+        }
+        const sec = roundTimeMs / 1000;
+        // Smooth exponential curve passing exactly through (1.0s -> 1,000), (0.5s -> 10,000), (0.1s -> 100,000)
+        const expVal = 5.401146563576902 - 2.4011465635769023 * Math.pow(sec, 0.7771155935958767);
+        const baseScore = Math.max(1, Math.round(Math.pow(10, expVal)));
+        const streakMultiplier = 1 + 0.1 * Math.max(0, (streak || 1) - 1);
+        return Math.max(1, Math.round(baseScore * streakMultiplier));
+      }
+
+      function computeEndlessScore(clearCount, totalTimeMs, rounds = null) {
+        if (Array.isArray(rounds) && rounds.length > 0) {
+          let sum = 0;
+          let inferredStreak = 0;
+          let prevRoundNum = null;
+          rounds.forEach((r) => {
+            if (!r || typeof r.timeMs !== "number" || !Number.isFinite(r.timeMs) || r.timeMs <= 0) {
+              return;
+            }
+            let streakForRound;
+            if (typeof r.streak === "number" && Number.isFinite(r.streak) && r.streak >= 1) {
+              streakForRound = Math.floor(r.streak);
+            } else if (typeof r.round === "number" && Number.isFinite(r.round)) {
+              inferredStreak = prevRoundNum !== null && r.round === prevRoundNum + 1 ? inferredStreak + 1 : 1;
+              prevRoundNum = r.round;
+              streakForRound = inferredStreak;
+            } else {
+              inferredStreak += 1;
+              streakForRound = inferredStreak;
+            }
+            sum += computeEndlessRoundScore(r.timeMs, streakForRound);
+          });
+          return sum;
+        }
+
         if (!clearCount || clearCount <= 0 || !totalTimeMs || totalTimeMs <= 0) {
           return 0;
         }
-        const avgSec = (totalTimeMs / 1000) / clearCount;
-        if (avgSec <= 0) return 0;
-
-        // 1-4 clears: smooth 40,000pt tiers so <=4 clears never beat (clearCount + 1)
-        if (clearCount <= 4) {
-          const speedBonus = Math.min(
-            39999,
-            Math.max(1, Math.round(39999 / (1 + Math.pow(avgSec / 0.5, 2))))
-          );
-          return (clearCount - 1) * 40000 + speedBonus;
+        const avgMs = totalTimeMs / clearCount;
+        if (avgMs <= 0) return 0;
+        let sum = 0;
+        for (let s = 1; s <= clearCount; s++) {
+          sum += computeEndlessRoundScore(avgMs, s);
         }
-
-        // 5+ clears: strongly speed-weighted so -0.05s beats +10 clears across all N>=5
-        const clearFactor = 1 + 0.025 * (clearCount - 5);
-        const speedScore = 40000 * clearFactor * Math.exp(-5.2 * (avgSec - 0.5));
-        return 160000 + Math.max(1, Math.round(speedScore));
+        return sum;
       }
 
       function getRecordScore(record) {
-        return computeEndlessScore(record.clearCount, record.totalTimeMs);
+        return computeEndlessScore(record.clearCount, record.totalTimeMs, record.rounds);
       }
 
       function formatScore(score) {
@@ -3418,7 +3446,7 @@
         const prevRecentList = loadRecentEndlessRecords(course.id);
         const prevTotalCount = loadTotalCount("endless", course.id);
         const prevBest = prevBestList.length > 0 ? sortEndlessRecordsBestFirst(prevBestList)[0] : null;
-        const score = computeEndlessScore(clearCount, totalTimeMs);
+        const score = computeEndlessScore(clearCount, totalTimeMs, rounds);
 
         const entry = {
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -3610,8 +3638,7 @@
 
       function updateEndlessHud() {
         if (hudScoreEl) {
-          const currentScore = computeEndlessScore(endlessClearCount, endlessTotalMs);
-          hudScoreEl.textContent = `${formatScore(currentScore)} pt`;
+          hudScoreEl.textContent = `${formatScore(endlessScore)} pt`;
         }
         if (hudLivesEl) {
           hudLivesEl.setAttribute("aria-label", `残りライフ ${endlessLives} / ${ENDLESS_MAX_LIVES}`);
@@ -3722,6 +3749,7 @@
         endlessStreak = 0;
         endlessClearCount = 0;
         endlessTotalMs = 0;
+        endlessScore = 0;
         endlessRounds = [];
         endlessMisses = [];
         endlessLastRoundMs = null;
@@ -3912,8 +3940,17 @@
         endlessClearCount += 1;
         endlessStreak += 1;
         endlessTotalMs += roundMs;
+        const roundScore = computeEndlessRoundScore(roundMs, endlessStreak);
+        endlessScore += roundScore;
         endlessLastRoundMs = roundMs;
-        endlessRounds.push({ round: endlessRoundNumber, timeMs: roundMs, splitsMs, year: enteredYear });
+        endlessRounds.push({
+          round: endlessRoundNumber,
+          timeMs: roundMs,
+          streak: endlessStreak,
+          score: roundScore,
+          splitsMs,
+          year: enteredYear
+        });
         endlessRoundNumber += 1;
         startCountdownRound();
       }
