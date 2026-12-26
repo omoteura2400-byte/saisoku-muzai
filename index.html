@@ -3140,7 +3140,18 @@
         }
         const avgSec = (totalTimeMs / 1000) / clearCount;
         if (avgSec <= 0) return 0;
-        return Math.round((Math.sqrt(clearCount) / Math.pow(avgSec, 3)) * 10000);
+
+        // 1-4 clears: strictly tiered bands so <=4 clears can never beat (clearCount + 1)
+        if (clearCount <= 4) {
+          const speedBonus = Math.min(
+            9999,
+            Math.max(1, Math.round(9999 / (1 + Math.pow(avgSec / 0.5, 2))))
+          );
+          return (clearCount - 1) * 10000 + speedBonus;
+        }
+
+        // 5+ clears: guaranteed above 4-clear max (39,999) + speed-weighted formula
+        return 40000 + Math.round((Math.sqrt(clearCount) / Math.pow(avgSec, 3)) * 10000);
       }
 
       function getRecordScore(record) {
@@ -3658,7 +3669,10 @@
         endlessResultScoreEl.textContent = formatScore(score);
         if (endlessClearCount > 0 && endlessTotalMs > 0) {
           const avgSecText = formatSeconds(endlessTotalMs / endlessClearCount, 3);
-          endlessScoreFormulaEl.textContent = `√${endlessClearCount}回 ÷ (平均 ${avgSecText}秒)³ × 10000`;
+          endlessScoreFormulaEl.textContent =
+            endlessClearCount <= 4
+              ? `${endlessClearCount}回クリア（平均 ${avgSecText}秒・5回以上で本格スコア解放）`
+              : `40,000 + √${endlessClearCount}回 ÷ (平均 ${avgSecText}秒)³ × 10000`;
         } else {
           endlessScoreFormulaEl.textContent = "クリアなし（0回）";
         }
@@ -4070,7 +4084,7 @@
           if (sortedList.length === 0) {
             recordsSubtitleEl.textContent =
               totalCount === 0
-                ? `${course.name}（${course.rangeLabel}）スコアが高い順（√クリア回数 ÷ 平均秒数³ × 10000）に表示します`
+                ? `${course.name}（${course.rangeLabel}）スコアが高い順に表示します（4回以下は回数優先・5回以上は速度重視）`
                 : "絞り込み条件に一致する記録がありません";
             recordsTableEl.style.display = "none";
             recordsEmptyEl.style.display = "block";
