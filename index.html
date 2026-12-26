@@ -577,6 +577,12 @@
       border: 1px solid rgba(34, 197, 94, 0.45);
     }
 
+    .phase-label.miss {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
     .timer-display {
       font-size: 4.8rem;
       font-weight: 900;
@@ -627,35 +633,159 @@
     }
 
     .practice-hint {
-      min-height: 1.4em;
+      min-height: 1.6em;
       font-size: 0.9rem;
       color: var(--text-muted);
     }
 
+    .practice-hint.endless-streak {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+    }
+
     .endless-hud {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
       width: 100%;
-      max-width: 560px;
+      max-width: 480px;
     }
 
     .endless-hud .stat-card {
-      padding: 10px 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
     .endless-hud .stat-card.score-card {
-      border-color: rgba(251, 191, 36, 0.42);
-      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.09);
     }
 
     .endless-hud .stat-card.score-card .stat-value {
       color: var(--gold);
+      font-size: 1.65rem;
+      line-height: 1.15;
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.28);
     }
 
-    .endless-hud .stat-value {
-      font-size: 1.05rem;
-      white-space: nowrap;
+    .endless-hud .stat-card.life-card {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.07);
+    }
+
+    .life-hearts {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .life-heart {
+      font-size: 1.75rem;
+      line-height: 1;
+      transition: transform 0.22s ease, color 0.22s ease, opacity 0.22s ease, filter 0.22s ease;
+      user-select: none;
+    }
+
+    .life-heart.alive {
+      color: #fb7185;
+      filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.55));
+    }
+
+    .life-heart.lost {
+      color: rgba(148, 163, 184, 0.22);
+      transform: scale(0.84);
+      filter: none;
+    }
+
+    /* Miss overlay with mosquito-coil red circle */
+    #screen-practice {
+      position: relative;
+    }
+
+    #screen-practice .phase-label,
+    #screen-practice .endless-hud {
+      position: relative;
+      z-index: 30;
+    }
+
+    .miss-overlay {
+      position: absolute;
+      inset: 0;
+      padding-top: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 17, 32, 0.72);
+      backdrop-filter: blur(3px);
+      border-radius: 20px;
+      z-index: 25;
+      pointer-events: none;
+      animation: missOverlayIn 0.14s ease-out;
+    }
+
+    @keyframes missOverlayIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .miss-coil-box {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .miss-coil-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .miss-coil-track {
+      fill: rgba(15, 23, 42, 0.72);
+      stroke: rgba(239, 68, 68, 0.16);
+      stroke-width: 11;
+    }
+
+    .miss-coil-ring {
+      fill: none;
+      stroke: #ef4444;
+      stroke-width: 11;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.7));
+    }
+
+    .miss-coil-ember {
+      fill: #fef08a;
+      stroke: #f97316;
+      stroke-width: 3;
+      filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.95));
+    }
+
+    .miss-overlay-text {
+      position: relative;
+      z-index: 2;
+      font-size: 3.1rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #ff4d4f;
+      text-shadow:
+        0 2px 0 rgba(127, 29, 29, 0.95),
+        0 0 26px rgba(239, 68, 68, 0.65);
+      user-select: none;
     }
 
     .typed-box.miss-flash {
@@ -1823,7 +1953,15 @@
       }
 
       .endless-hud {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: 1.2fr 1fr;
+      }
+
+      .endless-hud .stat-card.score-card .stat-value {
+        font-size: 1.35rem;
+      }
+
+      .life-heart {
+        font-size: 1.45rem;
       }
 
       .splits-grid,
@@ -1954,7 +2092,7 @@
           <div class="help-wrap">
             <button id="btn-endless-help" class="btn-help" type="button" aria-label="エンドレスモードの説明" aria-describedby="endless-help-popup">？</button>
             <div id="endless-help-popup" class="help-popup" role="tooltip">
-              誤入力で即終了の連続モード。1〜3回目は3秒間隔、4回目以降は0.5〜2秒のランダム間隔になります。
+              ライフ3つの連続モード（3回ミスで終了）。1〜3回目は3秒間隔、4回目以降はランダム間隔になります。
             </div>
           </div>
         </div>
@@ -1993,21 +2131,35 @@
       <div id="phase-label" class="phase-label countdown">カウントダウン中</div>
 
       <div id="endless-hud" class="endless-hud hidden" aria-label="エンドレス進行状況">
-        <div class="stat-card">
-          <div class="stat-label">現在ラウンド</div>
-          <div class="stat-value" id="hud-round">1</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">連続クリア</div>
-          <div class="stat-value" id="hud-clears">0 回</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">合計タイム</div>
-          <div class="stat-value" id="hud-total">0.000 秒</div>
-        </div>
         <div class="stat-card score-card">
           <div class="stat-label">現在スコア</div>
           <div class="stat-value" id="hud-score">0 pt</div>
+        </div>
+        <div class="stat-card life-card" aria-label="残りライフ">
+          <div class="stat-label">ライフ</div>
+          <div class="life-hearts" id="hud-lives" aria-live="polite">
+            <span class="life-heart alive" aria-hidden="true">♥</span>
+            <span class="life-heart alive" aria-hidden="true">♥</span>
+            <span class="life-heart alive" aria-hidden="true">♥</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="endless-miss-overlay" class="miss-overlay hidden" role="status" aria-live="assertive" aria-label="ミス">
+        <div class="miss-coil-box">
+          <svg class="miss-coil-svg" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="miss-coil-track" cx="110" cy="110" r="92"></circle>
+            <circle
+              id="miss-coil-ring"
+              class="miss-coil-ring"
+              cx="110"
+              cy="110"
+              r="92"
+              transform="rotate(-90 110 110)"
+            ></circle>
+            <circle id="miss-coil-ember" class="miss-coil-ember" cx="110" cy="18" r="7"></circle>
+          </svg>
+          <span class="miss-overlay-text">ミス！</span>
         </div>
       </div>
 
@@ -2055,7 +2207,7 @@
 
         <div class="endless-result-metrics">
           <div class="metric-box">
-            <div class="metric-label">連続クリア回数</div>
+            <div class="metric-label">クリア回数</div>
             <div class="metric-value"><span id="endless-result-clears">0</span><span class="metric-unit">回</span></div>
           </div>
           <div class="metric-box">
@@ -2237,10 +2389,25 @@
       const STORAGE_KEY = "key_trainer_1986_enter_records_v1";
       const GENDAI_STORAGE_KEY = "key_trainer_gendai_records_v1";
       const SENJICHU_STORAGE_KEY = "key_trainer_senjichu_records_v1";
-      const ENDLESS_STORAGE_KEY = "key_trainer_1986_enter_endless_v1";
-      const GENDAI_ENDLESS_STORAGE_KEY = "key_trainer_gendai_endless_v1";
-      const SENJICHU_ENDLESS_STORAGE_KEY = "key_trainer_senjichu_endless_v1";
+      const ENDLESS_STORAGE_KEY = "key_trainer_1986_enter_endless_v2";
+      const GENDAI_ENDLESS_STORAGE_KEY = "key_trainer_gendai_endless_v2";
+      const SENJICHU_ENDLESS_STORAGE_KEY = "key_trainer_senjichu_endless_v2";
+      const LEGACY_ENDLESS_KEYS = [
+        "key_trainer_1986_enter_endless_v1",
+        "key_trainer_1986_enter_endless_v1_recent_v1",
+        "key_trainer_1986_enter_endless_v1_count_v1",
+        "key_trainer_gendai_endless_v1",
+        "key_trainer_gendai_endless_v1_recent_v1",
+        "key_trainer_gendai_endless_v1_count_v1",
+        "key_trainer_senjichu_endless_v1",
+        "key_trainer_senjichu_endless_v1_recent_v1",
+        "key_trainer_senjichu_endless_v1_count_v1"
+      ];
       const COUNTDOWN_MS = 3000;
+      const ENDLESS_MAX_LIVES = 3;
+      const ENDLESS_MISS_MS = 1500;
+      const MISS_COIL_RADIUS = 92;
+      const MISS_COIL_CIRCUMFERENCE = 2 * Math.PI * MISS_COIL_RADIUS;
       const TOP_LIMIT = 100;
       const TARGET_TEXT = "1986";
       const MAX_INPUT_LENGTH = 32;
@@ -2389,10 +2556,11 @@
 
       const phaseLabelEl = document.getElementById("phase-label");
       const endlessHudEl = document.getElementById("endless-hud");
-      const hudRoundEl = document.getElementById("hud-round");
-      const hudClearsEl = document.getElementById("hud-clears");
-      const hudTotalEl = document.getElementById("hud-total");
       const hudScoreEl = document.getElementById("hud-score");
+      const hudLivesEl = document.getElementById("hud-lives");
+      const endlessMissOverlayEl = document.getElementById("endless-miss-overlay");
+      const missCoilRingEl = document.getElementById("miss-coil-ring");
+      const missCoilEmberEl = document.getElementById("miss-coil-ember");
       const timerDisplayEl = document.getElementById("timer-display");
       const timerValueEl = document.getElementById("timer-value");
       const progressBarEl = document.getElementById("progress-bar");
@@ -2761,10 +2929,14 @@
       }
 
       // Endless mode session state
+      let endlessRoundNumber = 1;
+      let endlessLives = ENDLESS_MAX_LIVES;
+      let endlessStreak = 0;
       let endlessClearCount = 0;
       let endlessTotalMs = 0;
       let endlessRounds = [];
       let endlessLastRoundMs = null;
+      let endlessMissStartTime = 0;
 
       let lastSavedRecordIds = { muzai: null, gendai: null, senjichu: null };
       let lastSavedEndlessIds = { muzai: null, gendai: null, senjichu: null };
@@ -2789,6 +2961,17 @@
       }
 
       storageAvailable = checkStorageAvailable();
+
+      // Clear all legacy v1 endless mode records (normal mode records remain intact)
+      if (storageAvailable) {
+        LEGACY_ENDLESS_KEYS.forEach((key) => {
+          try {
+            localStorage.removeItem(key);
+          } catch {
+            // ignore
+          }
+        });
+      }
 
       // Persistence helpers (Best 100 and Recent 100 stored separately)
       function filterValidNormalRecords(parsed) {
@@ -3274,6 +3457,7 @@
 
       function renderHome() {
         stopAnimationLoop();
+        hideEndlessMissOverlay();
         state = "home";
         carryOverTags = [];
         const muzaiRecords = loadRecords("muzai");
@@ -3301,12 +3485,13 @@
 
       function renderModeSelect(mode = "normal") {
         stopAnimationLoop();
+        hideEndlessMissOverlay();
         state = "modeSelect";
         pendingSelectMode = mode === "endless" ? "endless" : "normal";
         if (pendingSelectMode === "endless") {
           modeSelectBadgeEl.textContent = "ENDLESS MODE";
           modeSelectTitleEl.textContent = "エンドレス：コースを選択";
-          modeSelectSubtitleEl.textContent = "誤入力で即終了！挑戦する時代を選んでください";
+          modeSelectSubtitleEl.textContent = "ライフ3つで連続挑戦！挑戦する時代を選んでください";
         } else {
           modeSelectBadgeEl.textContent = "NORMAL MODE";
           modeSelectTitleEl.textContent = "ノーマル：コースを選択";
@@ -3349,25 +3534,71 @@
       }
 
       function updateEndlessHud() {
-        hudRoundEl.textContent = `${endlessClearCount + 1}`;
-        hudClearsEl.textContent = `${endlessClearCount} 回`;
-        hudTotalEl.textContent = `${formatSeconds(endlessTotalMs, 3)} 秒`;
         if (hudScoreEl) {
           const currentScore = computeEndlessScore(endlessClearCount, endlessTotalMs);
           hudScoreEl.textContent = `${formatScore(currentScore)} pt`;
         }
+        if (hudLivesEl) {
+          hudLivesEl.setAttribute("aria-label", `残りライフ ${endlessLives} / ${ENDLESS_MAX_LIVES}`);
+          const hearts = hudLivesEl.querySelectorAll(".life-heart");
+          if (hearts.length === ENDLESS_MAX_LIVES) {
+            hearts.forEach((h, idx) => {
+              const alive = idx < endlessLives;
+              h.classList.toggle("alive", alive);
+              h.classList.toggle("lost", !alive);
+            });
+          } else {
+            hudLivesEl.innerHTML = "";
+            for (let i = 0; i < ENDLESS_MAX_LIVES; i++) {
+              const span = document.createElement("span");
+              span.className = `life-heart ${i < endlessLives ? "alive" : "lost"}`;
+              span.setAttribute("aria-hidden", "true");
+              span.textContent = "♥";
+              hudLivesEl.appendChild(span);
+            }
+          }
+        }
+      }
+
+      function updateEndlessStreakDisplay() {
+        practiceHintEl.className = "practice-hint endless-streak";
+        practiceHintEl.textContent = endlessStreak >= 1 ? `${endlessStreak}連続クリア！` : "";
+      }
+
+      function hideEndlessMissOverlay() {
+        if (endlessMissOverlayEl) {
+          endlessMissOverlayEl.classList.add("hidden");
+        }
+      }
+
+      function setMissCoilProgress(progress) {
+        const clamped = Math.max(0, Math.min(1, progress));
+        if (missCoilRingEl) {
+          missCoilRingEl.style.strokeDasharray = `${MISS_COIL_CIRCUMFERENCE.toFixed(2)}`;
+          missCoilRingEl.style.strokeDashoffset = `${(MISS_COIL_CIRCUMFERENCE * clamped).toFixed(2)}`;
+        }
+        if (missCoilEmberEl) {
+          // Move ember clockwise from 12 o'clock (-PI/2) as the coil burns away
+          const angle = -Math.PI / 2 + clamped * Math.PI * 2;
+          const cx = 110 + MISS_COIL_RADIUS * Math.cos(angle);
+          const cy = 110 + MISS_COIL_RADIUS * Math.sin(angle);
+          missCoilEmberEl.setAttribute("cx", cx.toFixed(2));
+          missCoilEmberEl.setAttribute("cy", cy.toFixed(2));
+          missCoilEmberEl.style.opacity = clamped >= 0.99 ? "0" : "1";
+        }
       }
 
       function getNextCountdownMs() {
-        if (playMode === "endless" && endlessClearCount >= 3) {
-          // 0.50s to 2.00s inclusive in 0.01s increments
-          return 500 + Math.floor(Math.random() * 151) * 10;
+        if (playMode === "endless" && endlessRoundNumber >= 4) {
+          // 0.50s to 3.00s inclusive in 0.01s increments
+          return 500 + Math.floor(Math.random() * 251) * 10;
         }
         return COUNTDOWN_MS;
       }
 
       function startCountdownRound() {
         stopAnimationLoop();
+        hideEndlessMissOverlay();
         state = "countdown";
         typedBuffer = "";
         keystrokeCount = 0;
@@ -3378,17 +3609,12 @@
         if (playMode === "endless") {
           endlessHudEl.classList.remove("hidden");
           updateEndlessHud();
-          phaseLabelEl.textContent =
-            endlessClearCount === 0
-              ? `エンドレス（${course.name}）：ラウンド 1 準備中`
-              : `クリア！次のラウンド ${endlessClearCount + 1} まで`;
-          practiceHintEl.textContent =
-            endlessLastRoundMs !== null
-              ? `直前ラウンド：${formatSeconds(endlessLastRoundMs, 3)} 秒（誤入力すると即終了！）`
-              : `0.00秒になったら開始（${course.rangeLabel}／誤入力で即終了！）`;
+          phaseLabelEl.textContent = `ラウンド${endlessRoundNumber}`;
+          updateEndlessStreakDisplay();
         } else {
           endlessHudEl.classList.add("hidden");
           phaseLabelEl.textContent = `${course.name}（${course.rangeLabel}）：カウントダウン中`;
+          practiceHintEl.className = "practice-hint";
           practiceHintEl.textContent = course.hintCountdown;
         }
 
@@ -3413,12 +3639,16 @@
           document.activeElement.blur();
         }
         ensureAudioContext();
+        hideEndlessMissOverlay();
 
         playMode = mode;
         currentCourseId = getCourse(courseId).id;
         if (!keepCarryTags) {
           carryOverTags = [];
         }
+        endlessRoundNumber = 1;
+        endlessLives = ENDLESS_MAX_LIVES;
+        endlessStreak = 0;
         endlessClearCount = 0;
         endlessTotalMs = 0;
         endlessRounds = [];
@@ -3455,10 +3685,11 @@
         playGoSound();
         const course = getCourse(currentCourseId);
         if (playMode === "endless") {
-          phaseLabelEl.textContent = `${course.name} ラウンド ${endlessClearCount + 1} スタート！（ミス即終了）`;
-          practiceHintEl.textContent = course.hintEndlessActive;
+          phaseLabelEl.textContent = `ラウンド${endlessRoundNumber}`;
+          updateEndlessStreakDisplay();
         } else {
           phaseLabelEl.textContent = `${course.name}：スタート！入力してください`;
+          practiceHintEl.className = "practice-hint";
           practiceHintEl.textContent = course.hintActive;
         }
 
@@ -3606,20 +3837,68 @@
         const roundMs = Math.max(0, finishTime - inputStartTime);
         const splitsMs = computeSplitsMs(finishTime);
         endlessClearCount += 1;
+        endlessStreak += 1;
         endlessTotalMs += roundMs;
         endlessLastRoundMs = roundMs;
-        endlessRounds.push({ timeMs: roundMs, splitsMs, year: enteredYear });
+        endlessRounds.push({ round: endlessRoundNumber, timeMs: roundMs, splitsMs, year: enteredYear });
+        endlessRoundNumber += 1;
         startCountdownRound();
+      }
+
+      function tickEndlessMiss(now) {
+        if (state !== "miss") return;
+        const elapsed = now - endlessMissStartTime;
+        const progress = Math.max(0, Math.min(1, elapsed / ENDLESS_MISS_MS));
+        setMissCoilProgress(progress);
+
+        if (elapsed >= ENDLESS_MISS_MS) {
+          hideEndlessMissOverlay();
+          endlessRoundNumber += 1;
+          startCountdownRound();
+          return;
+        }
+
+        rafId = requestAnimationFrame(tickEndlessMiss);
+      }
+
+      function handleEndlessMistake(expectedLabel, pressedLabel) {
+        endlessLives = Math.max(0, endlessLives - 1);
+        endlessStreak = 0;
+        updateEndlessHud();
+        updateEndlessStreakDisplay();
+
+        if (endlessLives <= 0) {
+          finishEndlessRun(expectedLabel, pressedLabel);
+          return;
+        }
+
+        // Remaining lives > 0: stop input, show big "ミス！" with 1.5s mosquito-coil red ring, then advance to next round
+        playEndlessFailSound();
+        stopAnimationLoop();
+        state = "miss";
+        phaseLabelEl.textContent = `ラウンド${endlessRoundNumber}`;
+        phaseLabelEl.className = "phase-label miss";
+        typedBoxEl.className = "typed-box locked miss-flash";
+        typedCaretEl.classList.add("hidden");
+        btnRetryEl.classList.add("hidden");
+
+        setMissCoilProgress(0);
+        if (endlessMissOverlayEl) {
+          endlessMissOverlayEl.classList.remove("hidden");
+        }
+        endlessMissStartTime = performance.now();
+        rafId = requestAnimationFrame(tickEndlessMiss);
       }
 
       function finishEndlessRun(expectedLabel, pressedLabel) {
         playEndlessFailSound();
         stopAnimationLoop();
+        hideEndlessMissOverlay();
         state = "result";
 
         const course = getCourse(currentCourseId);
         const inheritedTags = normalizeTags(carryOverTags);
-        const failReason = `ラウンド ${endlessClearCount + 1} で誤入力（〇${expectedLabel} / ×${pressedLabel}）`;
+        const failReason = `ラウンド ${endlessRoundNumber} で誤入力（〇${expectedLabel} / ×${pressedLabel}）`;
         const { id: savedId, score, rank, total, isNewRecord } = addEndlessRecord(
           endlessClearCount,
           endlessTotalMs,
@@ -3673,7 +3952,7 @@
           const chip = document.createElement("span");
           chip.className = "round-chip";
           const yr = course.id !== "muzai" && r.year ? ` (${r.year})` : "";
-          chip.innerHTML = `<strong>R${idx + 1}</strong>${formatSeconds(r.timeMs, 3)}s${yr}`;
+          chip.innerHTML = `<strong>R${r.round || idx + 1}</strong>${formatSeconds(r.timeMs, 3)}s${yr}`;
           endlessRoundsChipsEl.appendChild(chip);
         });
 
@@ -3700,7 +3979,7 @@
           chip.className = "round-chip";
           const t = typeof r.timeMs === "number" ? formatSeconds(r.timeMs, 3) : "--";
           const yr = courseId !== "muzai" && r.year ? ` (${r.year})` : "";
-          chip.innerHTML = `<strong>R${idx + 1}</strong>${t}s${yr}`;
+          chip.innerHTML = `<strong>R${r.round || idx + 1}</strong>${t}s${yr}`;
           chips.appendChild(chip);
         });
         td.appendChild(chips);
@@ -4811,8 +5090,15 @@
           if (isEnterKey(event) || event.key === " ") {
             event.preventDefault();
           }
-          if (!event.repeat && (extractTypedChar(event) !== null || isEnterKey(event))) {
+          if (playMode !== "endless" && !event.repeat && (extractTypedChar(event) !== null || isEnterKey(event))) {
             practiceHintEl.textContent = "まだカウントダウン中です！0.00秒になるまでお待ちください";
+          }
+          return;
+        }
+
+        if (state === "miss") {
+          if (isEnterKey(event) || event.key === " ") {
+            event.preventDefault();
           }
           return;
         }
@@ -4831,7 +5117,7 @@
           return;
         }
 
-        // Endless mode: any wrong input immediately ends the run
+        // Endless mode: typo costs 1 life (1.5s miss pause -> next round; 0 lives ends run)
         if (playMode === "endless") {
           if (event.repeat) return;
           event.preventDefault();
@@ -4858,7 +5144,7 @@
                   : ch !== null
                     ? ch
                     : event.key || event.code;
-              finishEndlessRun(expectedLabel, pressedLabel);
+              handleEndlessMistake(expectedLabel, pressedLabel);
             }
           } else {
             // 4 valid digits entered, expecting Enter
@@ -4873,7 +5159,7 @@
                 : ch !== null
                   ? ch
                   : event.key || event.code;
-              finishEndlessRun("Enter", pressedLabel);
+              handleEndlessMistake("Enter", pressedLabel);
             }
           }
           return;
