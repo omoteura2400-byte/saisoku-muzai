@@ -1338,6 +1338,19 @@
       color: #e0f2fe;
     }
 
+    .th-sort-group {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .th-sort-group .sort-pill {
+      padding: 3px 9px;
+      font-size: 0.72rem;
+    }
+
     .year-select {
       padding: 5px 10px;
       border-radius: 9px;
@@ -2060,19 +2073,6 @@
 
       <div id="records-controls" class="records-controls">
         <div class="controls-row">
-          <div class="control-group" role="group" aria-label="並び順">
-            <span class="control-label">並び順</span>
-            <button id="btn-sort-best" class="sort-pill active" type="button">ベストタイム</button>
-            <button id="btn-sort-recent" class="sort-pill" type="button">直近</button>
-          </div>
-          <div id="year-filter-wrap" class="control-group hidden">
-            <label class="control-label" for="select-year-filter">年で絞込</label>
-            <select id="select-year-filter" class="year-select">
-              <option value="all">すべての年</option>
-            </select>
-          </div>
-        </div>
-        <div class="controls-row">
           <div class="control-group" role="group" aria-label="タグで絞り込み">
             <span class="control-label">タグ絞込</span>
             <button class="tag-filter-btn active" type="button" data-tag="all">すべて</button>
@@ -2080,6 +2080,12 @@
             <button class="tag-filter-btn" type="button" data-tag="diamond" aria-label="ダイヤで絞り込み">♦</button>
             <button class="tag-filter-btn" type="button" data-tag="spade" aria-label="スペードで絞り込み">♠</button>
             <button class="tag-filter-btn" type="button" data-tag="club" aria-label="クラブで絞り込み">♣</button>
+          </div>
+          <div id="year-filter-wrap" class="control-group hidden">
+            <label class="control-label" for="select-year-filter">年で絞込</label>
+            <select id="select-year-filter" class="year-select">
+              <option value="all">すべての年</option>
+            </select>
           </div>
         </div>
       </div>
@@ -2103,7 +2109,12 @@
               </th>
               <th>順位</th>
               <th id="records-col-main">タイム</th>
-              <th style="text-align: right;">記録日時</th>
+              <th style="text-align: right;">
+                <div class="th-sort-group" role="group" aria-label="並び順">
+                  <button id="btn-sort-best" class="sort-pill active" type="button">ベストタイム</button>
+                  <button id="btn-sort-recent" class="sort-pill" type="button">直近</button>
+                </div>
+              </th>
             </tr>
           </thead>
           <tbody id="records-tbody"></tbody>
@@ -2192,7 +2203,11 @@
           id: "muzai",
           name: "無罪",
           storageKey: STORAGE_KEY,
+          recentStorageKey: `${STORAGE_KEY}_recent_v1`,
+          countStorageKey: `${STORAGE_KEY}_count_v1`,
           endlessStorageKey: ENDLESS_STORAGE_KEY,
+          endlessRecentStorageKey: `${ENDLESS_STORAGE_KEY}_recent_v1`,
+          endlessCountStorageKey: `${ENDLESS_STORAGE_KEY}_count_v1`,
           targets: ["1986"],
           rangeLabel: "1986",
           placeholder: "1986 と入力して Enter",
@@ -2204,7 +2219,11 @@
           id: "gendai",
           name: "現代",
           storageKey: GENDAI_STORAGE_KEY,
+          recentStorageKey: `${GENDAI_STORAGE_KEY}_recent_v1`,
+          countStorageKey: `${GENDAI_STORAGE_KEY}_count_v1`,
           endlessStorageKey: GENDAI_ENDLESS_STORAGE_KEY,
+          endlessRecentStorageKey: `${GENDAI_ENDLESS_STORAGE_KEY}_recent_v1`,
+          endlessCountStorageKey: `${GENDAI_ENDLESS_STORAGE_KEY}_count_v1`,
           targets: [
             "2015", "2016", "2017", "2018", "2019", "2020",
             "2021", "2022", "2023", "2024", "2025", "2026", "2027"
@@ -2219,7 +2238,11 @@
           id: "senjichu",
           name: "戦時中",
           storageKey: SENJICHU_STORAGE_KEY,
+          recentStorageKey: `${SENJICHU_STORAGE_KEY}_recent_v1`,
+          countStorageKey: `${SENJICHU_STORAGE_KEY}_count_v1`,
           endlessStorageKey: SENJICHU_ENDLESS_STORAGE_KEY,
+          endlessRecentStorageKey: `${SENJICHU_ENDLESS_STORAGE_KEY}_recent_v1`,
+          endlessCountStorageKey: `${SENJICHU_ENDLESS_STORAGE_KEY}_count_v1`,
           targets: ["1940", "1941", "1942", "1943", "1944", "1945"],
           rangeLabel: "1940〜1945",
           placeholder: "1940〜1945 の年号 + Enter",
@@ -2681,7 +2704,11 @@
       let lastSavedEndlessIds = { muzai: null, gendai: null, senjichu: null };
       let allSplitsExpanded = false;
       let memoryFallbackByCourse = { muzai: [], gendai: [], senjichu: [] };
+      let memoryFallbackRecentByCourse = { muzai: [], gendai: [], senjichu: [] };
+      let memoryFallbackCountByCourse = { muzai: 0, gendai: 0, senjichu: 0 };
       let memoryFallbackEndlessByCourse = { muzai: [], gendai: [], senjichu: [] };
+      let memoryFallbackEndlessRecentByCourse = { muzai: [], gendai: [], senjichu: [] };
+      let memoryFallbackEndlessCountByCourse = { muzai: 0, gendai: 0, senjichu: 0 };
       let storageAvailable = true;
 
       function checkStorageAvailable() {
@@ -2697,7 +2724,32 @@
 
       storageAvailable = checkStorageAvailable();
 
-      // Persistence helpers
+      // Persistence helpers (Best 100 and Recent 100 stored separately)
+      function filterValidNormalRecords(parsed) {
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(
+          (item) =>
+            item &&
+            typeof item.timeMs === "number" &&
+            Number.isFinite(item.timeMs) &&
+            item.timeMs >= 0
+        );
+      }
+
+      function filterValidEndlessRecords(parsed) {
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(
+          (item) =>
+            item &&
+            typeof item.clearCount === "number" &&
+            Number.isFinite(item.clearCount) &&
+            item.clearCount >= 0 &&
+            typeof item.totalTimeMs === "number" &&
+            Number.isFinite(item.totalTimeMs) &&
+            item.totalTimeMs >= 0
+        );
+      }
+
       function loadRecords(courseId = "muzai") {
         const course = getCourse(courseId);
         if (!storageAvailable) {
@@ -2706,15 +2758,7 @@
         try {
           const raw = localStorage.getItem(course.storageKey);
           if (!raw) return [];
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed)) return [];
-          return parsed.filter(
-            (item) =>
-              item &&
-              typeof item.timeMs === "number" &&
-              Number.isFinite(item.timeMs) &&
-              item.timeMs >= 0
-          );
+          return filterValidNormalRecords(JSON.parse(raw));
         } catch (err) {
           console.error("記録の読み込みに失敗しました:", err);
           storageAvailable = false;
@@ -2732,6 +2776,93 @@
           console.error("記録の保存に失敗しました:", err);
           storageAvailable = false;
         }
+      }
+
+      function loadRecentRecords(courseId = "muzai") {
+        const course = getCourse(courseId);
+        if (!storageAvailable) {
+          return [...(memoryFallbackRecentByCourse[course.id] || [])];
+        }
+        try {
+          const raw = localStorage.getItem(course.recentStorageKey);
+          if (raw === null) {
+            // Backward-compatible seed from existing best list on first use
+            const legacy = loadRecords(course.id);
+            return sortRecordsRecentFirst(legacy).slice(0, TOP_LIMIT);
+          }
+          return filterValidNormalRecords(JSON.parse(raw));
+        } catch (err) {
+          console.error("直近記録の読み込みに失敗しました:", err);
+          storageAvailable = false;
+          return [...(memoryFallbackRecentByCourse[course.id] || [])];
+        }
+      }
+
+      function saveRecentRecords(records, courseId = "muzai") {
+        const course = getCourse(courseId);
+        memoryFallbackRecentByCourse[course.id] = [...records];
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(course.recentStorageKey, JSON.stringify(records));
+        } catch (err) {
+          console.error("直近記録の保存に失敗しました:", err);
+          storageAvailable = false;
+        }
+      }
+
+      function loadTotalCount(mode, courseId = "muzai") {
+        const course = getCourse(courseId);
+        const isEndless = mode === "endless";
+        const bestList = isEndless ? loadEndlessRecords(course.id) : loadRecords(course.id);
+        const recentList = isEndless ? loadRecentEndlessRecords(course.id) : loadRecentRecords(course.id);
+        const uniqueIds = new Set(
+          [...bestList, ...recentList].map((r, i) => getStableRecordKey(r, i))
+        );
+        const minObserved = uniqueIds.size;
+
+        if (!storageAvailable) {
+          const fallback = isEndless
+            ? memoryFallbackEndlessCountByCourse[course.id] || 0
+            : memoryFallbackCountByCourse[course.id] || 0;
+          return Math.max(fallback, minObserved);
+        }
+        try {
+          const key = isEndless ? course.endlessCountStorageKey : course.countStorageKey;
+          const raw = localStorage.getItem(key);
+          const parsed = raw !== null ? parseInt(raw, 10) : NaN;
+          if (Number.isFinite(parsed) && parsed >= minObserved) {
+            return parsed;
+          }
+          return minObserved;
+        } catch {
+          return minObserved;
+        }
+      }
+
+      function saveTotalCount(mode, courseId, count) {
+        const course = getCourse(courseId);
+        const isEndless = mode === "endless";
+        if (isEndless) {
+          memoryFallbackEndlessCountByCourse[course.id] = count;
+        } else {
+          memoryFallbackCountByCourse[course.id] = count;
+        }
+        if (!storageAvailable) return;
+        try {
+          const key = isEndless ? course.endlessCountStorageKey : course.countStorageKey;
+          localStorage.setItem(key, String(count));
+        } catch {
+          // ignore
+        }
+      }
+
+      function mergeUniqueRecords(listA, listB) {
+        const map = new Map();
+        [...listA, ...listB].forEach((rec, i) => {
+          const key = getStableRecordKey(rec, i);
+          if (!map.has(key)) map.set(key, rec);
+        });
+        return Array.from(map.values());
       }
 
       function sortRecordsFastestFirst(records) {
@@ -2758,21 +2889,43 @@
         );
       }
 
+      function updateTagInList(list, recordId, nextTags) {
+        let changed = false;
+        const updated = list.map((r, i) => {
+          if (r.id === recordId || getStableRecordKey(r, i) === recordId) {
+            changed = true;
+            return { ...r, tags: nextTags };
+          }
+          return r;
+        });
+        return { updated, changed };
+      }
+
       function toggleRecordTagInStorage(mode, courseId, recordId, tagId) {
         if (!VALID_TAG_IDS.has(tagId)) return [];
         const isEndless = mode === "endless";
-        const records = isEndless ? loadEndlessRecords(courseId) : loadRecords(courseId);
-        const idx = records.findIndex((r, i) => getStableRecordKey(r, i) === recordId || r.id === recordId);
-        if (idx === -1) return [];
-        const currentTags = normalizeTags(records[idx].tags);
+        const bestList = isEndless ? loadEndlessRecords(courseId) : loadRecords(courseId);
+        const recentList = isEndless ? loadRecentEndlessRecords(courseId) : loadRecentRecords(courseId);
+
+        const target =
+          bestList.find((r, i) => r.id === recordId || getStableRecordKey(r, i) === recordId) ||
+          recentList.find((r, i) => r.id === recordId || getStableRecordKey(r, i) === recordId);
+        if (!target) return [];
+
+        const currentTags = normalizeTags(target.tags);
         const nextTags = currentTags.includes(tagId)
           ? currentTags.filter((t) => t !== tagId)
           : [...currentTags, tagId];
-        records[idx] = { ...records[idx], tags: nextTags };
+
+        const bestRes = updateTagInList(bestList, recordId, nextTags);
+        const recentRes = updateTagInList(recentList, recordId, nextTags);
+
         if (isEndless) {
-          saveEndlessRecords(records, courseId);
+          if (bestRes.changed) saveEndlessRecords(bestRes.updated, courseId);
+          if (recentRes.changed) saveRecentEndlessRecords(recentRes.updated, courseId);
         } else {
-          saveRecords(records, courseId);
+          if (bestRes.changed) saveRecords(bestRes.updated, courseId);
+          if (recentRes.changed) saveRecentRecords(recentRes.updated, courseId);
         }
         return nextTags;
       }
@@ -2797,9 +2950,11 @@
         initialTags = []
       ) {
         const course = getCourse(courseId);
-        const records = loadRecords(course.id);
+        const prevBestList = loadRecords(course.id);
+        const prevRecentList = loadRecentRecords(course.id);
+        const prevTotalCount = loadTotalCount("normal", course.id);
         const prevBest =
-          records.length > 0 ? Math.min(...records.map((r) => r.timeMs)) : null;
+          prevBestList.length > 0 ? Math.min(...prevBestList.map((r) => r.timeMs)) : null;
 
         const entry = {
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -2810,15 +2965,22 @@
           tags: normalizeTags(initialTags),
           recordedAt: new Date().toISOString()
         };
-        records.push(entry);
-        saveRecords(records, course.id);
+
+        // Save Best Top 100 and Recent 100 independently
+        const nextBestTop = sortRecordsFastestFirst([...prevBestList, entry]).slice(0, TOP_LIMIT);
+        const nextRecentTop = sortRecordsRecentFirst([entry, ...prevRecentList]).slice(0, TOP_LIMIT);
+        const nextTotal = prevTotalCount + 1;
+
+        saveRecords(nextBestTop, course.id);
+        saveRecentRecords(nextRecentTop, course.id);
+        saveTotalCount("normal", course.id, nextTotal);
         lastSavedRecordIds[course.id] = entry.id;
 
-        const sorted = sortRecordsFastestFirst(records);
-        const rank = sorted.findIndex((r) => r.id === entry.id) + 1;
+        const rankIdx = nextBestTop.findIndex((r) => r.id === entry.id);
+        const rank = rankIdx >= 0 ? rankIdx + 1 : null;
         const isNewRecord = prevBest === null || timeMs < prevBest;
 
-        return { id: entry.id, rank, total: records.length, isNewRecord };
+        return { id: entry.id, rank, total: nextTotal, isNewRecord };
       }
 
       function loadEndlessRecords(courseId = "muzai") {
@@ -2829,18 +2991,7 @@
         try {
           const raw = localStorage.getItem(course.endlessStorageKey);
           if (!raw) return [];
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed)) return [];
-          return parsed.filter(
-            (item) =>
-              item &&
-              typeof item.clearCount === "number" &&
-              Number.isFinite(item.clearCount) &&
-              item.clearCount >= 0 &&
-              typeof item.totalTimeMs === "number" &&
-              Number.isFinite(item.totalTimeMs) &&
-              item.totalTimeMs >= 0
-          );
+          return filterValidEndlessRecords(JSON.parse(raw));
         } catch (err) {
           console.error("エンドレス記録の読み込みに失敗しました:", err);
           storageAvailable = false;
@@ -2856,6 +3007,37 @@
           localStorage.setItem(course.endlessStorageKey, JSON.stringify(records));
         } catch (err) {
           console.error("エンドレス記録の保存に失敗しました:", err);
+          storageAvailable = false;
+        }
+      }
+
+      function loadRecentEndlessRecords(courseId = "muzai") {
+        const course = getCourse(courseId);
+        if (!storageAvailable) {
+          return [...(memoryFallbackEndlessRecentByCourse[course.id] || [])];
+        }
+        try {
+          const raw = localStorage.getItem(course.endlessRecentStorageKey);
+          if (raw === null) {
+            const legacy = loadEndlessRecords(course.id);
+            return sortRecordsRecentFirst(legacy).slice(0, TOP_LIMIT);
+          }
+          return filterValidEndlessRecords(JSON.parse(raw));
+        } catch (err) {
+          console.error("エンドレス直近記録の読み込みに失敗しました:", err);
+          storageAvailable = false;
+          return [...(memoryFallbackEndlessRecentByCourse[course.id] || [])];
+        }
+      }
+
+      function saveRecentEndlessRecords(records, courseId = "muzai") {
+        const course = getCourse(courseId);
+        memoryFallbackEndlessRecentByCourse[course.id] = [...records];
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(course.endlessRecentStorageKey, JSON.stringify(records));
+        } catch (err) {
+          console.error("エンドレス直近記録の保存に失敗しました:", err);
           storageAvailable = false;
         }
       }
@@ -2888,10 +3070,19 @@
         });
       }
 
-      function addEndlessRecord(clearCount, totalTimeMs, rounds, failReason, courseId = "muzai") {
+      function addEndlessRecord(
+        clearCount,
+        totalTimeMs,
+        rounds,
+        failReason,
+        courseId = "muzai",
+        initialTags = []
+      ) {
         const course = getCourse(courseId);
-        const records = loadEndlessRecords(course.id);
-        const prevBest = records.length > 0 ? sortEndlessRecordsBestFirst(records)[0] : null;
+        const prevBestList = loadEndlessRecords(course.id);
+        const prevRecentList = loadRecentEndlessRecords(course.id);
+        const prevTotalCount = loadTotalCount("endless", course.id);
+        const prevBest = prevBestList.length > 0 ? sortEndlessRecordsBestFirst(prevBestList)[0] : null;
         const score = computeEndlessScore(clearCount, totalTimeMs);
 
         const entry = {
@@ -2901,15 +3092,22 @@
           totalTimeMs,
           rounds,
           failReason,
-          tags: [],
+          tags: normalizeTags(initialTags),
           recordedAt: new Date().toISOString()
         };
-        records.push(entry);
-        saveEndlessRecords(records, course.id);
+
+        // Save Best Top 100 and Recent 100 independently
+        const nextBestTop = sortEndlessRecordsBestFirst([...prevBestList, entry]).slice(0, TOP_LIMIT);
+        const nextRecentTop = sortRecordsRecentFirst([entry, ...prevRecentList]).slice(0, TOP_LIMIT);
+        const nextTotal = prevTotalCount + 1;
+
+        saveEndlessRecords(nextBestTop, course.id);
+        saveRecentEndlessRecords(nextRecentTop, course.id);
+        saveTotalCount("endless", course.id, nextTotal);
         lastSavedEndlessIds[course.id] = entry.id;
 
-        const sorted = sortEndlessRecordsBestFirst(records);
-        const rank = sorted.findIndex((r) => r.id === entry.id) + 1;
+        const rankIdx = nextBestTop.findIndex((r) => r.id === entry.id);
+        const rank = rankIdx >= 0 ? rankIdx + 1 : null;
         const prevBestScore = prevBest ? getRecordScore(prevBest) : -1;
         const isNewRecord =
           prevBest === null ||
@@ -2917,7 +3115,7 @@
           (score === prevBestScore && clearCount > prevBest.clearCount) ||
           (score === prevBestScore && clearCount === prevBest.clearCount && totalTimeMs < prevBest.totalTimeMs);
 
-        return { id: entry.id, score, rank, total: records.length, isNewRecord };
+        return { id: entry.id, score, rank, total: nextTotal, isNewRecord };
       }
 
       function formatSeconds(ms, digits = 3) {
@@ -2978,10 +3176,8 @@
         }
 
         const totalAll =
-          muzaiRecords.length +
-          gendaiRecords.length +
-          senjichuRecords.length +
-          allEndlessRecords.length;
+          COURSE_IDS.reduce((sum, cid) => sum + loadTotalCount("normal", cid), 0) +
+          COURSE_IDS.reduce((sum, cid) => sum + loadTotalCount("endless", cid), 0);
         homeCountEl.textContent = `${totalAll} 回`;
         showScreen("home");
       }
@@ -3099,11 +3295,7 @@
 
         playMode = mode;
         currentCourseId = getCourse(courseId).id;
-        if (mode === "normal") {
-          if (!keepCarryTags) {
-            carryOverTags = [];
-          }
-        } else {
+        if (!keepCarryTags) {
           carryOverTags = [];
         }
         endlessClearCount = 0;
@@ -3259,7 +3451,10 @@
           resultBadgeEl.className = "result-badge normal";
         }
 
-        resultRankEl.innerHTML = `${course.name} 歴代 <strong>${rank}位</strong> / 全 ${total} 回中（総打鍵数 ${keystrokeCount} 回）`;
+        resultRankEl.innerHTML =
+          rank !== null
+            ? `${course.name} 歴代 <strong>${rank}位</strong> / 全 ${total} 回中（総打鍵数 ${keystrokeCount} 回）`
+            : `${course.name} 圏外（上位100位外） / 全 ${total} 回中（総打鍵数 ${keystrokeCount} 回）`;
 
         // Render key-by-key split deltas
         const labels = getSplitLabelsForYear(enteredYear);
@@ -3302,21 +3497,23 @@
         state = "result";
 
         const course = getCourse(currentCourseId);
+        const inheritedTags = normalizeTags(carryOverTags);
         const failReason = `ラウンド ${endlessClearCount + 1} で誤入力（〇${expectedLabel} / ×${pressedLabel}）`;
         const { id: savedId, score, rank, total, isNewRecord } = addEndlessRecord(
           endlessClearCount,
           endlessTotalMs,
           endlessRounds,
           failReason,
-          course.id
+          course.id,
+          inheritedTags
         );
         currentResultRecordMeta = { mode: "endless", courseId: course.id, id: savedId };
-        syncResultTagButtons([]);
+        syncResultTagButtons(inheritedTags);
 
         normalResultBodyEl.classList.add("hidden");
         endlessResultBodyEl.classList.remove("hidden");
-        btnResultAgainEl.classList.add("hidden");
-        btnResultBackEl.className = "btn btn-primary";
+        btnResultAgainEl.classList.remove("hidden");
+        btnResultBackEl.className = "btn btn-secondary";
 
         if (isNewRecord && score > 0) {
           resultBadgeEl.textContent = `NEW RECORD! エンドレス（${course.name}）自己ベスト更新`;
@@ -3342,7 +3539,10 @@
           endlessClearCount > 0
             ? `（平均 ${formatSeconds(endlessTotalMs / endlessClearCount, 3)} 秒/回）`
             : "";
-        endlessResultRankEl.innerHTML = `エンドレス（${course.name}）歴代 <strong>${rank}位</strong> / 全 ${total} 回中 ${avgText}`;
+        endlessResultRankEl.innerHTML =
+          rank !== null
+            ? `エンドレス（${course.name}）歴代 <strong>${rank}位</strong> / 全 ${total} 回中 ${avgText}`
+            : `エンドレス（${course.name}）圏外（上位100位外） / 全 ${total} 回中 ${avgText}`;
 
         endlessRoundsChipsEl.innerHTML = "";
         endlessRounds.forEach((r, idx) => {
@@ -3689,10 +3889,13 @@
         const course = getCourse(recordsCourseId);
 
         if (recordsMainMode === "endless") {
-          const allRecords = loadEndlessRecords(course.id);
-          syncRecordsControlsUi(allRecords);
+          const bestRecords = loadEndlessRecords(course.id);
+          const recentRecords = loadRecentEndlessRecords(course.id);
+          const sourceRecords = recordsSortMode === "recent" ? recentRecords : bestRecords;
+          const totalCount = loadTotalCount("endless", course.id);
+          syncRecordsControlsUi(sourceRecords);
 
-          const filtered = allRecords.filter((rec) => {
+          const filtered = sourceRecords.filter((rec) => {
             if (
               (course.id === "gendai" || course.id === "senjichu") &&
               recordsYearFilter !== "all"
@@ -3713,16 +3916,18 @@
               ? sortRecordsRecentFirst(filtered).slice(0, TOP_LIMIT)
               : sortEndlessRecordsBestFirst(filtered).slice(0, TOP_LIMIT);
 
-          recordsHeadingEl.textContent = `エンドレス：${course.name}記録（上位100件）`;
+          const scopeLabel = recordsSortMode === "recent" ? "直近100件" : "ベスト100件";
+          recordsHeadingEl.textContent = `エンドレス：${course.name}記録（${scopeLabel}）`;
           recordsStat1LabelEl.textContent = "最高スコア";
           recordsStat2LabelEl.textContent = "最高連続クリア";
           recordsColMainEl.textContent = "スコア / 詳細";
-          recordsTotalEl.textContent = `${allRecords.length} 件`;
-          recordsControlsEl.style.display = allRecords.length > 0 ? "flex" : "none";
+          recordsTotalEl.textContent = `${totalCount} 件`;
+          recordsControlsEl.style.display = totalCount > 0 ? "flex" : "none";
 
-          if (allRecords.length > 0) {
-            const topBest = sortEndlessRecordsBestFirst(allRecords)[0];
-            const maxClears = Math.max(...allRecords.map((r) => r.clearCount));
+          if (bestRecords.length > 0) {
+            const topBest = sortEndlessRecordsBestFirst(bestRecords)[0];
+            const allKnown = mergeUniqueRecords(bestRecords, recentRecords);
+            const maxClears = Math.max(...allKnown.map((r) => r.clearCount));
             recordsBestEl.textContent = `${formatScore(getRecordScore(topBest))} pt`;
             recordsAvgEl.textContent = `${maxClears} 回`;
           } else {
@@ -3732,20 +3937,20 @@
 
           if (sortedList.length === 0) {
             recordsSubtitleEl.textContent =
-              allRecords.length === 0
+              totalCount === 0
                 ? `${course.name}（${course.rangeLabel}）スコアが高い順（√クリア回数 ÷ 平均秒数³ × 10000）に表示します`
                 : "絞り込み条件に一致する記録がありません";
             recordsTableEl.style.display = "none";
             recordsEmptyEl.style.display = "block";
             recordsEmptyEl.textContent =
-              allRecords.length === 0
+              totalCount === 0
                 ? "まだ記録がありません。エンドレスモードで最初の記録を残しましょう！"
                 : "条件に一致する記録がありません。年やタグの絞り込みを変更してください。";
             selectionBarEl.style.display = "none";
             btnToggleAllSplits.style.visibility = "hidden";
           } else {
-            const sortLabel = recordsSortMode === "recent" ? "直近順" : "スコア順";
-            recordsSubtitleEl.textContent = `エンドレス（${course.name}）${sortLabel}で ${sortedList.length} 件を表示中（左のチェックで複数分析可）`;
+            const sortLabel = recordsSortMode === "recent" ? "直近順（ベスト順位に関係なく直近100件）" : "スコア順（ベスト100件）";
+            recordsSubtitleEl.textContent = `エンドレス（${course.name}）${sortLabel}・${sortedList.length} 件を表示中`;
             recordsTableEl.style.display = "table";
             recordsEmptyEl.style.display = "none";
             selectionBarEl.style.display = "flex";
@@ -3838,10 +4043,13 @@
         }
 
         // Normal mode course records (muzai / gendai / senjichu)
-        const allRecords = loadRecords(course.id);
-        syncRecordsControlsUi(allRecords);
+        const bestRecords = loadRecords(course.id);
+        const recentRecords = loadRecentRecords(course.id);
+        const sourceRecords = recordsSortMode === "recent" ? recentRecords : bestRecords;
+        const totalCount = loadTotalCount("normal", course.id);
+        syncRecordsControlsUi(sourceRecords);
 
-        const filtered = allRecords.filter((rec) => {
+        const filtered = sourceRecords.filter((rec) => {
           if (
             (course.id === "gendai" || course.id === "senjichu") &&
             recordsYearFilter !== "all" &&
@@ -3860,16 +4068,17 @@
             ? sortRecordsRecentFirst(filtered).slice(0, TOP_LIMIT)
             : sortRecordsFastestFirst(filtered).slice(0, TOP_LIMIT);
         const badgeLabels = getBestSplitBadgeLabels(course.id);
+        const scopeLabel = recordsSortMode === "recent" ? "直近100件" : "ベスト100件";
 
-        recordsHeadingEl.textContent = `ノーマル：${course.name}記録（上位100件）`;
+        recordsHeadingEl.textContent = `ノーマル：${course.name}記録（${scopeLabel}）`;
         recordsStat1LabelEl.textContent = "最速タイム";
         recordsStat2LabelEl.textContent = "上位平均";
         recordsColMainEl.textContent = "タイム";
-        recordsTotalEl.textContent = `${allRecords.length} 件`;
-        recordsControlsEl.style.display = allRecords.length > 0 ? "flex" : "none";
+        recordsTotalEl.textContent = `${totalCount} 件`;
+        recordsControlsEl.style.display = totalCount > 0 ? "flex" : "none";
 
-        if (allRecords.length > 0) {
-          const bestAllTop = sortRecordsFastestFirst(allRecords).slice(0, TOP_LIMIT);
+        if (bestRecords.length > 0) {
+          const bestAllTop = sortRecordsFastestFirst(bestRecords).slice(0, TOP_LIMIT);
           const bestMs = bestAllTop[0].timeMs;
           const avgMs =
             bestAllTop.reduce((sum, r) => sum + r.timeMs, 0) / bestAllTop.length;
@@ -3882,20 +4091,20 @@
 
         if (sortedList.length === 0) {
           recordsSubtitleEl.textContent =
-            allRecords.length === 0
+            totalCount === 0
               ? `${course.name}（${course.rangeLabel}）の過去タイム上位100件を速い順に表示します`
               : "絞り込み条件に一致する記録がありません";
           recordsTableEl.style.display = "none";
           recordsEmptyEl.style.display = "block";
           recordsEmptyEl.textContent =
-            allRecords.length === 0
+            totalCount === 0
               ? "まだ記録がありません。練習を始めて最初の記録を残しましょう！"
               : "条件に一致する記録がありません。年やタグの絞り込みを変更してください。";
           selectionBarEl.style.display = "none";
           btnToggleAllSplits.style.visibility = "hidden";
         } else {
-          const sortLabel = recordsSortMode === "recent" ? "直近順" : "ベストタイム順";
-          recordsSubtitleEl.textContent = `ノーマル（${course.name}）${sortLabel}で ${sortedList.length} 件を表示中（左のチェックで複数分析可）`;
+          const sortLabel = recordsSortMode === "recent" ? "直近順（ベスト順位に関係なく直近100件）" : "ベストタイム順（ベスト100件）";
+          recordsSubtitleEl.textContent = `ノーマル（${course.name}）${sortLabel}・${sortedList.length} 件を表示中`;
           recordsTableEl.style.display = "table";
           recordsEmptyEl.style.display = "none";
           selectionBarEl.style.display = "flex";
@@ -3903,7 +4112,8 @@
           updateToggleAllButtonLabel();
 
           recordsTbodyEl.innerHTML = "";
-          const bestSplitsAcrossAll = computeBestSplitsAcrossAll(allRecords);
+          const allKnownForSplits = mergeUniqueRecords(bestRecords, recentRecords);
+          const bestSplitsAcrossAll = computeBestSplitsAcrossAll(allKnownForSplits);
           const fragment = document.createDocumentFragment();
 
           sortedList.forEach((record, index) => {
@@ -4461,9 +4671,9 @@
       // Keyboard listener
       window.addEventListener("keydown", (event) => {
         if (state === "result") {
-          if (!event.repeat && playMode === "normal" && isRetryShortcutKey(event)) {
+          if (!event.repeat && isRetryShortcutKey(event)) {
             event.preventDefault();
-            startPractice("normal", currentCourseId, true);
+            startPractice(playMode, currentCourseId, true);
           }
           return;
         }
@@ -4611,7 +4821,7 @@
       document.getElementById("btn-mode-select-back").addEventListener("click", renderHome);
       document.getElementById("btn-records").addEventListener("click", () => renderRecords(recordsMainMode, recordsCourseId));
       btnRetryEl.addEventListener("click", () => startPractice(playMode, currentCourseId, true));
-      btnResultAgainEl.addEventListener("click", () => startPractice("normal", currentCourseId, true));
+      btnResultAgainEl.addEventListener("click", () => startPractice(playMode, currentCourseId, true));
       document.getElementById("btn-cancel").addEventListener("click", renderHome);
       btnResultBackEl.addEventListener("click", renderHome);
       document.getElementById("btn-records-back").addEventListener("click", renderHome);
@@ -4714,9 +4924,7 @@
               currentResultRecordMeta.id,
               tagId
             );
-            if (playMode === "normal") {
-              carryOverTags = [...nextTags];
-            }
+            carryOverTags = [...nextTags];
             syncResultTagButtons(nextTags);
             btn.blur();
           });
