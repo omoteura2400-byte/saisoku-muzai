@@ -4361,7 +4361,7 @@
           const scopeLabel = recordsSortMode === "recent" ? "直近100件" : "ベスト100件";
           recordsHeadingEl.textContent = `エンドレス：${course.name}記録（${scopeLabel}）`;
           recordsStat1LabelEl.textContent = "最高スコア";
-          recordsStat2LabelEl.textContent = "最高連続クリア";
+          recordsStat2LabelEl.textContent = "最高クリア回数";
           recordsColMainEl.textContent = "スコア / 詳細";
           recordsTotalEl.textContent = `${totalCount} 件`;
           recordsControlsEl.style.display = totalCount > 0 ? "flex" : "none";
@@ -5004,7 +5004,7 @@
             <div class="kpi-sub">最高 ${formatScore(scoreStats.max)} pt</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">平均連続クリア</div>
+            <div class="kpi-label">平均クリア回数</div>
             <div class="kpi-value">${clearStats.avg.toFixed(1)} 回</div>
             <div class="kpi-sub">最高 ${clearStats.max} 回</div>
           </div>
