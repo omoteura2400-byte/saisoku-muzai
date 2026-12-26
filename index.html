@@ -2332,6 +2332,7 @@
       let recordsYearFilter = "all";
       let recordsTagFilter = "all"; // "all" | "heart" | "diamond" | "spade" | "club"
       let currentResultRecordMeta = null; // { tab, id }
+      let carryOverTags = [];
       let selectedRecordIds = new Set();
       let currentRenderedRecords = [];
       let rafId = null;
@@ -2719,7 +2720,14 @@
         });
       }
 
-      function addRecord(timeMs, splitsMs, keystrokes, courseId = "muzai", enteredYear = "1986") {
+      function addRecord(
+        timeMs,
+        splitsMs,
+        keystrokes,
+        courseId = "muzai",
+        enteredYear = "1986",
+        initialTags = []
+      ) {
         const course = getCourse(courseId);
         const records = loadRecords(course.id);
         const prevBest =
@@ -2731,7 +2739,7 @@
           splitsMs,
           keystrokes,
           year: enteredYear,
-          tags: [],
+          tags: normalizeTags(initialTags),
           recordedAt: new Date().toISOString()
         };
         records.push(entry);
@@ -2878,6 +2886,7 @@
       function renderHome() {
         stopAnimationLoop();
         state = "home";
+        carryOverTags = [];
         const muzaiRecords = loadRecords("muzai");
         const gendaiRecords = loadRecords("gendai");
         const senjichuRecords = loadRecords("senjichu");
@@ -3011,7 +3020,7 @@
         rafId = requestAnimationFrame(tickCountdown);
       }
 
-      function startPractice(mode = "normal", courseId = currentCourseId) {
+      function startPractice(mode = "normal", courseId = currentCourseId, keepCarryTags = false) {
         // Prevent Enter key from re-triggering focused buttons
         if (document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
@@ -3021,6 +3030,11 @@
         playMode = mode;
         if (mode === "normal") {
           currentCourseId = getCourse(courseId).id;
+          if (!keepCarryTags) {
+            carryOverTags = [];
+          }
+        } else {
+          carryOverTags = [];
         }
         endlessClearCount = 0;
         endlessTotalMs = 0;
@@ -3145,15 +3159,17 @@
         const course = getCourse(currentCourseId);
         const totalMs = Math.max(0, finishTime - inputStartTime);
         const splitsMs = computeSplitsMs(finishTime);
+        const inheritedTags = normalizeTags(carryOverTags);
         const { id: savedId, rank, total, isNewRecord } = addRecord(
           totalMs,
           splitsMs,
           keystrokeCount,
           course.id,
-          enteredYear
+          enteredYear,
+          inheritedTags
         );
         currentResultRecordMeta = { tab: course.id, id: savedId };
-        syncResultTagButtons([]);
+        syncResultTagButtons(inheritedTags);
 
         normalResultBodyEl.classList.remove("hidden");
         endlessResultBodyEl.classList.add("hidden");
@@ -4333,7 +4349,7 @@
         if (state === "result") {
           if (!event.repeat && playMode === "normal" && isRetryShortcutKey(event)) {
             event.preventDefault();
-            startPractice("normal", currentCourseId);
+            startPractice("normal", currentCourseId, true);
           }
           return;
         }
@@ -4359,7 +4375,7 @@
         // 'L' key shortcut for 「やりなおす」 during active input
         if (!event.repeat && isRetryShortcutKey(event)) {
           event.preventDefault();
-          startPractice(playMode, currentCourseId);
+          startPractice(playMode, currentCourseId, true);
           return;
         }
 
@@ -4478,8 +4494,8 @@
       document.getElementById("btn-mode-select-back").addEventListener("click", renderHome);
       document.getElementById("btn-endless").addEventListener("click", () => startPractice("endless"));
       document.getElementById("btn-records").addEventListener("click", () => renderRecords(recordsTab));
-      btnRetryEl.addEventListener("click", () => startPractice(playMode, currentCourseId));
-      btnResultAgainEl.addEventListener("click", () => startPractice("normal", currentCourseId));
+      btnRetryEl.addEventListener("click", () => startPractice(playMode, currentCourseId, true));
+      btnResultAgainEl.addEventListener("click", () => startPractice("normal", currentCourseId, true));
       document.getElementById("btn-cancel").addEventListener("click", renderHome);
       btnResultBackEl.addEventListener("click", renderHome);
       document.getElementById("btn-records-back").addEventListener("click", renderHome);
@@ -4573,6 +4589,9 @@
               currentResultRecordMeta.id,
               tagId
             );
+            if (playMode === "normal") {
+              carryOverTags = [...nextTags];
+            }
             syncResultTagButtons(nextTags);
             btn.blur();
           });
