@@ -486,6 +486,62 @@
       padding: 14px 16px;
     }
 
+    .stat-card.drum-card {
+      padding: 10px 10px;
+      overflow: hidden;
+    }
+
+    .drum-viewport {
+      perspective: 360px;
+      height: 56px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .drum-wheel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transform: rotateX(0deg);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drum-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .drum-face[data-face="0"] {
+      transform: rotateX(0deg) translateZ(26px);
+    }
+
+    .drum-face[data-face="1"] {
+      transform: rotateX(-120deg) translateZ(26px);
+    }
+
+    .drum-face[data-face="2"] {
+      transform: rotateX(-240deg) translateZ(26px);
+    }
+
+    .drum-face .stat-label {
+      font-size: 0.72rem;
+      white-space: nowrap;
+      margin-bottom: 3px;
+    }
+
+    .drum-face .stat-value {
+      font-size: 1.2rem;
+      white-space: nowrap;
+    }
+
     .stat-label {
       font-size: 0.78rem;
       color: var(--text-muted);
@@ -1880,13 +1936,41 @@
       </div>
 
       <div class="home-stats">
-        <div class="stat-card">
-          <div class="stat-label">無罪ベスト</div>
-          <div class="stat-value" id="home-best">--</div>
+        <div class="stat-card drum-card" aria-label="ノーマル自己ベスト">
+          <div class="drum-viewport">
+            <div id="home-normal-drum" class="drum-wheel">
+              <div class="drum-face" data-face="0">
+                <div class="stat-label">無罪ベスト</div>
+                <div class="stat-value" id="home-best">--</div>
+              </div>
+              <div class="drum-face" data-face="1">
+                <div class="stat-label">現代ベスト</div>
+                <div class="stat-value" id="home-best-gendai">--</div>
+              </div>
+              <div class="drum-face" data-face="2">
+                <div class="stat-label">戦時中ベスト</div>
+                <div class="stat-value" id="home-best-senjichu">--</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">エンドレス最高</div>
-          <div class="stat-value" id="home-endless-best">--</div>
+        <div class="stat-card drum-card" aria-label="エンドレス最高スコア">
+          <div class="drum-viewport">
+            <div id="home-endless-drum" class="drum-wheel">
+              <div class="drum-face" data-face="0">
+                <div class="stat-label">エンドレス無罪最高</div>
+                <div class="stat-value" id="home-endless-best">--</div>
+              </div>
+              <div class="drum-face" data-face="1">
+                <div class="stat-label">エンドレス現代最高</div>
+                <div class="stat-value" id="home-endless-best-gendai">--</div>
+              </div>
+              <div class="drum-face" data-face="2">
+                <div class="stat-label">エンドレス戦時中最高</div>
+                <div class="stat-value" id="home-endless-best-senjichu">--</div>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="stat-card">
           <div class="stat-label">総記録数</div>
@@ -2317,8 +2401,14 @@
         analysis: document.getElementById("screen-analysis")
       };
 
+      const homeNormalDrumEl = document.getElementById("home-normal-drum");
+      const homeEndlessDrumEl = document.getElementById("home-endless-drum");
       const homeBestEl = document.getElementById("home-best");
+      const homeBestGendaiEl = document.getElementById("home-best-gendai");
+      const homeBestSenjichuEl = document.getElementById("home-best-senjichu");
       const homeEndlessBestEl = document.getElementById("home-endless-best");
+      const homeEndlessBestGendaiEl = document.getElementById("home-endless-best-gendai");
+      const homeEndlessBestSenjichuEl = document.getElementById("home-endless-best-senjichu");
       const homeCountEl = document.getElementById("home-count");
       const modeSelectBadgeEl = document.getElementById("mode-select-badge");
       const modeSelectTitleEl = document.getElementById("mode-select-title");
@@ -2426,6 +2516,8 @@
       let carryOverTags = [];
       let selectedRecordIds = new Set();
       let currentRenderedRecords = [];
+      let homeDrumTimerId = null;
+      let homeDrumStep = 0;
       let rafId = null;
       let countdownStartTime = 0;
       let currentCountdownMs = COUNTDOWN_MS;
@@ -3134,8 +3226,39 @@
         return `${y}/${m}/${day} ${hh}:${mm}:${ss}`;
       }
 
+      function stopHomeDrumTimer() {
+        if (homeDrumTimerId !== null) {
+          clearInterval(homeDrumTimerId);
+          homeDrumTimerId = null;
+        }
+      }
+
+      function applyHomeDrumRotation() {
+        const deg = homeDrumStep * 120;
+        const transform = `rotateX(${deg}deg)`;
+        if (homeNormalDrumEl) homeNormalDrumEl.style.transform = transform;
+        if (homeEndlessDrumEl) homeEndlessDrumEl.style.transform = transform;
+      }
+
+      function startHomeDrumTimer() {
+        stopHomeDrumTimer();
+        homeDrumStep = 0;
+        applyHomeDrumRotation();
+        homeDrumTimerId = setInterval(() => {
+          if (state !== "home") {
+            stopHomeDrumTimer();
+            return;
+          }
+          homeDrumStep += 1;
+          applyHomeDrumRotation();
+        }, 1000);
+      }
+
       // Screen navigation
       function showScreen(name) {
+        if (name !== "home") {
+          stopHomeDrumTimer();
+        }
         Object.entries(screens).forEach(([key, el]) => {
           el.classList.toggle("active", key === name);
         });
@@ -3152,6 +3275,18 @@
         stopCarDrivingSound();
       }
 
+      function formatCourseBestText(records) {
+        if (!records.length) return "--";
+        const bestMs = Math.min(...records.map((r) => r.timeMs));
+        return `${formatSeconds(bestMs, 3)} 秒`;
+      }
+
+      function formatEndlessBestText(records) {
+        if (!records.length) return "--";
+        const bestEndless = sortEndlessRecordsBestFirst(records)[0];
+        return `${formatScore(getRecordScore(bestEndless))} pt`;
+      }
+
       function renderHome() {
         stopAnimationLoop();
         state = "home";
@@ -3159,27 +3294,24 @@
         const muzaiRecords = loadRecords("muzai");
         const gendaiRecords = loadRecords("gendai");
         const senjichuRecords = loadRecords("senjichu");
-        const allEndlessRecords = COURSE_IDS.flatMap((cid) => loadEndlessRecords(cid));
+        const endlessMuzaiRecords = loadEndlessRecords("muzai");
+        const endlessGendaiRecords = loadEndlessRecords("gendai");
+        const endlessSenjichuRecords = loadEndlessRecords("senjichu");
 
-        if (muzaiRecords.length > 0) {
-          const bestMs = Math.min(...muzaiRecords.map((r) => r.timeMs));
-          homeBestEl.textContent = `${formatSeconds(bestMs, 3)} 秒`;
-        } else {
-          homeBestEl.textContent = "--";
-        }
+        homeBestEl.textContent = formatCourseBestText(muzaiRecords);
+        if (homeBestGendaiEl) homeBestGendaiEl.textContent = formatCourseBestText(gendaiRecords);
+        if (homeBestSenjichuEl) homeBestSenjichuEl.textContent = formatCourseBestText(senjichuRecords);
 
-        if (allEndlessRecords.length > 0) {
-          const bestEndless = sortEndlessRecordsBestFirst(allEndlessRecords)[0];
-          homeEndlessBestEl.textContent = `${formatScore(getRecordScore(bestEndless))} pt`;
-        } else {
-          homeEndlessBestEl.textContent = "--";
-        }
+        homeEndlessBestEl.textContent = formatEndlessBestText(endlessMuzaiRecords);
+        if (homeEndlessBestGendaiEl) homeEndlessBestGendaiEl.textContent = formatEndlessBestText(endlessGendaiRecords);
+        if (homeEndlessBestSenjichuEl) homeEndlessBestSenjichuEl.textContent = formatEndlessBestText(endlessSenjichuRecords);
 
         const totalAll =
           COURSE_IDS.reduce((sum, cid) => sum + loadTotalCount("normal", cid), 0) +
           COURSE_IDS.reduce((sum, cid) => sum + loadTotalCount("endless", cid), 0);
         homeCountEl.textContent = `${totalAll} 回`;
         showScreen("home");
+        startHomeDrumTimer();
       }
 
       function renderModeSelect(mode = "normal") {
@@ -4015,7 +4147,11 @@
               }
               const subLine = document.createElement("div");
               subLine.className = "endless-sub-metrics";
-              subLine.textContent = `${record.clearCount} 回 ／ 合計 ${formatSeconds(record.totalTimeMs, 3)} 秒`;
+              const avgSecText =
+                record.clearCount > 0 && record.totalTimeMs > 0
+                  ? `${formatSeconds(record.totalTimeMs / record.clearCount, 3)} 秒`
+                  : "--";
+              subLine.textContent = `${record.clearCount} 回 ／ 平均 ${avgSecText}`;
 
               tdMain.appendChild(scoreLine);
               tdMain.appendChild(subLine);
