@@ -1886,13 +1886,10 @@
         }
         const avgSec = (totalTimeMs / 1000) / clearCount;
         if (avgSec <= 0) return 0;
-        return Math.round((clearCount / avgSec) * 100);
+        return Math.round((clearCount / avgSec) * 10000);
       }
 
       function getRecordScore(record) {
-        if (typeof record.score === "number" && Number.isFinite(record.score) && record.score >= 0) {
-          return Math.round(record.score);
-        }
         return computeEndlessScore(record.clearCount, record.totalTimeMs);
       }
 
@@ -2290,7 +2287,7 @@
         endlessResultScoreEl.textContent = formatScore(score);
         if (endlessClearCount > 0 && endlessTotalMs > 0) {
           const avgSecText = formatSeconds(endlessTotalMs / endlessClearCount, 3);
-          endlessScoreFormulaEl.textContent = `${endlessClearCount}回 ÷ 平均 ${avgSecText}秒 × 100`;
+          endlessScoreFormulaEl.textContent = `${endlessClearCount}回 ÷ 平均 ${avgSecText}秒 × 10000`;
         } else {
           endlessScoreFormulaEl.textContent = "クリアなし（0回）";
         }
@@ -2487,7 +2484,7 @@
           if (sortedTop.length === 0) {
             recordsBestEl.textContent = "--";
             recordsAvgEl.textContent = "--";
-            recordsSubtitleEl.textContent = "スコアが高い順（クリア回数 ÷ 平均秒数 × 100）に表示します";
+            recordsSubtitleEl.textContent = "スコアが高い順（クリア回数 ÷ 平均秒数 × 10000）に表示します";
             recordsTableEl.style.display = "none";
             recordsEmptyEl.style.display = "block";
             btnToggleAllSplits.style.visibility = "hidden";
