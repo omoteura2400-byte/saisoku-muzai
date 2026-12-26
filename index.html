@@ -56,6 +56,11 @@
       padding: 36px 32px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(12px);
+      transition: max-width 0.2s ease;
+    }
+
+    .app.wide {
+      max-width: 820px;
     }
 
     .sound-toggle {
@@ -1164,6 +1169,299 @@
       width: 78px;
     }
 
+    .check-col {
+      width: 38px;
+      padding-right: 4px !important;
+      text-align: center;
+    }
+
+    .record-checkbox {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .selection-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+    }
+
+    .selection-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .selection-count {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-right: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-mini {
+      min-width: auto;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(27, 40, 68, 0.85);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-mini:hover {
+      color: var(--text);
+      border-color: rgba(148, 163, 184, 0.4);
+      background: #243559;
+    }
+
+    .btn-analyze {
+      min-width: auto;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #041322;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+      transition: opacity 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-analyze:hover:not(:disabled) {
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-analyze:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Analysis screen */
+    .analysis-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      text-align: left;
+    }
+
+    .analysis-header h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .analysis-header p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .analysis-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .kpi-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 12px;
+      text-align: left;
+    }
+
+    .kpi-card.highlight {
+      border-color: rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .insight-banner {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #e0f2fe;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .insight-banner strong {
+      color: var(--gold);
+    }
+
+    .chart-card {
+      width: 100%;
+      background: rgba(11, 17, 32, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .chart-caption {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .chart-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .split-bars-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .split-bar-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 142px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .split-bar-name {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .split-bar-track {
+      position: relative;
+      height: 22px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.12);
+      overflow: hidden;
+    }
+
+    .split-bar-fill {
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.25s ease;
+    }
+
+    .split-bar-range {
+      position: absolute;
+      top: 9px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      pointer-events: none;
+    }
+
+    .split-bar-numbers {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .split-bar-share {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      margin-left: 4px;
+    }
+
+    .chart-empty-note {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
     .rank-1 { color: var(--gold); }
     .rank-2 { color: var(--silver); }
     .rank-3 { color: var(--bronze); }
@@ -1270,6 +1568,15 @@
 
       .mode-tabs {
         grid-template-columns: repeat(2, 1fr);
+      }
+
+      .analysis-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .split-bar-row {
+        grid-template-columns: 78px 1fr 118px;
+        font-size: 0.76rem;
       }
 
       .muzai-stamp {
@@ -1509,10 +1816,23 @@
         ブラウザのストレージ（localStorage）への保存が制限されているため、ページを閉じると記録が保持されない場合があります。
       </div>
 
+      <div id="selection-bar" class="selection-bar">
+        <div class="selection-left">
+          <span id="selection-count" class="selection-count">選択中：0 件</span>
+          <button id="btn-select-top10" class="btn-mini" type="button">上位10件</button>
+          <button id="btn-select-all" class="btn-mini" type="button">すべて選択</button>
+          <button id="btn-select-clear" class="btn-mini" type="button">解除</button>
+        </div>
+        <button id="btn-open-analysis" class="btn-analyze" type="button" disabled>選択した記録を分析</button>
+      </div>
+
       <div class="records-list-wrap">
         <table class="records-table" id="records-table">
           <thead>
             <tr>
+              <th class="check-col">
+                <input id="checkbox-select-all" class="record-checkbox" type="checkbox" aria-label="表示中の記録をすべて選択" />
+              </th>
               <th>順位</th>
               <th id="records-col-main">タイム</th>
               <th style="text-align: right;">記録日時</th>
@@ -1530,6 +1850,50 @@
         <button id="btn-records-back" class="btn btn-secondary" type="button">もどる</button>
       </div>
     </section>
+
+    <!-- 記録分析画面 -->
+    <section id="screen-analysis" class="screen" aria-label="記録分析画面">
+      <div class="analysis-header">
+        <div>
+          <h2 id="analysis-title">記録の傾向分析</h2>
+          <p id="analysis-subtitle"></p>
+        </div>
+        <button id="btn-analysis-back-top" class="btn btn-ghost" type="button">記録へもどる</button>
+      </div>
+
+      <div id="analysis-kpi-grid" class="analysis-kpi-grid"></div>
+      <div id="analysis-insight" class="insight-banner"></div>
+
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <span id="chart1-title" class="chart-title">合計タイムの推移（時系列）</span>
+          <span id="chart1-caption" class="chart-caption"></span>
+        </div>
+        <div id="chart1-body" class="chart-svg-wrap"></div>
+        <div id="chart1-legend" class="chart-legend"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <span id="chart2-title" class="chart-title">各区間タイムの比較（平均・最速〜最遅レンジ）</span>
+          <span id="chart2-caption" class="chart-caption"></span>
+        </div>
+        <div id="chart2-body"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <span id="chart3-title" class="chart-title">各回の区間タイム内訳（積み上げグラフ）</span>
+          <span id="chart3-caption" class="chart-caption"></span>
+        </div>
+        <div id="chart3-body" class="chart-svg-wrap"></div>
+        <div id="chart3-legend" class="chart-legend"></div>
+      </div>
+
+      <div class="button-group">
+        <button id="btn-analysis-back" class="btn btn-secondary" type="button">記録へもどる</button>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -1544,6 +1908,7 @@
       const MAX_INPUT_LENGTH = 32;
       const SPLIT_LABELS = ["開始→1", "1→9", "9→8", "8→6", "6→Enter"];
       const GENERIC_SPLIT_LABELS = ["開始→1文字目", "1→2文字目", "2→3文字目", "3→4文字目", "4文字目→Enter"];
+      const SPLIT_COLORS = ["#38bdf8", "#818cf8", "#a78bfa", "#f472b6", "#fbbf24"];
 
       const COURSES = {
         muzai: {
@@ -1613,12 +1978,14 @@
       };
 
       // DOM elements
+      const appEl = document.querySelector(".app");
       const screens = {
         home: document.getElementById("screen-home"),
         modeSelect: document.getElementById("screen-mode-select"),
         practice: document.getElementById("screen-practice"),
         result: document.getElementById("screen-result"),
-        records: document.getElementById("screen-records")
+        records: document.getElementById("screen-records"),
+        analysis: document.getElementById("screen-analysis")
       };
 
       const homeBestEl = document.getElementById("home-best");
@@ -1677,12 +2044,37 @@
       };
       const btnToggleAllSplits = document.getElementById("btn-toggle-all-splits");
       const btnSoundToggleEl = document.getElementById("btn-sound-toggle");
+      const selectionBarEl = document.getElementById("selection-bar");
+      const selectionCountEl = document.getElementById("selection-count");
+      const checkboxSelectAllEl = document.getElementById("checkbox-select-all");
+      const btnSelectTop10El = document.getElementById("btn-select-top10");
+      const btnSelectAllEl = document.getElementById("btn-select-all");
+      const btnSelectClearEl = document.getElementById("btn-select-clear");
+      const btnOpenAnalysisEl = document.getElementById("btn-open-analysis");
+
+      const analysisTitleEl = document.getElementById("analysis-title");
+      const analysisSubtitleEl = document.getElementById("analysis-subtitle");
+      const analysisKpiGridEl = document.getElementById("analysis-kpi-grid");
+      const analysisInsightEl = document.getElementById("analysis-insight");
+      const chart1TitleEl = document.getElementById("chart1-title");
+      const chart1CaptionEl = document.getElementById("chart1-caption");
+      const chart1BodyEl = document.getElementById("chart1-body");
+      const chart1LegendEl = document.getElementById("chart1-legend");
+      const chart2TitleEl = document.getElementById("chart2-title");
+      const chart2CaptionEl = document.getElementById("chart2-caption");
+      const chart2BodyEl = document.getElementById("chart2-body");
+      const chart3TitleEl = document.getElementById("chart3-title");
+      const chart3CaptionEl = document.getElementById("chart3-caption");
+      const chart3BodyEl = document.getElementById("chart3-body");
+      const chart3LegendEl = document.getElementById("chart3-legend");
 
       // App state
-      let state = "home"; // "home" | "modeSelect" | "countdown" | "active" | "result" | "records"
+      let state = "home"; // "home" | "modeSelect" | "countdown" | "active" | "result" | "records" | "analysis"
       let playMode = "normal"; // "normal" | "endless"
       let currentCourseId = "muzai"; // "muzai" | "gendai" | "senjichu"
       let recordsTab = "muzai"; // "muzai" | "gendai" | "senjichu" | "endless"
+      let selectedRecordIds = new Set();
+      let currentRenderedRecords = [];
       let rafId = null;
       let countdownStartTime = 0;
       let currentCountdownMs = COUNTDOWN_MS;
@@ -2162,6 +2554,9 @@
         Object.entries(screens).forEach(([key, el]) => {
           el.classList.toggle("active", key === name);
         });
+        if (appEl) {
+          appEl.classList.toggle("wide", name === "analysis");
+        }
       }
 
       function stopAnimationLoop() {
@@ -2562,7 +2957,7 @@
 
       function buildEndlessDetailCell(record) {
         const td = document.createElement("td");
-        td.colSpan = 3;
+        td.colSpan = 4;
 
         const rounds = Array.isArray(record.rounds) ? record.rounds : [];
         if (rounds.length === 0) {
@@ -2629,7 +3024,7 @@
 
       function buildSplitsDetailCell(record, bestSplitIndices = [], courseId = "muzai") {
         const td = document.createElement("td");
-        td.colSpan = 3;
+        td.colSpan = 4;
 
         const hasSplits =
           Array.isArray(record.splitsMs) &&
@@ -2710,10 +3105,65 @@
         }
       }
 
+      function getStableRecordKey(record, index) {
+        return record.id || `rec_${record.recordedAt || ""}_${record.timeMs ?? record.totalTimeMs ?? 0}_${index}`;
+      }
+
+      function updateSelectionUi() {
+        const validKeys = new Set(currentRenderedRecords.map((item) => item.key));
+        Array.from(selectedRecordIds).forEach((k) => {
+          if (!validKeys.has(k)) selectedRecordIds.delete(k);
+        });
+
+        const count = selectedRecordIds.size;
+        selectionCountEl.textContent = `選択中：${count} 件`;
+        btnOpenAnalysisEl.disabled = count === 0;
+
+        if (checkboxSelectAllEl) {
+          const total = currentRenderedRecords.length;
+          checkboxSelectAllEl.checked = total > 0 && count === total;
+          checkboxSelectAllEl.indeterminate = count > 0 && count < total;
+        }
+
+        const checkboxes = recordsTbodyEl.querySelectorAll("input.record-checkbox");
+        checkboxes.forEach((cb) => {
+          const key = cb.getAttribute("data-rec-key");
+          if (key) cb.checked = selectedRecordIds.has(key);
+        });
+      }
+
+      function createCheckboxCell(recKey) {
+        const tdCheck = document.createElement("td");
+        tdCheck.className = "check-col";
+        tdCheck.addEventListener("click", (e) => e.stopPropagation());
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "record-checkbox";
+        cb.setAttribute("data-rec-key", recKey);
+        cb.setAttribute("aria-label", "この記録を分析対象に選択");
+        cb.checked = selectedRecordIds.has(recKey);
+        cb.addEventListener("click", (e) => e.stopPropagation());
+        cb.addEventListener("change", () => {
+          if (cb.checked) {
+            selectedRecordIds.add(recKey);
+          } else {
+            selectedRecordIds.delete(recKey);
+          }
+          updateSelectionUi();
+        });
+
+        tdCheck.appendChild(cb);
+        return tdCheck;
+      }
+
       function renderRecords(targetTab) {
         stopAnimationLoop();
         state = "records";
         if (targetTab && Object.prototype.hasOwnProperty.call(tabEls, targetTab)) {
+          if (recordsTab !== targetTab) {
+            selectedRecordIds.clear();
+          }
           recordsTab = targetTab;
         }
 
@@ -2725,6 +3175,7 @@
         });
 
         storageWarningEl.style.display = storageAvailable ? "none" : "block";
+        currentRenderedRecords = [];
 
         if (recordsTab === "endless") {
           const allRecords = loadEndlessRecords();
@@ -2742,15 +3193,17 @@
             recordsSubtitleEl.textContent = "スコアが高い順（クリア回数 ÷ 平均秒数 × 10000）に表示します";
             recordsTableEl.style.display = "none";
             recordsEmptyEl.style.display = "block";
+            selectionBarEl.style.display = "none";
             btnToggleAllSplits.style.visibility = "hidden";
           } else {
             const topBest = sortedTop[0];
             const maxClears = Math.max(...allRecords.map((r) => r.clearCount));
             recordsBestEl.textContent = `${formatScore(getRecordScore(topBest))} pt`;
             recordsAvgEl.textContent = `${maxClears} 回`;
-            recordsSubtitleEl.textContent = `スコアが高い順に上位 ${sortedTop.length} 件を表示中（行クリックで各ラウンドタイム表示）`;
+            recordsSubtitleEl.textContent = `スコアが高い順に上位 ${sortedTop.length} 件を表示中（左のチェックで複数分析可）`;
             recordsTableEl.style.display = "table";
             recordsEmptyEl.style.display = "none";
+            selectionBarEl.style.display = "flex";
             btnToggleAllSplits.style.visibility = "visible";
             updateToggleAllButtonLabel();
 
@@ -2759,6 +3212,8 @@
 
             sortedTop.forEach((record, index) => {
               const rank = index + 1;
+              const recKey = getStableRecordKey(record, index);
+              currentRenderedRecords.push({ key: recKey, record });
               const recScore = getRecordScore(record);
               const tr = document.createElement("tr");
               tr.classList.add("record-row");
@@ -2783,6 +3238,8 @@
 
               const rankClass =
                 rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
+
+              const tdCheck = createCheckboxCell(recKey);
 
               const tdRank = document.createElement("td");
               tdRank.className = `rank-cell ${rankClass}`;
@@ -2813,6 +3270,7 @@
               tdDate.className = "date-cell";
               tdDate.textContent = formatDate(record.recordedAt);
 
+              tr.appendChild(tdCheck);
               tr.appendChild(tdRank);
               tr.appendChild(tdMain);
               tr.appendChild(tdDate);
@@ -2824,6 +3282,7 @@
             recordsTbodyEl.appendChild(fragment);
           }
 
+          updateSelectionUi();
           showScreen("records");
           return;
         }
@@ -2846,6 +3305,7 @@
           recordsSubtitleEl.textContent = `${course.name}（${course.rangeLabel}）の過去タイム上位100件を速い順に表示します`;
           recordsTableEl.style.display = "none";
           recordsEmptyEl.style.display = "block";
+          selectionBarEl.style.display = "none";
           btnToggleAllSplits.style.visibility = "hidden";
         } else {
           const bestMs = sortedTop[0].timeMs;
@@ -2854,9 +3314,10 @@
 
           recordsBestEl.textContent = `${formatSeconds(bestMs, 3)} 秒`;
           recordsAvgEl.textContent = `${formatSeconds(avgMs, 3)} 秒`;
-          recordsSubtitleEl.textContent = `${course.name}（${course.rangeLabel}）速い順に上位 ${sortedTop.length} 件を表示中（行クリックで区間タイム表示）`;
+          recordsSubtitleEl.textContent = `${course.name}（${course.rangeLabel}）速い順に上位 ${sortedTop.length} 件を表示中（左のチェックで複数分析可）`;
           recordsTableEl.style.display = "table";
           recordsEmptyEl.style.display = "none";
+          selectionBarEl.style.display = "flex";
           btnToggleAllSplits.style.visibility = "visible";
           updateToggleAllButtonLabel();
 
@@ -2866,6 +3327,8 @@
 
           sortedTop.forEach((record, index) => {
             const rank = index + 1;
+            const recKey = getStableRecordKey(record, index);
+            currentRenderedRecords.push({ key: recKey, record });
             const tr = document.createElement("tr");
             tr.classList.add("record-row");
             const isLatest = record.id && record.id === lastSavedRecordIds[course.id];
@@ -2891,6 +3354,8 @@
 
             const rankClass =
               rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
+
+            const tdCheck = createCheckboxCell(recKey);
 
             const tdRank = document.createElement("td");
             tdRank.className = `rank-cell ${rankClass}`;
@@ -2935,6 +3400,7 @@
             tdDate.className = "date-cell";
             tdDate.textContent = formatDate(record.recordedAt);
 
+            tr.appendChild(tdCheck);
             tr.appendChild(tdRank);
             tr.appendChild(tdTime);
             tr.appendChild(tdDate);
@@ -2946,7 +3412,547 @@
           recordsTbodyEl.appendChild(fragment);
         }
 
+        updateSelectionUi();
         showScreen("records");
+      }
+
+      // ===== Visual Analytics Engine =====
+      function calcStats(values) {
+        if (!values.length) return null;
+        const sorted = [...values].sort((a, b) => a - b);
+        const sum = values.reduce((acc, v) => acc + v, 0);
+        const avg = sum / values.length;
+        const mid = Math.floor(sorted.length / 2);
+        const median =
+          sorted.length % 2 === 0
+            ? (sorted[mid - 1] + sorted[mid]) / 2
+            : sorted[mid];
+        const variance =
+          values.reduce((acc, v) => acc + Math.pow(v - avg, 2), 0) / values.length;
+        return {
+          count: values.length,
+          min: sorted[0],
+          max: sorted[sorted.length - 1],
+          avg,
+          median,
+          std: Math.sqrt(variance)
+        };
+      }
+
+      function calcLinearTrend(values) {
+        const n = values.length;
+        if (n < 2) return null;
+        let sumX = 0;
+        let sumY = 0;
+        let sumXY = 0;
+        let sumXX = 0;
+        for (let i = 0; i < n; i++) {
+          sumX += i;
+          sumY += values[i];
+          sumXY += i * values[i];
+          sumXX += i * i;
+        }
+        const denom = n * sumXX - sumX * sumX;
+        if (denom === 0) return null;
+        const slope = (n * sumXY - sumX * sumY) / denom;
+        const intercept = (sumY - slope * sumX) / n;
+        return {
+          slope,
+          startY: intercept,
+          endY: intercept + slope * (n - 1)
+        };
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildLineChartSvg(points, opts) {
+        const {
+          unit = "秒",
+          decimals = 3,
+          lowerIsBetter = true,
+          lineColor = "#38bdf8"
+        } = opts;
+        const W = 720;
+        const H = 240;
+        const pad = { top: 20, right: 24, bottom: 34, left: 62 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const vals = points.map((p) => p.value);
+        const stats = calcStats(vals);
+        const trend = calcLinearTrend(vals);
+
+        let minY = stats.min;
+        let maxY = stats.max;
+        if (trend) {
+          minY = Math.min(minY, trend.startY, trend.endY);
+          maxY = Math.max(maxY, trend.startY, trend.endY);
+        }
+        const span = Math.max(maxY - minY, decimals === 0 ? 100 : 0.05);
+        minY = Math.max(0, minY - span * 0.14);
+        maxY = maxY + span * 0.14;
+        const yRange = Math.max(maxY - minY, 1e-6);
+
+        const toX = (i) =>
+          points.length === 1
+            ? pad.left + plotW / 2
+            : pad.left + (i / (points.length - 1)) * plotW;
+        const toY = (v) => pad.top + plotH - ((v - minY) / yRange) * plotH;
+
+        const fmtVal = (v) =>
+          decimals === 0 ? `${Math.round(v).toLocaleString("ja-JP")}${unit}` : `${v.toFixed(decimals)}${unit}`;
+
+        let gridSvg = "";
+        const gridTicks = 4;
+        for (let t = 0; t <= gridTicks; t++) {
+          const val = minY + (yRange * t) / gridTicks;
+          const y = toY(val);
+          gridSvg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />`;
+          gridSvg += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="11" font-family="Consolas, monospace">${escapeHtml(fmtVal(val))}</text>`;
+        }
+
+        // Average dashed line
+        const avgY = toY(stats.avg);
+        const avgLineSvg = `<line x1="${pad.left}" y1="${avgY.toFixed(1)}" x2="${W - pad.right}" y2="${avgY.toFixed(1)}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4" />`;
+
+        // Trend regression line
+        let trendLineSvg = "";
+        if (trend) {
+          const improving = lowerIsBetter ? trend.slope < -1e-5 : trend.slope > 1e-5;
+          const trendColor = improving ? "#22c55e" : "#f59e0b";
+          trendLineSvg = `<line x1="${toX(0).toFixed(1)}" y1="${toY(trend.startY).toFixed(1)}" x2="${toX(points.length - 1).toFixed(1)}" y2="${toY(trend.endY).toFixed(1)}" stroke="${trendColor}" stroke-width="2.2" stroke-dasharray="7 4" opacity="0.9" />`;
+        }
+
+        // Data polyline + area gradient
+        const coordList = points.map((p, i) => `${toX(i).toFixed(1)},${toY(p.value).toFixed(1)}`);
+        const polylineSvg =
+          points.length >= 2
+            ? `<polyline fill="none" stroke="${lineColor}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${coordList.join(" ")}" />`
+            : "";
+
+        // Dots + X axis labels
+        let dotsSvg = "";
+        const labelStep = Math.max(1, Math.ceil(points.length / 8));
+        points.forEach((p, i) => {
+          const cx = toX(i);
+          const cy = toY(p.value);
+          dotsSvg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${points.length > 35 ? 3.5 : 4.8}" fill="${lineColor}" stroke="#0b1120" stroke-width="1.6"><title>${escapeHtml(p.tooltip)}</title></circle>`;
+          if (i % labelStep === 0 || i === points.length - 1) {
+            dotsSvg += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">#${i + 1}</text>`;
+          }
+        });
+
+        return `
+          <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="推移グラフ">
+            ${gridSvg}
+            ${avgLineSvg}
+            ${trendLineSvg}
+            ${polylineSvg}
+            ${dotsSvg}
+          </svg>
+        `;
+      }
+
+      function buildSplitComparisonHtml(splitStatsList, labels) {
+        const valid = splitStatsList.filter(Boolean);
+        if (!valid.length) {
+          return `<div class="chart-empty-note">選択された記録には区間タイムデータがありません。</div>`;
+        }
+
+        const totalAvg = splitStatsList.reduce((acc, s) => acc + (s ? s.avg : 0), 0);
+        const maxScale = Math.max(...splitStatsList.map((s) => (s ? s.max : 0)), 1);
+        let bottleneckIdx = -1;
+        let maxAvg = -1;
+        splitStatsList.forEach((s, idx) => {
+          if (s && s.avg > maxAvg) {
+            maxAvg = s.avg;
+            bottleneckIdx = idx;
+          }
+        });
+
+        const rowsHtml = splitStatsList
+          .map((s, idx) => {
+            if (!s) return "";
+            const color = SPLIT_COLORS[idx % SPLIT_COLORS.length];
+            const avgPctWidth = Math.min(100, (s.avg / maxScale) * 100);
+            const minPct = Math.min(100, (s.min / maxScale) * 100);
+            const maxPct = Math.min(100, (s.max / maxScale) * 100);
+            const share = totalAvg > 0 ? Math.round((s.avg / totalAvg) * 100) : 0;
+            const isBottleneck = idx === bottleneckIdx;
+            const nameTag = isBottleneck ? `${escapeHtml(labels[idx])} 🔥` : escapeHtml(labels[idx]);
+
+            return `
+              <div class="split-bar-row" title="${escapeHtml(labels[idx])}: 平均 +${formatSeconds(s.avg, 3)}s / 最速 +${formatSeconds(s.min, 3)}s / 最遅 +${formatSeconds(s.max, 3)}s">
+                <div class="split-bar-name" style="${isBottleneck ? "color:#fbbf24;" : ""}">${nameTag}</div>
+                <div class="split-bar-track">
+                  <div class="split-bar-fill" style="width:${avgPctWidth.toFixed(1)}%; background:${color}; opacity:${isBottleneck ? "0.95" : "0.78"};"></div>
+                  <div class="split-bar-range" style="left:${minPct.toFixed(1)}%; width:${Math.max(1.2, maxPct - minPct).toFixed(1)}%;"></div>
+                </div>
+                <div class="split-bar-numbers">
+                  +${formatSeconds(s.avg, 3)}s<span class="split-bar-share">(${share}%)</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        return `<div class="split-bars-list">${rowsHtml}</div>`;
+      }
+
+      function buildStackedSplitsSvg(recordsWithSplits, labels) {
+        if (!recordsWithSplits.length) {
+          return `<div class="chart-empty-note">区間タイムが保存された記録を選択すると、各回の区間内訳グラフが表示されます。</div>`;
+        }
+
+        const slice = recordsWithSplits.slice(-40);
+        const W = Math.max(720, slice.length * 26 + 90);
+        const H = 230;
+        const pad = { top: 18, right: 20, bottom: 32, left: 62 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const totals = slice.map((r) =>
+          r.splitsMs.reduce((sum, v) => sum + (typeof v === "number" ? v : 0), 0)
+        );
+        const maxTotal = Math.max(...totals, 100) * 1.12;
+        const toY = (ms) => pad.top + plotH - (ms / maxTotal) * plotH;
+
+        let gridSvg = "";
+        for (let t = 0; t <= 4; t++) {
+          const ms = (maxTotal * t) / 4;
+          const y = toY(ms);
+          gridSvg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />`;
+          gridSvg += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="11" font-family="Consolas, monospace">${formatSeconds(ms, 3)}s</text>`;
+        }
+
+        const slotW = plotW / slice.length;
+        const barW = Math.min(34, Math.max(10, slotW * 0.66));
+        const labelStep = Math.max(1, Math.ceil(slice.length / 10));
+
+        let barsSvg = "";
+        slice.forEach((rec, i) => {
+          const x = pad.left + i * slotW + (slotW - barW) / 2;
+          let accMs = 0;
+          const tipParts = [`#${i + 1} 合計 ${formatSeconds(rec.timeMs, 3)}秒`];
+          rec.splitsMs.forEach((ms, sIdx) => {
+            if (typeof ms === "number" && ms > 0) {
+              tipParts.push(`${labels[sIdx]}: +${formatSeconds(ms, 3)}s`);
+            }
+          });
+          const tip = tipParts.join(" / ");
+
+          rec.splitsMs.forEach((ms, sIdx) => {
+            if (typeof ms !== "number" || ms <= 0) return;
+            const yTop = toY(accMs + ms);
+            const yBot = toY(accMs);
+            const h = Math.max(1, yBot - yTop);
+            accMs += ms;
+            barsSvg += `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${SPLIT_COLORS[sIdx]}" rx="1.5"><title>${escapeHtml(tip)}</title></rect>`;
+          });
+
+          if (i % labelStep === 0 || i === slice.length - 1) {
+            barsSvg += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">#${i + 1}</text>`;
+          }
+        });
+
+        return `
+          <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="各回の区間タイム内訳グラフ">
+            ${gridSvg}
+            ${barsSvg}
+          </svg>
+        `;
+      }
+
+      function renderCourseAnalysis(selectedRecords, courseId) {
+        const course = getCourse(courseId);
+        const chrono = [...selectedRecords].sort((a, b) =>
+          String(a.recordedAt || "").localeCompare(String(b.recordedAt || ""))
+        );
+        const splitLabels = getBestSplitBadgeLabels(course.id);
+
+        const totalTimesSec = chrono.map((r) => r.timeMs / 1000);
+        const totalStats = calcStats(totalTimesSec);
+        const totalTrend = calcLinearTrend(totalTimesSec);
+
+        const withSplits = chrono.filter(
+          (r) =>
+            Array.isArray(r.splitsMs) &&
+            r.splitsMs.length === SPLIT_LABELS.length &&
+            r.splitsMs.every((v) => typeof v === "number" && Number.isFinite(v))
+        );
+
+        const splitStats = SPLIT_LABELS.map((_, idx) =>
+          calcStats(withSplits.map((r) => r.splitsMs[idx]))
+        );
+        const hasAnySplits = withSplits.length > 0;
+        const sumOfBestMs = hasAnySplits
+          ? splitStats.reduce((sum, s) => sum + (s ? s.min : 0), 0)
+          : null;
+
+        analysisTitleEl.textContent = `${course.name} 記録分析`;
+        analysisSubtitleEl.textContent = `選択した ${chrono.length} 件を時系列順で分析しています（区間データあり：${withSplits.length} 件）`;
+
+        // KPI cards
+        analysisKpiGridEl.innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">平均タイム</div>
+            <div class="kpi-value">${totalStats.avg.toFixed(3)} 秒</div>
+            <div class="kpi-sub">中央値 ${totalStats.median.toFixed(3)} 秒</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">最速 / 最遅</div>
+            <div class="kpi-value">${totalStats.min.toFixed(3)} 秒</div>
+            <div class="kpi-sub">最遅 ${totalStats.max.toFixed(3)} 秒</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">安定度（標準偏差）</div>
+            <div class="kpi-value">±${totalStats.std.toFixed(3)} 秒</div>
+            <div class="kpi-sub">幅 ${(totalStats.max - totalStats.min).toFixed(3)} 秒</div>
+          </div>
+          <div class="kpi-card highlight">
+            <div class="kpi-label">理論最速（区間ベスト合算）</div>
+            <div class="kpi-value">${sumOfBestMs !== null ? `${formatSeconds(sumOfBestMs, 3)} 秒` : "--"}</div>
+            <div class="kpi-sub">${sumOfBestMs !== null ? `最速まであと ${Math.max(0, totalStats.min - sumOfBestMs / 1000).toFixed(3)} 秒短縮可` : "区間データなし"}</div>
+          </div>
+        `;
+
+        // Insight banner
+        const insights = [];
+        if (totalTrend && chrono.length >= 2) {
+          const deltaTotal = totalTrend.endY - totalTrend.startY;
+          if (deltaTotal < -0.005) {
+            insights.push(`📈 <strong>改善傾向</strong>：選択期間の初めから終わりにかけて、合計タイムが平均 <strong>${Math.abs(deltaTotal).toFixed(3)} 秒速く</strong> なっています。`);
+          } else if (deltaTotal > 0.005) {
+            insights.push(`📉 <strong>やや減速傾向</strong>：後半にかけて平均 +${deltaTotal.toFixed(3)} 秒かかっています。疲労や力みが出ていないか確認してみましょう。`);
+          } else {
+            insights.push(`⚖️ <strong>安定推移</strong>：選択期間を通して非常に安定したペースを維持できています。`);
+          }
+        } else {
+          insights.push(`ℹ️ 2件以上選択すると、時系列の成長トレンドラインが表示されます。`);
+        }
+
+        if (hasAnySplits) {
+          let slowIdx = 0;
+          let unstableIdx = 0;
+          splitStats.forEach((s, i) => {
+            if (s.avg > splitStats[slowIdx].avg) slowIdx = i;
+            if (s.std > splitStats[unstableIdx].std) unstableIdx = i;
+          });
+          const totalSplitAvg = splitStats.reduce((a, s) => a + s.avg, 0);
+          const slowShare = totalSplitAvg > 0 ? Math.round((splitStats[slowIdx].avg / totalSplitAvg) * 100) : 0;
+          insights.push(
+            `🎯 <strong>最大の伸びしろ</strong>：<strong>${splitLabels[slowIdx]}</strong> が全体の <strong>${slowShare}%</strong>（平均 +${formatSeconds(splitStats[slowIdx].avg, 3)}s／最速 +${formatSeconds(splitStats[slowIdx].min, 3)}s）を占めています。`
+          );
+          if (chrono.length >= 2 && splitStats[unstableIdx].std > 0) {
+            insights.push(
+              `🔀 <strong>ブレが最も大きい区間</strong>：<strong>${splitLabels[unstableIdx]}</strong>（±${formatSeconds(splitStats[unstableIdx].std, 3)}s）を安定させるとベスト更新が近づきます。`
+            );
+          }
+        }
+        analysisInsightEl.innerHTML = insights.join("<br />");
+
+        // Chart 1: Total time trend
+        chart1TitleEl.textContent = "合計タイムの推移（古い記録 → 新しい記録）";
+        chart1CaptionEl.textContent = "点にカーソルを合わせると詳細を確認できます";
+        const linePoints = chrono.map((r, idx) => ({
+          value: r.timeMs / 1000,
+          tooltip: `#${idx + 1} | ${formatSeconds(r.timeMs, 3)}秒${r.year && course.id !== "muzai" ? ` (${r.year})` : ""} | ${formatDate(r.recordedAt)}`
+        }));
+        chart1BodyEl.innerHTML = buildLineChartSvg(linePoints, {
+          unit: "s",
+          decimals: 3,
+          lowerIsBetter: true,
+          lineColor: "#38bdf8"
+        });
+        chart1LegendEl.innerHTML = `
+          <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>合計タイム</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#94a3b8;"></span>平均 (${totalStats.avg.toFixed(3)}s)</span>
+          ${totalTrend ? `<span class="legend-item"><span class="legend-dot" style="background:${totalTrend.slope < -1e-5 ? "#22c55e" : "#f59e0b"};"></span>傾向ライン</span>` : ""}
+        `;
+
+        // Chart 2: Split averages & min-max range
+        chart2TitleEl.textContent = "各区間タイムの平均・構成比と最速〜最遅レンジ";
+        chart2CaptionEl.textContent = "白線が最速〜最遅の幅、🔥が最も時間を使っている区間";
+        chart2BodyEl.innerHTML = buildSplitComparisonHtml(splitStats, splitLabels);
+
+        // Chart 3: Stacked bar chart per attempt
+        chart3TitleEl.textContent = "各回の区間タイム内訳（積み上げ棒グラフ）";
+        chart3CaptionEl.textContent =
+          withSplits.length > 40
+            ? `区間データあり ${withSplits.length} 件のうち直近 40 件を表示`
+            : `時系列順に ${withSplits.length} 件の区間構成を表示`;
+        chart3BodyEl.innerHTML = buildStackedSplitsSvg(withSplits, splitLabels);
+        chart3LegendEl.innerHTML = splitLabels
+          .map(
+            (lbl, idx) =>
+              `<span class="legend-item"><span class="legend-dot" style="background:${SPLIT_COLORS[idx]};"></span>${escapeHtml(lbl)}</span>`
+          )
+          .join("");
+      }
+
+      function renderEndlessAnalysis(selectedRecords) {
+        const chrono = [...selectedRecords].sort((a, b) =>
+          String(a.recordedAt || "").localeCompare(String(b.recordedAt || ""))
+        );
+        const scores = chrono.map((r) => getRecordScore(r));
+        const clears = chrono.map((r) => r.clearCount);
+        const scoreStats = calcStats(scores);
+        const clearStats = calcStats(clears);
+        const scoreTrend = calcLinearTrend(scores);
+
+        // Collect all round times and splits across selected endless runs
+        const byRoundIndex = [];
+        const allSplitsFlat = [[], [], [], [], []];
+        let totalRoundsCleared = 0;
+        let totalClearTimeMs = 0;
+
+        chrono.forEach((rec) => {
+          const rounds = Array.isArray(rec.rounds) ? rec.rounds : [];
+          rounds.forEach((rd, rIdx) => {
+            if (typeof rd.timeMs === "number" && Number.isFinite(rd.timeMs)) {
+              if (!byRoundIndex[rIdx]) byRoundIndex[rIdx] = [];
+              byRoundIndex[rIdx].push(rd.timeMs);
+              totalRoundsCleared += 1;
+              totalClearTimeMs += rd.timeMs;
+            }
+            if (Array.isArray(rd.splitsMs) && rd.splitsMs.length === 5) {
+              rd.splitsMs.forEach((v, sIdx) => {
+                if (typeof v === "number" && Number.isFinite(v)) {
+                  allSplitsFlat[sIdx].push(v);
+                }
+              });
+            }
+          });
+        });
+
+        const avgRoundSec =
+          totalRoundsCleared > 0 ? totalClearTimeMs / totalRoundsCleared / 1000 : null;
+        const splitStats = allSplitsFlat.map((arr) => calcStats(arr));
+
+        analysisTitleEl.textContent = "エンドレス 記録分析";
+        analysisSubtitleEl.textContent = `選択した ${chrono.length} 件（延べ ${totalRoundsCleared} ラウンド）の傾向を分析しています`;
+
+        analysisKpiGridEl.innerHTML = `
+          <div class="kpi-card highlight">
+            <div class="kpi-label">平均スコア</div>
+            <div class="kpi-value">${formatScore(scoreStats.avg)} pt</div>
+            <div class="kpi-sub">最高 ${formatScore(scoreStats.max)} pt</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">平均連続クリア</div>
+            <div class="kpi-value">${clearStats.avg.toFixed(1)} 回</div>
+            <div class="kpi-sub">最高 ${clearStats.max} 回</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">1ラウンド平均タイム</div>
+            <div class="kpi-value">${avgRoundSec !== null ? `${avgRoundSec.toFixed(3)} 秒` : "--"}</div>
+            <div class="kpi-sub">延べ ${totalRoundsCleared} ラウンド集計</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">分析対象件数</div>
+            <div class="kpi-value">${chrono.length} 件</div>
+            <div class="kpi-sub">中央値 ${formatScore(scoreStats.median)} pt</div>
+          </div>
+        `;
+
+        const insights = [];
+        if (scoreTrend && chrono.length >= 2) {
+          const delta = scoreTrend.endY - scoreTrend.startY;
+          if (delta > 100) {
+            insights.push(`📈 <strong>上昇傾向</strong>：選択期間の初めから終わりにかけて、スコアが約 <strong>+${formatScore(delta)} pt</strong> 伸びています！`);
+          } else if (delta < -100) {
+            insights.push(`📉 <strong>やや下降傾向</strong>：選択期間の後半でスコアが下がっています。焦らずリズムを整えてみましょう。`);
+          } else {
+            insights.push(`⚖️ <strong>安定推移</strong>：安定したスコア水準を保っています。`);
+          }
+        } else {
+          insights.push(`ℹ️ 2件以上選択すると、スコアの時系列トレンドラインが表示されます。`);
+        }
+
+        if (byRoundIndex.length >= 4) {
+          const r1to3 = [...(byRoundIndex[0] || []), ...(byRoundIndex[1] || []), ...(byRoundIndex[2] || [])];
+          const r4plus = byRoundIndex.slice(3).flat();
+          if (r1to3.length && r4plus.length) {
+            const avg13 = calcStats(r1to3).avg / 1000;
+            const avg4p = calcStats(r4plus).avg / 1000;
+            const diff = avg4p - avg13;
+            insights.push(
+              `⚡ <strong>ランダム間隔（R4以降）の影響</strong>：R1〜3平均 <strong>${avg13.toFixed(3)}s</strong> に対し、R4以降平均 <strong>${avg4p.toFixed(3)}s</strong>（差 ${diff >= 0 ? "+" : ""}${diff.toFixed(3)}s）。`
+            );
+          }
+        }
+        analysisInsightEl.innerHTML = insights.join("<br />");
+
+        // Chart 1: Score trend
+        chart1TitleEl.textContent = "スコアの推移（古い記録 → 新しい記録）";
+        chart1CaptionEl.textContent = "点にカーソルを合わせると詳細を確認できます";
+        const scorePoints = chrono.map((r, idx) => ({
+          value: getRecordScore(r),
+          tooltip: `#${idx + 1} | ${formatScore(getRecordScore(r))} pt (${r.clearCount}回 / ${formatSeconds(r.totalTimeMs, 3)}s) | ${formatDate(r.recordedAt)}`
+        }));
+        chart1BodyEl.innerHTML = buildLineChartSvg(scorePoints, {
+          unit: "pt",
+          decimals: 0,
+          lowerIsBetter: false,
+          lineColor: "#fbbf24"
+        });
+        chart1LegendEl.innerHTML = `
+          <span class="legend-item"><span class="legend-dot" style="background:#fbbf24;"></span>スコア</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#94a3b8;"></span>平均 (${formatScore(scoreStats.avg)} pt)</span>
+          ${scoreTrend ? `<span class="legend-item"><span class="legend-dot" style="background:${scoreTrend.slope > 0 ? "#22c55e" : "#f59e0b"};"></span>傾向ライン</span>` : ""}
+        `;
+
+        // Chart 2: 5-split breakdown across all cleared rounds
+        chart2TitleEl.textContent = "全クリアラウンドの区間タイム比較（1→9→8→6→Enter）";
+        chart2CaptionEl.textContent = "エンドレス中のボトルネック区間を確認できます";
+        chart2BodyEl.innerHTML = buildSplitComparisonHtml(splitStats, SPLIT_LABELS);
+
+        // Chart 3: Round-by-round average time curve
+        chart3TitleEl.textContent = "ラウンド別の平均タイム推移（R1 → R2 → ...）";
+        chart3CaptionEl.textContent = "R4以降は 0.5〜2.0秒ランダム間隔";
+        if (byRoundIndex.length > 0) {
+          const roundPoints = byRoundIndex.slice(0, 30).map((arr, idx) => {
+            const st = calcStats(arr);
+            return {
+              value: st.avg / 1000,
+              tooltip: `ラウンド ${idx + 1} | 平均 ${formatSeconds(st.avg, 3)}秒 (n=${arr.length} / 最速 ${formatSeconds(st.min, 3)}s)`
+            };
+          });
+          chart3BodyEl.innerHTML = buildLineChartSvg(roundPoints, {
+            unit: "s",
+            decimals: 3,
+            lowerIsBetter: true,
+            lineColor: "#38bdf8"
+          });
+          chart3LegendEl.innerHTML = `<span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>各ラウンドの平均タイム（横軸 # = ラウンド番号）</span>`;
+        } else {
+          chart3BodyEl.innerHTML = `<div class="chart-empty-note">クリアしたラウンドがないため、ラウンド別推移を表示できません。</div>`;
+          chart3LegendEl.innerHTML = "";
+        }
+      }
+
+      function openAnalysis() {
+        const selected = currentRenderedRecords
+          .filter((item) => selectedRecordIds.has(item.key))
+          .map((item) => item.record);
+        if (selected.length === 0) return;
+
+        stopAnimationLoop();
+        state = "analysis";
+
+        if (recordsTab === "endless") {
+          renderEndlessAnalysis(selected);
+        } else {
+          renderCourseAnalysis(selected, recordsTab);
+        }
+
+        showScreen("analysis");
       }
 
       // Keyboard listener
@@ -3123,6 +4129,35 @@
         recordRows.forEach((row) => row.classList.toggle("expanded", allSplitsExpanded));
         detailRows.forEach((row) => row.classList.toggle("open", allSplitsExpanded));
       });
+
+      checkboxSelectAllEl.addEventListener("change", () => {
+        if (checkboxSelectAllEl.checked) {
+          currentRenderedRecords.forEach((item) => selectedRecordIds.add(item.key));
+        } else {
+          selectedRecordIds.clear();
+        }
+        updateSelectionUi();
+      });
+
+      btnSelectTop10El.addEventListener("click", () => {
+        selectedRecordIds.clear();
+        currentRenderedRecords.slice(0, 10).forEach((item) => selectedRecordIds.add(item.key));
+        updateSelectionUi();
+      });
+
+      btnSelectAllEl.addEventListener("click", () => {
+        currentRenderedRecords.forEach((item) => selectedRecordIds.add(item.key));
+        updateSelectionUi();
+      });
+
+      btnSelectClearEl.addEventListener("click", () => {
+        selectedRecordIds.clear();
+        updateSelectionUi();
+      });
+
+      btnOpenAnalysisEl.addEventListener("click", openAnalysis);
+      document.getElementById("btn-analysis-back").addEventListener("click", () => renderRecords(recordsTab));
+      document.getElementById("btn-analysis-back-top").addEventListener("click", () => renderRecords(recordsTab));
 
       // Initialize
       renderHome();
