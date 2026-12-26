@@ -47,6 +47,7 @@
     }
 
     .app {
+      position: relative;
       width: 100%;
       max-width: 640px;
       background: rgba(19, 28, 49, 0.92);
@@ -55,6 +56,33 @@
       padding: 36px 32px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(12px);
+    }
+
+    .sound-toggle {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      z-index: 5;
+    }
+
+    .sound-toggle:hover {
+      color: var(--text);
+      border-color: rgba(148, 163, 184, 0.38);
+    }
+
+    .sound-toggle.on {
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.32);
     }
 
     .screen {
@@ -957,6 +985,7 @@
 </head>
 <body>
   <main class="app">
+    <button id="btn-sound-toggle" class="sound-toggle on" type="button" aria-pressed="true">🔊 効果音 ON</button>
     <!-- 最初の画面 (ホーム) -->
     <section id="screen-home" class="screen active" aria-label="ホーム画面">
       <div class="badge">1・9・8・6・ENTER SPEED TRAINER</div>
@@ -1169,6 +1198,7 @@
       const STORAGE_KEY = "key_trainer_1986_enter_records_v1";
       const ENDLESS_STORAGE_KEY = "key_trainer_1986_enter_endless_v1";
       const COUNTDOWN_MS = 3000;
+      const STOPWATCH_TICK_MS = 333;
       const TOP_LIMIT = 100;
       const TARGET_TEXT = "1986";
       const MAX_INPUT_LENGTH = 32;
@@ -1240,6 +1270,7 @@
       const tabEndlessEl = document.getElementById("tab-endless");
       const btnToggleAllSplits = document.getElementById("btn-toggle-all-splits");
       const btnClearRecords = document.getElementById("btn-clear-records");
+      const btnSoundToggleEl = document.getElementById("btn-sound-toggle");
 
       // App state
       let state = "home"; // "home" | "countdown" | "active" | "result" | "records"
@@ -1248,10 +1279,180 @@
       let rafId = null;
       let countdownStartTime = 0;
       let currentCountdownMs = COUNTDOWN_MS;
+      let lastTickIndex = -1;
       let inputStartTime = 0;
       let typedBuffer = "";
       let keystrokeCount = 0;
       let prefixTimestamps = [null, null, null, null];
+
+      // Audio state (Web Audio API)
+      let soundEnabled = true;
+      let audioCtx = null;
+      let noiseBuffer = null;
+
+      function ensureAudioContext() {
+        if (!soundEnabled) return null;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!audioCtx) {
+            audioCtx = new AudioCtx();
+          }
+          if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch {
+          return null;
+        }
+      }
+
+      function getNoiseBuffer(ctx) {
+        if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
+          return noiseBuffer;
+        }
+        const length = Math.max(1, Math.floor(ctx.sampleRate * 0.03));
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.25));
+        }
+        noiseBuffer = buffer;
+        return buffer;
+      }
+
+      // Mechanical stopwatch "チッ" tick sound
+      function playStopwatchTick() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+
+          // Crisp filtered noise burst ("チ")
+          const src = ctx.createBufferSource();
+          src.buffer = getNoiseBuffer(ctx);
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(4600, now);
+          filter.Q.setValueAtTime(3.2, now);
+
+          const noiseGain = ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.28, now);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+
+          src.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(ctx.destination);
+          src.start(now);
+
+          // Metallic escapement click transient
+          const osc = ctx.createOscillator();
+          const oscGain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(2400, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.016);
+          oscGain.gain.setValueAtTime(0.11, now);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+
+          osc.connect(oscGain);
+          oscGain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.02);
+        } catch {
+          // Ignore audio errors
+        }
+      }
+
+      // Crisp GO signal at 0.00s in endless mode
+      function playEndlessGoSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(1046.5, now); // C6
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.095);
+        } catch {
+          // Ignore audio errors
+        }
+      }
+
+      // Per-key success chime (rising pitch across 1 -> 9 -> 8 -> 6)
+      function playKeySuccessSound(stepIdx) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const notes = [880, 987.77, 1174.66, 1318.51]; // A5, B5, D6, E6
+          const freq = notes[Math.min(stepIdx, notes.length - 1)] || 1046.5;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } catch {
+          // Ignore audio errors
+        }
+      }
+
+      // Bright clear fanfare chime on completing 1-9-8-6-Enter in endless mode
+      function playRoundClearSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const notes = [1046.5, 1318.51, 1567.98]; // C6 -> E6 -> G6
+          notes.forEach((freq, i) => {
+            const start = now + i * 0.042;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.16, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.15);
+          });
+        } catch {
+          // Ignore audio errors
+        }
+      }
+
+      // Short buzzer on endless typo game over
+      function playEndlessFailSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.22);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } catch {
+          // Ignore audio errors
+        }
+      }
 
       // Endless mode session state
       let endlessClearCount = 0;
@@ -1524,6 +1725,7 @@
         keystrokeCount = 0;
         prefixTimestamps = [null, null, null, null];
         currentCountdownMs = getNextCountdownMs();
+        lastTickIndex = -1;
 
         if (playMode === "endless") {
           endlessHudEl.classList.remove("hidden");
@@ -1558,6 +1760,12 @@
         showScreen("practice");
 
         countdownStartTime = performance.now();
+        if (playMode === "endless") {
+          lastTickIndex = 0;
+          if (endlessClearCount === 0) {
+            playStopwatchTick();
+          }
+        }
         rafId = requestAnimationFrame(tickCountdown);
       }
 
@@ -1566,6 +1774,7 @@
         if (document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
         }
+        ensureAudioContext();
 
         playMode = mode;
         endlessClearCount = 0;
@@ -1587,6 +1796,14 @@
           return;
         }
 
+        if (playMode === "endless" && remaining > 60) {
+          const tickIndex = Math.floor(elapsed / STOPWATCH_TICK_MS);
+          if (tickIndex > lastTickIndex) {
+            lastTickIndex = tickIndex;
+            playStopwatchTick();
+          }
+        }
+
         timerValueEl.textContent = (remaining / 1000).toFixed(2);
         const ratio = Math.max(0, Math.min(1, remaining / currentCountdownMs));
         progressBarEl.style.transform = `scaleX(${ratio})`;
@@ -1601,6 +1818,7 @@
         prefixTimestamps = [null, null, null, null];
 
         if (playMode === "endless") {
+          playEndlessGoSound();
           phaseLabelEl.textContent = `ラウンド ${endlessClearCount + 1} スタート！（ミス即終了）`;
           practiceHintEl.textContent = "「1 → 9 → 8 → 6 → Enter」をミスなく入力してください";
         } else {
@@ -1722,6 +1940,7 @@
       }
 
       function completeEndlessRound(finishTime) {
+        playRoundClearSound();
         const roundMs = Math.max(0, finishTime - inputStartTime);
         const splitsMs = computeSplitsMs(finishTime);
         endlessClearCount += 1;
@@ -1732,6 +1951,7 @@
       }
 
       function finishEndlessRun(expectedLabel, pressedLabel) {
+        playEndlessFailSound();
         stopAnimationLoop();
         state = "result";
 
@@ -2110,9 +2330,11 @@
             const expectedChar = TARGET_TEXT[typedBuffer.length];
             const ch = extractTypedChar(event);
             if (ch === expectedChar) {
+              const stepIdx = typedBuffer.length;
               typedBuffer += ch;
               keystrokeCount += 1;
-              prefixTimestamps[typedBuffer.length - 1] = now;
+              prefixTimestamps[stepIdx] = now;
+              playKeySuccessSound(stepIdx);
               renderTypedDisplay();
               updateProgressForBuffer();
             } else {
@@ -2184,6 +2406,18 @@
             updateProgressForBuffer();
           }
         }
+      });
+
+      btnSoundToggleEl.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        btnSoundToggleEl.textContent = soundEnabled ? "🔊 効果音 ON" : "🔇 効果音 OFF";
+        btnSoundToggleEl.classList.toggle("on", soundEnabled);
+        btnSoundToggleEl.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+        if (soundEnabled) {
+          ensureAudioContext();
+          playStopwatchTick();
+        }
+        btnSoundToggleEl.blur();
       });
 
       // Button listeners
