@@ -710,8 +710,8 @@
     /* Mode tabs in Records */
     .mode-tabs {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       width: 100%;
       padding: 5px;
       border-radius: 14px;
@@ -720,16 +720,117 @@
     }
 
     .mode-tab {
-      padding: 10px 14px;
+      padding: 10px 8px;
       border: none;
       border-radius: 10px;
       background: transparent;
       color: var(--text-muted);
       font-family: inherit;
-      font-size: 0.94rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    /* Mode select screen */
+    .mode-select-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .btn-course {
+      width: 100%;
+      padding: 16px 22px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-course:active {
+      transform: translateY(1px);
+    }
+
+    .btn-course-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-course-sub {
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text-muted);
+    }
+
+    .btn-course.course-muzai {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(2, 132, 199, 0.28));
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-course.course-muzai:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(2, 132, 199, 0.4));
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.28);
+    }
+
+    .btn-course.course-muzai .btn-course-sub {
+      color: #7dd3fc;
+    }
+
+    .btn-course.course-gendai {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(16, 185, 129, 0.24));
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-course.course-gendai:hover {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(16, 185, 129, 0.36));
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.24);
+    }
+
+    .btn-course.course-gendai .btn-course-sub {
+      color: #86efac;
+    }
+
+    .btn-course.course-senjichu {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(185, 28, 28, 0.26));
+      border-color: rgba(239, 68, 68, 0.42);
+    }
+
+    .btn-course.course-senjichu:hover {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(185, 28, 28, 0.38));
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-course.course-senjichu .btn-course-sub {
+      color: #fca5a5;
+    }
+
+    .year-tag {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+      vertical-align: middle;
     }
 
     .mode-tab:hover {
@@ -1167,6 +1268,10 @@
         grid-template-columns: repeat(3, 1fr);
       }
 
+      .mode-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
       .muzai-stamp {
         width: 86px;
         top: -26px;
@@ -1229,7 +1334,7 @@
 
       <div class="home-stats">
         <div class="stat-card">
-          <div class="stat-label">通常ベスト</div>
+          <div class="stat-label">無罪ベスト</div>
           <div class="stat-value" id="home-best">--</div>
         </div>
         <div class="stat-card">
@@ -1254,6 +1359,32 @@
           </div>
         </div>
         <button id="btn-records" class="btn btn-secondary" type="button">記録</button>
+      </div>
+    </section>
+
+    <!-- モード選択画面 (無罪 / 現代 / 戦時中) -->
+    <section id="screen-mode-select" class="screen" aria-label="コース選択画面">
+      <div class="badge">SELECT ERA</div>
+      <h2 style="font-size: 1.55rem; font-weight: 800;">コースを選択</h2>
+      <p class="subtitle">挑戦する時代を選んでください（対象年号のいずれかを入力して Enter）</p>
+
+      <div class="mode-select-list">
+        <button id="btn-course-muzai" class="btn-course course-muzai" type="button">
+          <span class="btn-course-title">無罪</span>
+          <span class="btn-course-sub">1986</span>
+        </button>
+        <button id="btn-course-gendai" class="btn-course course-gendai" type="button">
+          <span class="btn-course-title">現代</span>
+          <span class="btn-course-sub">2014 〜 2027</span>
+        </button>
+        <button id="btn-course-senjichu" class="btn-course course-senjichu" type="button">
+          <span class="btn-course-title">戦時中</span>
+          <span class="btn-course-sub">1940 〜 1945</span>
+        </button>
+      </div>
+
+      <div class="button-group">
+        <button id="btn-mode-select-back" class="btn btn-ghost" type="button">もどる</button>
       </div>
     </section>
 
@@ -1353,8 +1484,10 @@
       </div>
 
       <div class="mode-tabs" role="tablist" aria-label="記録モード切替">
-        <button id="tab-normal" class="mode-tab active" type="button" role="tab" aria-selected="true">通常モード</button>
-        <button id="tab-endless" class="mode-tab endless-tab" type="button" role="tab" aria-selected="false">エンドレスモード</button>
+        <button id="tab-muzai" class="mode-tab active" type="button" role="tab" aria-selected="true">無罪</button>
+        <button id="tab-gendai" class="mode-tab" type="button" role="tab" aria-selected="false">現代</button>
+        <button id="tab-senjichu" class="mode-tab" type="button" role="tab" aria-selected="false">戦時中</button>
+        <button id="tab-endless" class="mode-tab endless-tab" type="button" role="tab" aria-selected="false">エンドレス</button>
       </div>
 
       <div class="records-summary">
@@ -1402,12 +1535,72 @@
   <script>
     (() => {
       const STORAGE_KEY = "key_trainer_1986_enter_records_v1";
+      const GENDAI_STORAGE_KEY = "key_trainer_gendai_records_v1";
+      const SENJICHU_STORAGE_KEY = "key_trainer_senjichu_records_v1";
       const ENDLESS_STORAGE_KEY = "key_trainer_1986_enter_endless_v1";
       const COUNTDOWN_MS = 3000;
       const TOP_LIMIT = 100;
       const TARGET_TEXT = "1986";
       const MAX_INPUT_LENGTH = 32;
       const SPLIT_LABELS = ["開始→1", "1→9", "9→8", "8→6", "6→Enter"];
+      const GENERIC_SPLIT_LABELS = ["開始→1文字目", "1→2文字目", "2→3文字目", "3→4文字目", "4文字目→Enter"];
+
+      const COURSES = {
+        muzai: {
+          id: "muzai",
+          name: "無罪",
+          storageKey: STORAGE_KEY,
+          targets: ["1986"],
+          rangeLabel: "1986",
+          placeholder: "1986 と入力して Enter",
+          hintCountdown: "0.00秒になったら入力を受け付けます（1986 → Enter）",
+          hintActive: "「1986」を入力して Enter を押してください（Backspaceで修正可）"
+        },
+        gendai: {
+          id: "gendai",
+          name: "現代",
+          storageKey: GENDAI_STORAGE_KEY,
+          targets: [
+            "2014", "2015", "2016", "2017", "2018", "2019", "2020",
+            "2021", "2022", "2023", "2024", "2025", "2026", "2027"
+          ],
+          rangeLabel: "2014〜2027",
+          placeholder: "2014〜2027 の年号 + Enter",
+          hintCountdown: "0.00秒になったら入力を受け付けます（2014〜2027 のいずれか → Enter）",
+          hintActive: "2014〜2027 のいずれかを入力して Enter（Backspaceで修正可）"
+        },
+        senjichu: {
+          id: "senjichu",
+          name: "戦時中",
+          storageKey: SENJICHU_STORAGE_KEY,
+          targets: ["1940", "1941", "1942", "1943", "1944", "1945"],
+          rangeLabel: "1940〜1945",
+          placeholder: "1940〜1945 の年号 + Enter",
+          hintCountdown: "0.00秒になったら入力を受け付けます（1940〜1945 のいずれか → Enter）",
+          hintActive: "1940〜1945 のいずれかを入力して Enter（Backspaceで修正可）"
+        }
+      };
+
+      function getCourse(courseId) {
+        return COURSES[courseId] || COURSES.muzai;
+      }
+
+      function getSplitLabelsForYear(yearText) {
+        if (typeof yearText === "string" && yearText.length === 4) {
+          return [
+            `開始→${yearText[0]}`,
+            `${yearText[0]}→${yearText[1]}`,
+            `${yearText[1]}→${yearText[2]}`,
+            `${yearText[2]}→${yearText[3]}`,
+            `${yearText[3]}→Enter`
+          ];
+        }
+        return SPLIT_LABELS;
+      }
+
+      function getBestSplitBadgeLabels(courseId) {
+        return courseId === "muzai" ? SPLIT_LABELS : GENERIC_SPLIT_LABELS;
+      }
 
       const CODE_CHAR_MAP = {
         Digit0: "0", Digit1: "1", Digit2: "2", Digit3: "3", Digit4: "4",
@@ -1422,6 +1615,7 @@
       // DOM elements
       const screens = {
         home: document.getElementById("screen-home"),
+        modeSelect: document.getElementById("screen-mode-select"),
         practice: document.getElementById("screen-practice"),
         result: document.getElementById("screen-result"),
         records: document.getElementById("screen-records")
@@ -1475,15 +1669,20 @@
       const recordsTbodyEl = document.getElementById("records-tbody");
       const recordsEmptyEl = document.getElementById("records-empty");
       const storageWarningEl = document.getElementById("storage-warning");
-      const tabNormalEl = document.getElementById("tab-normal");
-      const tabEndlessEl = document.getElementById("tab-endless");
+      const tabEls = {
+        muzai: document.getElementById("tab-muzai"),
+        gendai: document.getElementById("tab-gendai"),
+        senjichu: document.getElementById("tab-senjichu"),
+        endless: document.getElementById("tab-endless")
+      };
       const btnToggleAllSplits = document.getElementById("btn-toggle-all-splits");
       const btnSoundToggleEl = document.getElementById("btn-sound-toggle");
 
       // App state
-      let state = "home"; // "home" | "countdown" | "active" | "result" | "records"
+      let state = "home"; // "home" | "modeSelect" | "countdown" | "active" | "result" | "records"
       let playMode = "normal"; // "normal" | "endless"
-      let recordsTab = "normal"; // "normal" | "endless"
+      let currentCourseId = "muzai"; // "muzai" | "gendai" | "senjichu"
+      let recordsTab = "muzai"; // "muzai" | "gendai" | "senjichu" | "endless"
       let rafId = null;
       let countdownStartTime = 0;
       let currentCountdownMs = COUNTDOWN_MS;
@@ -1758,10 +1957,10 @@
       let endlessRounds = [];
       let endlessLastRoundMs = null;
 
-      let lastSavedRecordId = null;
+      let lastSavedRecordIds = { muzai: null, gendai: null, senjichu: null };
       let lastSavedEndlessId = null;
       let allSplitsExpanded = false;
-      let memoryFallbackRecords = [];
+      let memoryFallbackByCourse = { muzai: [], gendai: [], senjichu: [] };
       let memoryFallbackEndless = [];
       let storageAvailable = true;
 
@@ -1779,12 +1978,13 @@
       storageAvailable = checkStorageAvailable();
 
       // Persistence helpers
-      function loadRecords() {
+      function loadRecords(courseId = "muzai") {
+        const course = getCourse(courseId);
         if (!storageAvailable) {
-          return [...memoryFallbackRecords];
+          return [...(memoryFallbackByCourse[course.id] || [])];
         }
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(course.storageKey);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed)) return [];
@@ -1798,15 +1998,16 @@
         } catch (err) {
           console.error("記録の読み込みに失敗しました:", err);
           storageAvailable = false;
-          return [...memoryFallbackRecords];
+          return [...(memoryFallbackByCourse[course.id] || [])];
         }
       }
 
-      function saveRecords(records) {
-        memoryFallbackRecords = [...records];
+      function saveRecords(records, courseId = "muzai") {
+        const course = getCourse(courseId);
+        memoryFallbackByCourse[course.id] = [...records];
         if (!storageAvailable) return;
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          localStorage.setItem(course.storageKey, JSON.stringify(records));
         } catch (err) {
           console.error("記録の保存に失敗しました:", err);
           storageAvailable = false;
@@ -1820,8 +2021,9 @@
         });
       }
 
-      function addRecord(timeMs, splitsMs, keystrokes) {
-        const records = loadRecords();
+      function addRecord(timeMs, splitsMs, keystrokes, courseId = "muzai", enteredYear = "1986") {
+        const course = getCourse(courseId);
+        const records = loadRecords(course.id);
         const prevBest =
           records.length > 0 ? Math.min(...records.map((r) => r.timeMs)) : null;
 
@@ -1830,11 +2032,12 @@
           timeMs,
           splitsMs,
           keystrokes,
+          year: enteredYear,
           recordedAt: new Date().toISOString()
         };
         records.push(entry);
-        saveRecords(records);
-        lastSavedRecordId = entry.id;
+        saveRecords(records, course.id);
+        lastSavedRecordIds[course.id] = entry.id;
 
         const sorted = sortRecordsFastestFirst(records);
         const rank = sorted.findIndex((r) => r.id === entry.id) + 1;
@@ -1972,11 +2175,13 @@
       function renderHome() {
         stopAnimationLoop();
         state = "home";
-        const records = loadRecords();
+        const muzaiRecords = loadRecords("muzai");
+        const gendaiRecords = loadRecords("gendai");
+        const senjichuRecords = loadRecords("senjichu");
         const endlessRecords = loadEndlessRecords();
 
-        if (records.length > 0) {
-          const bestMs = Math.min(...records.map((r) => r.timeMs));
+        if (muzaiRecords.length > 0) {
+          const bestMs = Math.min(...muzaiRecords.map((r) => r.timeMs));
           homeBestEl.textContent = `${formatSeconds(bestMs, 3)} 秒`;
         } else {
           homeBestEl.textContent = "--";
@@ -1989,8 +2194,19 @@
           homeEndlessBestEl.textContent = "--";
         }
 
-        homeCountEl.textContent = `${records.length + endlessRecords.length} 回`;
+        const totalAll =
+          muzaiRecords.length +
+          gendaiRecords.length +
+          senjichuRecords.length +
+          endlessRecords.length;
+        homeCountEl.textContent = `${totalAll} 回`;
         showScreen("home");
+      }
+
+      function renderModeSelect() {
+        stopAnimationLoop();
+        state = "modeSelect";
+        showScreen("modeSelect");
       }
 
       function renderTypedDisplay() {
@@ -2003,7 +2219,10 @@
         } else {
           typedBoxEl.className = "typed-box active";
           if (typedBuffer.length === 0) {
-            typedPlaceholderEl.textContent = "1986 と入力して Enter";
+            typedPlaceholderEl.textContent =
+              playMode === "endless"
+                ? COURSES.muzai.placeholder
+                : getCourse(currentCourseId).placeholder;
             typedPlaceholderEl.classList.remove("hidden");
           } else {
             typedPlaceholderEl.classList.add("hidden");
@@ -2012,18 +2231,25 @@
         }
       }
 
+      function isPrefixOfActiveCourse(text) {
+        if (!text) return false;
+        const targets =
+          playMode === "endless"
+            ? COURSES.muzai.targets
+            : getCourse(currentCourseId).targets;
+        return targets.some((t) => t.startsWith(text));
+      }
+
+      function isExactMatchOfActiveCourse(text) {
+        const targets =
+          playMode === "endless"
+            ? COURSES.muzai.targets
+            : getCourse(currentCourseId).targets;
+        return targets.includes(text);
+      }
+
       function updateProgressForBuffer() {
-        let matched = 0;
-        for (let i = 0; i < TARGET_TEXT.length; i++) {
-          if (typedBuffer[i] === TARGET_TEXT[i]) {
-            matched += 1;
-          } else {
-            break;
-          }
-        }
-        if (typedBuffer.length > TARGET_TEXT.length) {
-          matched = 0;
-        }
+        const matched = isPrefixOfActiveCourse(typedBuffer) ? typedBuffer.length : 0;
         progressBarEl.style.transform = `scaleX(${matched / (TARGET_TEXT.length + 1)})`;
       }
 
@@ -2061,9 +2287,10 @@
               ? `直前ラウンド：${formatSeconds(endlessLastRoundMs, 3)} 秒（誤入力すると即終了！）`
               : "0.00秒になったら開始（誤入力すると即終了になります！）";
         } else {
+          const course = getCourse(currentCourseId);
           endlessHudEl.classList.add("hidden");
-          phaseLabelEl.textContent = "カウントダウン中";
-          practiceHintEl.textContent = "0.00秒になったら入力を受け付けます（1986 → Enter）";
+          phaseLabelEl.textContent = `${course.name}（${course.rangeLabel}）：カウントダウン中`;
+          practiceHintEl.textContent = course.hintCountdown;
         }
 
         phaseLabelEl.className = "phase-label countdown";
@@ -2081,7 +2308,7 @@
         rafId = requestAnimationFrame(tickCountdown);
       }
 
-      function startPractice(mode = "normal") {
+      function startPractice(mode = "normal", courseId = currentCourseId) {
         // Prevent Enter key from re-triggering focused buttons
         if (document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
@@ -2089,6 +2316,9 @@
         ensureAudioContext();
 
         playMode = mode;
+        if (mode === "normal") {
+          currentCourseId = getCourse(courseId).id;
+        }
         endlessClearCount = 0;
         endlessTotalMs = 0;
         endlessRounds = [];
@@ -2127,8 +2357,9 @@
           phaseLabelEl.textContent = `ラウンド ${endlessClearCount + 1} スタート！（ミス即終了）`;
           practiceHintEl.textContent = "「1 → 9 → 8 → 6 → Enter」をミスなく入力してください";
         } else {
-          phaseLabelEl.textContent = "スタート！入力してください";
-          practiceHintEl.textContent = "「1986」を入力して Enter を押してください（Backspaceで修正可）";
+          const course = getCourse(currentCourseId);
+          phaseLabelEl.textContent = `${course.name}：スタート！入力してください`;
+          practiceHintEl.textContent = course.hintActive;
         }
 
         phaseLabelEl.className = "phase-label go";
@@ -2198,14 +2429,21 @@
         });
       }
 
-      function finishRun(finishTime) {
+      function finishRun(finishTime, enteredYear = "1986") {
         playPinPonSound();
         stopAnimationLoop();
         state = "result";
 
+        const course = getCourse(currentCourseId);
         const totalMs = Math.max(0, finishTime - inputStartTime);
         const splitsMs = computeSplitsMs(finishTime);
-        const { rank, total, isNewRecord } = addRecord(totalMs, splitsMs, keystrokeCount);
+        const { rank, total, isNewRecord } = addRecord(
+          totalMs,
+          splitsMs,
+          keystrokeCount,
+          course.id,
+          enteredYear
+        );
 
         normalResultBodyEl.classList.remove("hidden");
         endlessResultBodyEl.classList.add("hidden");
@@ -2215,18 +2453,22 @@
         resultTimeValueEl.textContent = formatSeconds(totalMs, 3);
 
         if (isNewRecord) {
-          resultBadgeEl.textContent = "NEW RECORD! 自己ベスト更新";
+          resultBadgeEl.textContent = `NEW RECORD! ${course.name} 自己ベスト更新`;
           resultBadgeEl.className = "result-badge new-record";
         } else {
-          resultBadgeEl.textContent = "入力完了！";
+          resultBadgeEl.textContent =
+            course.id === "muzai"
+              ? "入力完了！"
+              : `${course.name}（${enteredYear}）入力完了！`;
           resultBadgeEl.className = "result-badge normal";
         }
 
-        resultRankEl.innerHTML = `歴代 <strong>${rank}位</strong> / 全 ${total} 回中（総打鍵数 ${keystrokeCount} 回）`;
+        resultRankEl.innerHTML = `${course.name} 歴代 <strong>${rank}位</strong> / 全 ${total} 回中（総打鍵数 ${keystrokeCount} 回）`;
 
         // Render key-by-key split deltas
+        const labels = getSplitLabelsForYear(enteredYear);
         splitsGridEl.innerHTML = "";
-        SPLIT_LABELS.forEach((label, idx) => {
+        labels.forEach((label, idx) => {
           const deltaMs = splitsMs[idx];
           const item = document.createElement("div");
           item.className = "split-item";
@@ -2380,7 +2622,7 @@
         return matched;
       }
 
-      function buildSplitsDetailCell(record, bestSplitIndices = []) {
+      function buildSplitsDetailCell(record, bestSplitIndices = [], courseId = "muzai") {
         const td = document.createElement("td");
         td.colSpan = 3;
 
@@ -2397,11 +2639,16 @@
           return td;
         }
 
+        const displayLabels =
+          courseId === "muzai"
+            ? SPLIT_LABELS
+            : getSplitLabelsForYear(record.year);
+        const badgeLabels = getBestSplitBadgeLabels(courseId);
         const bestSet = new Set(bestSplitIndices);
         const grid = document.createElement("div");
         grid.className = "detail-splits-grid";
 
-        SPLIT_LABELS.forEach((label, idx) => {
+        displayLabels.forEach((label, idx) => {
           const val = record.splitsMs[idx];
           const card = document.createElement("div");
           card.className = "detail-split-card";
@@ -2426,7 +2673,7 @@
           if (bestSet.has(idx)) {
             const crown = document.createElement("span");
             crown.className = "detail-split-crown";
-            crown.textContent = `★ ${label}区間最速！`;
+            crown.textContent = `★ ${badgeLabels[idx]}区間最速！`;
             card.appendChild(crown);
           }
 
@@ -2438,7 +2685,8 @@
         if (typeof record.keystrokes === "number" && Number.isFinite(record.keystrokes)) {
           const meta = document.createElement("div");
           meta.className = "detail-meta";
-          meta.textContent = `総打鍵数：${record.keystrokes} 回`;
+          const yearNote = record.year && courseId !== "muzai" ? `入力年号：${record.year} ／ ` : "";
+          meta.textContent = `${yearNote}総打鍵数：${record.keystrokes} 回`;
           td.appendChild(meta);
         }
 
@@ -2460,14 +2708,16 @@
       function renderRecords(targetTab) {
         stopAnimationLoop();
         state = "records";
-        if (targetTab === "normal" || targetTab === "endless") {
+        if (targetTab && Object.prototype.hasOwnProperty.call(tabEls, targetTab)) {
           recordsTab = targetTab;
         }
 
-        tabNormalEl.classList.toggle("active", recordsTab === "normal");
-        tabNormalEl.setAttribute("aria-selected", recordsTab === "normal" ? "true" : "false");
-        tabEndlessEl.classList.toggle("active", recordsTab === "endless");
-        tabEndlessEl.setAttribute("aria-selected", recordsTab === "endless" ? "true" : "false");
+        Object.entries(tabEls).forEach(([tabKey, el]) => {
+          if (!el) return;
+          const active = recordsTab === tabKey;
+          el.classList.toggle("active", active);
+          el.setAttribute("aria-selected", active ? "true" : "false");
+        });
 
         storageWarningEl.style.display = storageAvailable ? "none" : "block";
 
@@ -2573,11 +2823,13 @@
           return;
         }
 
-        // Normal mode records
-        const allRecords = loadRecords();
+        // Course records (muzai / gendai / senjichu)
+        const course = getCourse(recordsTab);
+        const allRecords = loadRecords(course.id);
         const sortedTop = sortRecordsFastestFirst(allRecords).slice(0, TOP_LIMIT);
+        const badgeLabels = getBestSplitBadgeLabels(course.id);
 
-        recordsHeadingEl.textContent = "通常モード記録（上位100件）";
+        recordsHeadingEl.textContent = `${course.name}記録（上位100件）`;
         recordsStat1LabelEl.textContent = "最速タイム";
         recordsStat2LabelEl.textContent = "上位平均";
         recordsColMainEl.textContent = "タイム";
@@ -2586,7 +2838,7 @@
         if (sortedTop.length === 0) {
           recordsBestEl.textContent = "--";
           recordsAvgEl.textContent = "--";
-          recordsSubtitleEl.textContent = "過去のタイム上位100件を速い順に表示します";
+          recordsSubtitleEl.textContent = `${course.name}（${course.rangeLabel}）の過去タイム上位100件を速い順に表示します`;
           recordsTableEl.style.display = "none";
           recordsEmptyEl.style.display = "block";
           btnToggleAllSplits.style.visibility = "hidden";
@@ -2597,7 +2849,7 @@
 
           recordsBestEl.textContent = `${formatSeconds(bestMs, 3)} 秒`;
           recordsAvgEl.textContent = `${formatSeconds(avgMs, 3)} 秒`;
-          recordsSubtitleEl.textContent = `速い順に上位 ${sortedTop.length} 件を表示中（行をクリックで 1→9→8→6→Enter 区間タイム表示）`;
+          recordsSubtitleEl.textContent = `${course.name}（${course.rangeLabel}）速い順に上位 ${sortedTop.length} 件を表示中（行クリックで区間タイム表示）`;
           recordsTableEl.style.display = "table";
           recordsEmptyEl.style.display = "none";
           btnToggleAllSplits.style.visibility = "visible";
@@ -2611,7 +2863,7 @@
             const rank = index + 1;
             const tr = document.createElement("tr");
             tr.classList.add("record-row");
-            const isLatest = record.id && record.id === lastSavedRecordId;
+            const isLatest = record.id && record.id === lastSavedRecordIds[course.id];
             if (isLatest) {
               tr.classList.add("latest-row");
             }
@@ -2620,7 +2872,7 @@
 
             const detailTr = document.createElement("tr");
             detailTr.classList.add("detail-row");
-            detailTr.appendChild(buildSplitsDetailCell(record, bestSplitIndices));
+            detailTr.appendChild(buildSplitsDetailCell(record, bestSplitIndices, course.id));
 
             if (allSplitsExpanded) {
               tr.classList.add("expanded");
@@ -2648,6 +2900,12 @@
             tdTime.className = "time-cell";
             const timeLine = document.createElement("div");
             timeLine.textContent = `${formatSeconds(record.timeMs, 3)} 秒`;
+            if (course.id !== "muzai" && record.year) {
+              const yearTag = document.createElement("span");
+              yearTag.className = "year-tag";
+              yearTag.textContent = record.year;
+              timeLine.appendChild(yearTag);
+            }
             if (isLatest) {
               const tag = document.createElement("span");
               tag.className = "latest-tag";
@@ -2662,7 +2920,7 @@
               bestSplitIndices.forEach((idx) => {
                 const badge = document.createElement("span");
                 badge.className = "split-best-badge";
-                badge.textContent = `★ ${SPLIT_LABELS[idx]}区間最速！`;
+                badge.textContent = `★ ${badgeLabels[idx]}区間最速！`;
                 badgesWrap.appendChild(badge);
               });
               tdTime.appendChild(badgesWrap);
@@ -2769,9 +3027,9 @@
         if (isEnterKey(event)) {
           event.preventDefault();
           keystrokeCount += 1;
-          if (typedBuffer === TARGET_TEXT) {
+          if (isExactMatchOfActiveCourse(typedBuffer)) {
             progressBarEl.style.transform = "scaleX(1)";
-            finishRun(performance.now());
+            finishRun(performance.now(), typedBuffer);
           }
           return;
         }
@@ -2784,7 +3042,7 @@
             typedBuffer += ch;
             keystrokeCount += 1;
 
-            if (TARGET_TEXT.startsWith(typedBuffer)) {
+            if (isPrefixOfActiveCourse(typedBuffer)) {
               const stepIdx = typedBuffer.length - 1;
               prefixTimestamps[stepIdx] = now;
               playKeySuccessSound(stepIdx);
@@ -2814,27 +3072,27 @@
       });
 
       // Button listeners
-      document.getElementById("btn-start").addEventListener("click", () => startPractice("normal"));
+      document.getElementById("btn-start").addEventListener("click", renderModeSelect);
+      document.getElementById("btn-course-muzai").addEventListener("click", () => startPractice("normal", "muzai"));
+      document.getElementById("btn-course-gendai").addEventListener("click", () => startPractice("normal", "gendai"));
+      document.getElementById("btn-course-senjichu").addEventListener("click", () => startPractice("normal", "senjichu"));
+      document.getElementById("btn-mode-select-back").addEventListener("click", renderHome);
       document.getElementById("btn-endless").addEventListener("click", () => startPractice("endless"));
       document.getElementById("btn-records").addEventListener("click", () => renderRecords(recordsTab));
-      btnRetryEl.addEventListener("click", () => startPractice(playMode));
-      btnResultAgainEl.addEventListener("click", () => startPractice("normal"));
+      btnRetryEl.addEventListener("click", () => startPractice(playMode, currentCourseId));
+      btnResultAgainEl.addEventListener("click", () => startPractice("normal", currentCourseId));
       document.getElementById("btn-cancel").addEventListener("click", renderHome);
       btnResultBackEl.addEventListener("click", renderHome);
       document.getElementById("btn-records-back").addEventListener("click", renderHome);
 
-      tabNormalEl.addEventListener("click", () => {
-        if (recordsTab !== "normal") {
-          allSplitsExpanded = false;
-          renderRecords("normal");
-        }
-      });
-
-      tabEndlessEl.addEventListener("click", () => {
-        if (recordsTab !== "endless") {
-          allSplitsExpanded = false;
-          renderRecords("endless");
-        }
+      Object.entries(tabEls).forEach(([tabKey, el]) => {
+        if (!el) return;
+        el.addEventListener("click", () => {
+          if (recordsTab !== tabKey) {
+            allSplitsExpanded = false;
+            renderRecords(tabKey);
+          }
+        });
       });
 
       btnToggleAllSplits.addEventListener("click", () => {
