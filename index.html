@@ -3115,17 +3115,17 @@
         const avgSec = (totalTimeMs / 1000) / clearCount;
         if (avgSec <= 0) return 0;
 
-        // 1-4 clears: strictly tiered bands so <=4 clears can never beat (clearCount + 1)
+        // 1-4 clears: smooth 40,000pt tiers so <=4 clears never beat (clearCount + 1)
         if (clearCount <= 4) {
           const speedBonus = Math.min(
-            9999,
-            Math.max(1, Math.round(9999 / (1 + Math.pow(avgSec / 0.5, 2))))
+            39999,
+            Math.max(1, Math.round(39999 / (1 + Math.pow(avgSec / 0.5, 2))))
           );
-          return (clearCount - 1) * 10000 + speedBonus;
+          return (clearCount - 1) * 40000 + speedBonus;
         }
 
-        // 5+ clears: guaranteed above 4-clear max (39,999) + speed-weighted formula
-        return 40000 + Math.round((Math.sqrt(clearCount) / Math.pow(avgSec, 3)) * 10000);
+        // 5+ clears: connects smoothly above 4-clear max (159,999) + speed-weighted curve
+        return 160000 + Math.round((Math.sqrt(clearCount) / Math.pow(avgSec, 3)) * 2000);
       }
 
       function getRecordScore(record) {
@@ -3649,8 +3649,8 @@
           const avgSecText = formatSeconds(endlessTotalMs / endlessClearCount, 3);
           endlessScoreFormulaEl.textContent =
             endlessClearCount <= 4
-              ? `${endlessClearCount}回クリア（平均 ${avgSecText}秒・5回以上で本格スコア解放）`
-              : `40,000 + √${endlessClearCount}回 ÷ (平均 ${avgSecText}秒)³ × 10000`;
+              ? `${endlessClearCount}回クリア（平均 ${avgSecText}秒）`
+              : `160,000 + √${endlessClearCount}回 ÷ (平均 ${avgSecText}秒)³ × 2,000`;
         } else {
           endlessScoreFormulaEl.textContent = "クリアなし（0回）";
         }
