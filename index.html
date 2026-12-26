@@ -583,6 +583,14 @@
       border: 1px solid rgba(239, 68, 68, 0.45);
     }
 
+    .phase-label.endless-clear-hero {
+      font-size: 2.35rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      padding: 10px 30px;
+      line-height: 1.15;
+    }
+
     .timer-display {
       font-size: 4.8rem;
       font-weight: 900;
@@ -720,7 +728,7 @@
     .miss-overlay {
       position: absolute;
       inset: 0;
-      padding-top: 112px;
+      padding-top: 136px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -764,15 +772,8 @@
       fill: none;
       stroke: #ef4444;
       stroke-width: 11;
-      stroke-linecap: round;
+      stroke-linecap: butt;
       filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.7));
-    }
-
-    .miss-coil-ember {
-      fill: #fef08a;
-      stroke: #f97316;
-      stroke-width: 3;
-      filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.95));
     }
 
     .miss-overlay-text {
@@ -822,12 +823,6 @@
       font-weight: 800;
       color: var(--gold);
       margin-left: 6px;
-    }
-
-    .endless-score-formula {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
     }
 
     .endless-sub-metrics {
@@ -1956,6 +1951,11 @@
         grid-template-columns: 1.2fr 1fr;
       }
 
+      .phase-label.endless-clear-hero {
+        font-size: 1.9rem;
+        padding: 8px 22px;
+      }
+
       .endless-hud .stat-card.score-card .stat-value {
         font-size: 1.35rem;
       }
@@ -2157,7 +2157,6 @@
               r="92"
               transform="rotate(-90 110 110)"
             ></circle>
-            <circle id="miss-coil-ember" class="miss-coil-ember" cx="110" cy="18" r="7"></circle>
           </svg>
           <span class="miss-overlay-text">ミス！</span>
         </div>
@@ -2202,7 +2201,6 @@
         <div class="endless-score-hero">
           <div class="endless-score-label">SCORE</div>
           <div class="endless-score-value"><span id="endless-result-score">0</span><span class="endless-score-unit">pt</span></div>
-          <div id="endless-score-formula" class="endless-score-formula"></div>
         </div>
 
         <div class="endless-result-metrics">
@@ -2405,7 +2403,7 @@
       ];
       const COUNTDOWN_MS = 3000;
       const ENDLESS_MAX_LIVES = 3;
-      const ENDLESS_MISS_MS = 1500;
+      const ENDLESS_MISS_MS = 2000;
       const MISS_COIL_RADIUS = 92;
       const MISS_COIL_CIRCUMFERENCE = 2 * Math.PI * MISS_COIL_RADIUS;
       const TOP_LIMIT = 100;
@@ -2560,7 +2558,6 @@
       const hudLivesEl = document.getElementById("hud-lives");
       const endlessMissOverlayEl = document.getElementById("endless-miss-overlay");
       const missCoilRingEl = document.getElementById("miss-coil-ring");
-      const missCoilEmberEl = document.getElementById("miss-coil-ember");
       const timerDisplayEl = document.getElementById("timer-display");
       const timerValueEl = document.getElementById("timer-value");
       const progressBarEl = document.getElementById("progress-bar");
@@ -2582,7 +2579,6 @@
 
       const endlessResultBodyEl = document.getElementById("endless-result-body");
       const endlessResultScoreEl = document.getElementById("endless-result-score");
-      const endlessScoreFormulaEl = document.getElementById("endless-score-formula");
       const endlessResultClearsEl = document.getElementById("endless-result-clears");
       const endlessResultTotalEl = document.getElementById("endless-result-total");
       const endlessFailNoteEl = document.getElementById("endless-fail-note");
@@ -2906,23 +2902,79 @@
         }
       }
 
-      // Short buzzer on endless typo game over
+      // Punchy 2-pulse "ブッ、ブー！" miss buzzer when losing a life
+      function playLifeLostSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const pulses = [
+            { start: 0, dur: 0.11, fStart: 196, fEnd: 175, peak: 0.24 },
+            { start: 0.14, dur: 0.26, fStart: 165, fEnd: 122, peak: 0.26 }
+          ];
+          pulses.forEach(({ start, dur, fStart, fEnd, peak }) => {
+            const t0 = now + start;
+            const osc = ctx.createOscillator();
+            const sub = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(fStart, t0);
+            osc.frequency.exponentialRampToValueAtTime(fEnd, t0 + dur);
+
+            sub.type = "square";
+            sub.frequency.setValueAtTime(fStart * 0.5, t0);
+            sub.frequency.exponentialRampToValueAtTime(fEnd * 0.5, t0 + dur);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(920, t0);
+
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+            osc.connect(filter);
+            sub.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(t0);
+            sub.start(t0);
+            osc.stop(t0 + dur + 0.015);
+            sub.stop(t0 + dur + 0.015);
+          });
+        } catch {
+          // Ignore audio errors
+        }
+      }
+
+      // Descending buzzer on endless game over (0 lives left)
       function playEndlessFailSound() {
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
           const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.exponentialRampToValueAtTime(110, now + 0.22);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.25);
+          const steps = [
+            { start: 0, dur: 0.13, freq: 220, peak: 0.22 },
+            { start: 0.14, dur: 0.13, freq: 185, peak: 0.22 },
+            { start: 0.28, dur: 0.32, freq: 138, peak: 0.24 }
+          ];
+          steps.forEach(({ start, dur, freq, peak }) => {
+            const t0 = now + start;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, t0);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.78, t0 + dur);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.015);
+          });
         } catch {
           // Ignore audio errors
         }
@@ -3307,8 +3359,10 @@
           return (clearCount - 1) * 40000 + speedBonus;
         }
 
-        // 5+ clears: connects smoothly above 4-clear max (159,999) + speed-weighted curve
-        return 160000 + Math.round((Math.sqrt(clearCount) / Math.pow(avgSec, 3)) * 2000);
+        // 5+ clears: keep 1-5 progression identical, restore past 10,000-scale gain for 5+ clears
+        const base5 = (Math.sqrt(5) / Math.pow(avgSec, 3)) * 2000;
+        const extraAfter5 = ((Math.sqrt(clearCount) - Math.sqrt(5)) / Math.pow(avgSec, 3)) * 10000;
+        return 160000 + Math.round(base5 + extraAfter5);
       }
 
       function getRecordScore(record) {
@@ -3574,17 +3628,9 @@
       function setMissCoilProgress(progress) {
         const clamped = Math.max(0, Math.min(1, progress));
         if (missCoilRingEl) {
+          // Negative offset shrinks the ring clockwise starting from 12 o'clock (top)
           missCoilRingEl.style.strokeDasharray = `${MISS_COIL_CIRCUMFERENCE.toFixed(2)}`;
-          missCoilRingEl.style.strokeDashoffset = `${(MISS_COIL_CIRCUMFERENCE * clamped).toFixed(2)}`;
-        }
-        if (missCoilEmberEl) {
-          // Move ember clockwise from 12 o'clock (-PI/2) as the coil burns away
-          const angle = -Math.PI / 2 + clamped * Math.PI * 2;
-          const cx = 110 + MISS_COIL_RADIUS * Math.cos(angle);
-          const cy = 110 + MISS_COIL_RADIUS * Math.sin(angle);
-          missCoilEmberEl.setAttribute("cx", cx.toFixed(2));
-          missCoilEmberEl.setAttribute("cy", cy.toFixed(2));
-          missCoilEmberEl.style.opacity = clamped >= 0.99 ? "0" : "1";
+          missCoilRingEl.style.strokeDashoffset = `${(-MISS_COIL_CIRCUMFERENCE * clamped).toFixed(2)}`;
         }
       }
 
@@ -3609,16 +3655,17 @@
         if (playMode === "endless") {
           endlessHudEl.classList.remove("hidden");
           updateEndlessHud();
-          phaseLabelEl.textContent = `ラウンド${endlessRoundNumber}`;
+          phaseLabelEl.textContent = `クリア${endlessClearCount}回`;
+          phaseLabelEl.className = "phase-label countdown endless-clear-hero";
           updateEndlessStreakDisplay();
         } else {
           endlessHudEl.classList.add("hidden");
           phaseLabelEl.textContent = `${course.name}（${course.rangeLabel}）：カウントダウン中`;
+          phaseLabelEl.className = "phase-label countdown";
           practiceHintEl.className = "practice-hint";
           practiceHintEl.textContent = course.hintCountdown;
         }
 
-        phaseLabelEl.className = "phase-label countdown";
         timerDisplayEl.className = "timer-display countdown";
         timerValueEl.textContent = (currentCountdownMs / 1000).toFixed(2);
         progressBarEl.className = "progress-bar";
@@ -3685,15 +3732,16 @@
         playGoSound();
         const course = getCourse(currentCourseId);
         if (playMode === "endless") {
-          phaseLabelEl.textContent = `ラウンド${endlessRoundNumber}`;
+          phaseLabelEl.textContent = `クリア${endlessClearCount}回`;
+          phaseLabelEl.className = "phase-label go endless-clear-hero";
           updateEndlessStreakDisplay();
         } else {
           phaseLabelEl.textContent = `${course.name}：スタート！入力してください`;
+          phaseLabelEl.className = "phase-label go";
           practiceHintEl.className = "practice-hint";
           practiceHintEl.textContent = course.hintActive;
         }
 
-        phaseLabelEl.className = "phase-label go";
         timerDisplayEl.className = "timer-display active";
         timerValueEl.textContent = "0.000";
         progressBarEl.className = "progress-bar active";
@@ -3872,12 +3920,12 @@
           return;
         }
 
-        // Remaining lives > 0: stop input, show big "ミス！" with 1.5s mosquito-coil red ring, then advance to next round
-        playEndlessFailSound();
+        // Remaining lives > 0: stop input, play life-lost sound, show big "ミス！" with 2.0s clockwise red ring, then advance
         stopAnimationLoop();
+        playLifeLostSound();
         state = "miss";
-        phaseLabelEl.textContent = `ラウンド${endlessRoundNumber}`;
-        phaseLabelEl.className = "phase-label miss";
+        phaseLabelEl.textContent = `クリア${endlessClearCount}回`;
+        phaseLabelEl.className = "phase-label miss endless-clear-hero";
         typedBoxEl.className = "typed-box locked miss-flash";
         typedCaretEl.classList.add("hidden");
         btnRetryEl.classList.add("hidden");
@@ -3924,15 +3972,6 @@
         }
 
         endlessResultScoreEl.textContent = formatScore(score);
-        if (endlessClearCount > 0 && endlessTotalMs > 0) {
-          const avgSecText = formatSeconds(endlessTotalMs / endlessClearCount, 3);
-          endlessScoreFormulaEl.textContent =
-            endlessClearCount <= 4
-              ? `${endlessClearCount}回クリア（平均 ${avgSecText}秒）`
-              : `160,000 + √${endlessClearCount}回 ÷ (平均 ${avgSecText}秒)³ × 2,000`;
-        } else {
-          endlessScoreFormulaEl.textContent = "クリアなし（0回）";
-        }
 
         endlessResultClearsEl.textContent = String(endlessClearCount);
         endlessResultTotalEl.textContent = formatSeconds(endlessTotalMs, 3);
@@ -4341,7 +4380,7 @@
           if (sortedList.length === 0) {
             recordsSubtitleEl.textContent =
               totalCount === 0
-                ? `${course.name}（${course.rangeLabel}）スコアが高い順に表示します（4回以下は回数優先・5回以上は速度重視）`
+                ? `${course.name}（${course.rangeLabel}）スコアが高い順に表示します`
                 : "絞り込み条件に一致する記録がありません";
             recordsTableEl.style.display = "none";
             recordsEmptyEl.style.display = "block";
