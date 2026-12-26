@@ -1423,7 +1423,7 @@
       <p id="practice-hint" class="practice-hint">0.00秒になったら入力を開始してください（テンキー対応・Backspaceで修正可）</p>
 
       <div class="practice-actions">
-        <button id="btn-retry" class="btn btn-primary hidden" type="button">やりなおす</button>
+        <button id="btn-retry" class="btn btn-primary hidden" type="button">やりなおす (L)</button>
         <button id="btn-cancel" class="btn btn-ghost" type="button">中止してもどる</button>
       </div>
     </section>
@@ -1466,7 +1466,7 @@
       </div>
 
       <div class="button-group">
-        <button id="btn-result-again" class="btn btn-primary" type="button">もう一度やる</button>
+        <button id="btn-result-again" class="btn btn-primary" type="button">もう一度やる (L)</button>
         <button id="btn-result-back" class="btn btn-secondary" type="button">もどる</button>
       </div>
     </section>
@@ -2416,6 +2416,11 @@
         return event.key === "Backspace" || event.code === "Backspace";
       }
 
+      function isRetryShortcutKey(event) {
+        if (event.ctrlKey || event.altKey || event.metaKey) return false;
+        return event.key === "l" || event.key === "L" || event.code === "KeyL";
+      }
+
       function computeSplitsMs(finishTime) {
         const timestamps = [...prefixTimestamps, finishTime];
         let prevTime = inputStartTime;
@@ -2946,6 +2951,14 @@
 
       // Keyboard listener
       window.addEventListener("keydown", (event) => {
+        if (state === "result") {
+          if (!event.repeat && playMode === "normal" && isRetryShortcutKey(event)) {
+            event.preventDefault();
+            startPractice("normal", currentCourseId);
+          }
+          return;
+        }
+
         if (state === "countdown") {
           // Block accidental button activation during countdown
           if (isEnterKey(event) || event.key === " ") {
@@ -2961,6 +2974,13 @@
 
         // Ignore pure modifier presses
         if (["Shift", "Control", "Alt", "Meta", "CapsLock", "NumLock"].includes(event.key)) {
+          return;
+        }
+
+        // 'L' key shortcut for 「やりなおす」 during active input
+        if (!event.repeat && isRetryShortcutKey(event)) {
+          event.preventDefault();
+          startPractice(playMode, currentCourseId);
           return;
         }
 
