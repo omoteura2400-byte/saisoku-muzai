@@ -968,6 +968,40 @@
       vertical-align: middle;
     }
 
+    .split-best-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .split-best-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold);
+      line-height: 1.3;
+    }
+
+    .detail-split-card.is-best-split {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.65);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+    }
+
+    .detail-split-crown {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.2;
+    }
+
     .storage-warning {
       width: 100%;
       padding: 10px 14px;
@@ -1206,7 +1240,8 @@
       </div>
 
       <div class="button-group">
-        <button id="btn-result-back" class="btn btn-primary" type="button">もどる</button>
+        <button id="btn-result-again" class="btn btn-primary" type="button">もう一度やる</button>
+        <button id="btn-result-back" class="btn btn-secondary" type="button">もどる</button>
       </div>
     </section>
 
@@ -1321,6 +1356,8 @@
       const resultTimeValueEl = document.getElementById("result-time-value");
       const resultRankEl = document.getElementById("result-rank");
       const splitsGridEl = document.getElementById("splits-grid");
+      const btnResultAgainEl = document.getElementById("btn-result-again");
+      const btnResultBackEl = document.getElementById("btn-result-back");
 
       const endlessResultBodyEl = document.getElementById("endless-result-body");
       const endlessResultClearsEl = document.getElementById("endless-result-clears");
@@ -2051,6 +2088,8 @@
 
         normalResultBodyEl.classList.remove("hidden");
         endlessResultBodyEl.classList.add("hidden");
+        btnResultAgainEl.classList.remove("hidden");
+        btnResultBackEl.className = "btn btn-secondary";
 
         resultTimeValueEl.textContent = formatSeconds(totalMs, 3);
 
@@ -2113,6 +2152,8 @@
 
         normalResultBodyEl.classList.add("hidden");
         endlessResultBodyEl.classList.remove("hidden");
+        btnResultAgainEl.classList.add("hidden");
+        btnResultBackEl.className = "btn btn-primary";
 
         if (isNewRecord && endlessClearCount > 0) {
           resultBadgeEl.textContent = "NEW RECORD! エンドレス自己ベスト更新";
@@ -2176,7 +2217,41 @@
         return td;
       }
 
-      function buildSplitsDetailCell(record) {
+      function computeBestSplitsAcrossAll(records) {
+        const bests = SPLIT_LABELS.map(() => null);
+        records.forEach((rec) => {
+          if (!Array.isArray(rec.splitsMs) || rec.splitsMs.length !== SPLIT_LABELS.length) return;
+          rec.splitsMs.forEach((val, idx) => {
+            if (typeof val === "number" && Number.isFinite(val) && val >= 0) {
+              if (bests[idx] === null || val < bests[idx]) {
+                bests[idx] = val;
+              }
+            }
+          });
+        });
+        return bests;
+      }
+
+      function getRecordBestSplitIndices(record, bestSplits) {
+        if (!Array.isArray(record.splitsMs) || record.splitsMs.length !== SPLIT_LABELS.length) {
+          return [];
+        }
+        const matched = [];
+        record.splitsMs.forEach((val, idx) => {
+          const best = bestSplits[idx];
+          if (
+            best !== null &&
+            typeof val === "number" &&
+            Number.isFinite(val) &&
+            Math.abs(val - best) < 1e-6
+          ) {
+            matched.push(idx);
+          }
+        });
+        return matched;
+      }
+
+      function buildSplitsDetailCell(record, bestSplitIndices = []) {
         const td = document.createElement("td");
         td.colSpan = 3;
 
@@ -2193,6 +2268,7 @@
           return td;
         }
 
+        const bestSet = new Set(bestSplitIndices);
         const grid = document.createElement("div");
         grid.className = "detail-splits-grid";
 
@@ -2200,6 +2276,9 @@
           const val = record.splitsMs[idx];
           const card = document.createElement("div");
           card.className = "detail-split-card";
+          if (bestSet.has(idx)) {
+            card.classList.add("is-best-split");
+          }
 
           const lbl = document.createElement("span");
           lbl.className = "detail-split-label";
@@ -2214,6 +2293,14 @@
 
           card.appendChild(lbl);
           card.appendChild(num);
+
+          if (bestSet.has(idx)) {
+            const crown = document.createElement("span");
+            crown.className = "detail-split-crown";
+            crown.textContent = `★ ${label}区間最速！`;
+            card.appendChild(crown);
+          }
+
           grid.appendChild(card);
         });
 
@@ -2379,6 +2466,7 @@
           updateToggleAllButtonLabel();
 
           recordsTbodyEl.innerHTML = "";
+          const bestSplitsAcrossAll = computeBestSplitsAcrossAll(allRecords);
           const fragment = document.createDocumentFragment();
 
           sortedTop.forEach((record, index) => {
@@ -2390,9 +2478,11 @@
               tr.classList.add("latest-row");
             }
 
+            const bestSplitIndices = getRecordBestSplitIndices(record, bestSplitsAcrossAll);
+
             const detailTr = document.createElement("tr");
             detailTr.classList.add("detail-row");
-            detailTr.appendChild(buildSplitsDetailCell(record));
+            detailTr.appendChild(buildSplitsDetailCell(record, bestSplitIndices));
 
             if (allSplitsExpanded) {
               tr.classList.add("expanded");
@@ -2418,12 +2508,26 @@
 
             const tdTime = document.createElement("td");
             tdTime.className = "time-cell";
-            tdTime.textContent = `${formatSeconds(record.timeMs, 3)} 秒`;
+            const timeLine = document.createElement("div");
+            timeLine.textContent = `${formatSeconds(record.timeMs, 3)} 秒`;
             if (isLatest) {
               const tag = document.createElement("span");
               tag.className = "latest-tag";
               tag.textContent = "直近";
-              tdTime.appendChild(tag);
+              timeLine.appendChild(tag);
+            }
+            tdTime.appendChild(timeLine);
+
+            if (bestSplitIndices.length > 0) {
+              const badgesWrap = document.createElement("div");
+              badgesWrap.className = "split-best-badges";
+              bestSplitIndices.forEach((idx) => {
+                const badge = document.createElement("span");
+                badge.className = "split-best-badge";
+                badge.textContent = `★ ${SPLIT_LABELS[idx]}区間最速！`;
+                badgesWrap.appendChild(badge);
+              });
+              tdTime.appendChild(badgesWrap);
             }
 
             const tdDate = document.createElement("td");
@@ -2576,8 +2680,9 @@
       document.getElementById("btn-endless").addEventListener("click", () => startPractice("endless"));
       document.getElementById("btn-records").addEventListener("click", () => renderRecords(recordsTab));
       btnRetryEl.addEventListener("click", () => startPractice(playMode));
+      btnResultAgainEl.addEventListener("click", () => startPractice("normal"));
       document.getElementById("btn-cancel").addEventListener("click", renderHome);
-      document.getElementById("btn-result-back").addEventListener("click", renderHome);
+      btnResultBackEl.addEventListener("click", renderHome);
       document.getElementById("btn-records-back").addEventListener("click", renderHome);
 
       tabNormalEl.addEventListener("click", () => {
