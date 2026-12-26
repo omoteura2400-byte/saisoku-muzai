@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>最速無罪への道</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-elevated: #1b2844;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --success: #22c55e;
+      --success-glow: rgba(34, 197, 94, 0.35);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.35);
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #fb923c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.12), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(34, 197, 94, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      user-select: none;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 640px;
+      background: rgba(19, 28, 49, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* Key sequence visual */
+    .key-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 4px 0;
+    }
+
+    .keycap {
+      min-width: 58px;
+      height: 58px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 4px 0 rgba(2, 6, 23, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease, color 0.12s ease;
+    }
+
+    .keycap.enter {
+      min-width: 96px;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+    }
+
+    .keycap.locked {
+      opacity: 0.45;
+    }
+
+    .keycap.current {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 4px 0 rgba(2, 6, 23, 0.7), 0 0 22px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    .keycap.done {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      box-shadow: 0 2px 0 rgba(2, 6, 23, 0.7), 0 0 16px var(--success-glow);
+      transform: translateY(2px);
+    }
+
+    .keycap.miss {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.22);
+      box-shadow: 0 4px 0 rgba(2, 6, 23, 0.7), 0 0 18px var(--danger-glow);
+      animation: shake 0.22s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .key-arrow {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      opacity: 0.6;
+    }
+
+    /* Live typed input display */
+    .typed-box {
+      width: 100%;
+      max-width: 440px;
+      min-height: 82px;
+      padding: 14px 22px;
+      border-radius: 16px;
+      background: rgba(11, 17, 32, 0.82);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Consolas", "SFMono-Regular", "Menlo", monospace;
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: pre;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .typed-box.locked {
+      opacity: 0.5;
+      border-color: rgba(148, 163, 184, 0.18);
+    }
+
+    .typed-box.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+    }
+
+    .typed-placeholder {
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .typed-caret {
+      display: inline-block;
+      width: 3px;
+      height: 2.2rem;
+      margin-left: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+      vertical-align: middle;
+      animation: blinkCaret 0.9s steps(1, end) infinite;
+    }
+
+    @keyframes blinkCaret {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
+    }
+
+    .practice-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Buttons */
+    .button-group {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn {
+      min-width: 170px;
+      padding: 15px 28px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #041322;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #7dd3fc, #0ea5e9);
+      box-shadow: 0 10px 28px rgba(14, 165, 233, 0.42);
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #243559;
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .btn-ghost {
+      min-width: auto;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .btn-danger-ghost {
+      min-width: auto;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: transparent;
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-danger-ghost:hover {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    /* Home summary */
+    .home-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .stat-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    /* Practice screen */
+    .phase-label {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 6px 16px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .phase-label.countdown {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .phase-label.go {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .timer-display {
+      font-size: 4.8rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      transition: color 0.15s ease, text-shadow 0.15s ease;
+    }
+
+    .timer-display.countdown {
+      color: #fde68a;
+      text-shadow: 0 0 28px rgba(245, 158, 11, 0.25);
+    }
+
+    .timer-display.active {
+      color: #4ade80;
+      text-shadow: 0 0 28px rgba(34, 197, 94, 0.28);
+    }
+
+    .timer-unit {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 440px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      transform-origin: left center;
+      transition: background 0.15s ease;
+    }
+
+    .progress-bar.active {
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+    }
+
+    .practice-hint {
+      min-height: 1.4em;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Result screen */
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .result-badge.new-record {
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .result-badge.normal {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .result-time {
+      font-size: 4.2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 0 32px var(--accent-glow);
+    }
+
+    .result-rank {
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+
+    .result-rank strong {
+      color: var(--accent);
+    }
+
+    .splits-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .split-item {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .split-key {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .split-delta {
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Records screen */
+    .records-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .records-title-wrap {
+      text-align: left;
+    }
+
+    .records-title-wrap h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .records-title-wrap p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .records-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .records-list-wrap {
+      width: 100%;
+      max-height: 380px;
+      overflow-y: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.65);
+    }
+
+    .records-list-wrap::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .records-list-wrap::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .records-list-wrap::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .records-table th {
+      position: sticky;
+      top: 0;
+      background: #162138;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    .records-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 0.94rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .records-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .records-table tbody tr:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .records-table tbody tr.latest-row {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .latest-tag {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      vertical-align: middle;
+    }
+
+    .storage-warning {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 0.84rem;
+      text-align: left;
+      display: none;
+    }
+
+    .rank-cell {
+      font-weight: 800;
+      width: 78px;
+    }
+
+    .rank-1 { color: var(--gold); }
+    .rank-2 { color: var(--silver); }
+    .rank-3 { color: var(--bronze); }
+
+    .time-cell {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+
+    .date-cell {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      text-align: right;
+    }
+
+    .empty-state {
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        padding: 26px 18px;
+      }
+
+      .timer-display {
+        font-size: 3.6rem;
+      }
+
+      .result-time {
+        font-size: 3.2rem;
+      }
+
+      .keycap {
+        min-width: 46px;
+        height: 48px;
+        font-size: 1.15rem;
+      }
+
+      .keycap.enter {
+        min-width: 78px;
+        font-size: 0.92rem;
+      }
+
+      .records-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .splits-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- 最初の画面 (ホーム) -->
+    <section id="screen-home" class="screen active" aria-label="ホーム画面">
+      <div class="badge">1・9・8・6・ENTER SPEED TRAINER</div>
+      <h1>最速無罪への道</h1>
+      <p class="subtitle">
+        カウントダウンが 0.00 秒になった瞬間に<br />
+        <strong>1 → 9 → 8 → 6 → Enter</strong> を最速で入力しよう。
+      </p>
+
+      <div class="key-row" aria-hidden="true">
+        <span class="keycap">1</span>
+        <span class="key-arrow">→</span>
+        <span class="keycap">9</span>
+        <span class="key-arrow">→</span>
+        <span class="keycap">8</span>
+        <span class="key-arrow">→</span>
+        <span class="keycap">6</span>
+        <span class="key-arrow">→</span>
+        <span class="keycap enter">Enter</span>
+      </div>
+
+      <div class="home-stats">
+        <div class="stat-card">
+          <div class="stat-label">自己ベスト</div>
+          <div class="stat-value" id="home-best">--</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">総記録数</div>
+          <div class="stat-value" id="home-count">0回</div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button id="btn-start" class="btn btn-primary" type="button">はじめる</button>
+        <button id="btn-records" class="btn btn-secondary" type="button">記録</button>
+      </div>
+    </section>
+
+    <!-- 練習画面 (カウントダウン & 入力) -->
+    <section id="screen-practice" class="screen" aria-label="練習画面">
+      <div id="phase-label" class="phase-label countdown">カウントダウン中</div>
+
+      <div id="timer-display" class="timer-display countdown">
+        <span id="timer-value">3.00</span><span class="timer-unit">秒</span>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <div id="typed-box" class="typed-box locked" aria-live="polite" aria-label="入力中の文字">
+        <span id="typed-placeholder" class="typed-placeholder">0.00秒までお待ちください...</span>
+        <span id="typed-text"></span><span id="typed-caret" class="typed-caret hidden"></span>
+      </div>
+
+      <p id="practice-hint" class="practice-hint">0.00秒になったら入力を開始してください（テンキー対応・Backspaceで修正可）</p>
+
+      <div class="practice-actions">
+        <button id="btn-retry" class="btn btn-primary hidden" type="button">やりなおす</button>
+        <button id="btn-cancel" class="btn btn-ghost" type="button">中止してもどる</button>
+      </div>
+    </section>
+
+    <!-- 結果画面 -->
+    <section id="screen-result" class="screen" aria-label="結果画面">
+      <div id="result-badge" class="result-badge normal">入力完了！</div>
+
+      <div class="result-time">
+        <span id="result-time-value">0.000</span><span class="timer-unit">秒</span>
+      </div>
+
+      <p id="result-rank" class="result-rank"></p>
+
+      <div id="splits-grid" class="splits-grid" aria-label="各キーの区間タイム"></div>
+
+      <div class="button-group">
+        <button id="btn-result-back" class="btn btn-primary" type="button">もどる</button>
+      </div>
+    </section>
+
+    <!-- 記録画面 -->
+    <section id="screen-records" class="screen" aria-label="記録画面">
+      <div class="records-header">
+        <div class="records-title-wrap">
+          <h2>記録（上位100件）</h2>
+          <p id="records-subtitle">速い順に上位100件を表示しています</p>
+        </div>
+        <button id="btn-clear-records" class="btn btn-danger-ghost" type="button">記録を消去</button>
+      </div>
+
+      <div class="records-summary">
+        <div class="stat-card">
+          <div class="stat-label">最速タイム</div>
+          <div class="stat-value" id="records-best">--</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">上位平均</div>
+          <div class="stat-value" id="records-avg">--</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">保存済み総数</div>
+          <div class="stat-value" id="records-total">0件</div>
+        </div>
+      </div>
+
+      <div id="storage-warning" class="storage-warning" role="alert">
+        ブラウザのストレージ（localStorage）への保存が制限されているため、ページを閉じると記録が保持されない場合があります。
+      </div>
+
+      <div class="records-list-wrap">
+        <table class="records-table" id="records-table">
+          <thead>
+            <tr>
+              <th>順位</th>
+              <th>タイム</th>
+              <th style="text-align: right;">記録日時</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody"></tbody>
+        </table>
+        <div id="records-empty" class="empty-state" style="display: none;">
+          まだ記録がありません。<br />
+          「はじめる」を押して最初のタイムを記録しましょう！
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button id="btn-records-back" class="btn btn-secondary" type="button">もどる</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "key_trainer_1986_enter_records_v1";
+      const COUNTDOWN_MS = 3000;
+      const TOP_LIMIT = 100;
+      const TARGET_TEXT = "1986";
+      const MAX_INPUT_LENGTH = 32;
+
+      const CODE_CHAR_MAP = {
+        Digit0: "0", Digit1: "1", Digit2: "2", Digit3: "3", Digit4: "4",
+        Digit5: "5", Digit6: "6", Digit7: "7", Digit8: "8", Digit9: "9",
+        Numpad0: "0", Numpad1: "1", Numpad2: "2", Numpad3: "3", Numpad4: "4",
+        Numpad5: "5", Numpad6: "6", Numpad7: "7", Numpad8: "8", Numpad9: "9",
+        NumpadDecimal: ".", NumpadAdd: "+", NumpadSubtract: "-",
+        NumpadMultiply: "*", NumpadDivide: "/",
+        Minus: "-", Equal: "=", Space: " "
+      };
+
+      // DOM elements
+      const screens = {
+        home: document.getElementById("screen-home"),
+        practice: document.getElementById("screen-practice"),
+        result: document.getElementById("screen-result"),
+        records: document.getElementById("screen-records")
+      };
+
+      const homeBestEl = document.getElementById("home-best");
+      const homeCountEl = document.getElementById("home-count");
+
+      const phaseLabelEl = document.getElementById("phase-label");
+      const timerDisplayEl = document.getElementById("timer-display");
+      const timerValueEl = document.getElementById("timer-value");
+      const progressBarEl = document.getElementById("progress-bar");
+      const practiceHintEl = document.getElementById("practice-hint");
+      const typedBoxEl = document.getElementById("typed-box");
+      const typedPlaceholderEl = document.getElementById("typed-placeholder");
+      const typedTextEl = document.getElementById("typed-text");
+      const typedCaretEl = document.getElementById("typed-caret");
+      const btnRetryEl = document.getElementById("btn-retry");
+
+      const resultBadgeEl = document.getElementById("result-badge");
+      const resultTimeValueEl = document.getElementById("result-time-value");
+      const resultRankEl = document.getElementById("result-rank");
+      const splitsGridEl = document.getElementById("splits-grid");
+
+      const recordsSubtitleEl = document.getElementById("records-subtitle");
+      const recordsBestEl = document.getElementById("records-best");
+      const recordsAvgEl = document.getElementById("records-avg");
+      const recordsTotalEl = document.getElementById("records-total");
+      const recordsTableEl = document.getElementById("records-table");
+      const recordsTbodyEl = document.getElementById("records-tbody");
+      const recordsEmptyEl = document.getElementById("records-empty");
+      const storageWarningEl = document.getElementById("storage-warning");
+      const btnClearRecords = document.getElementById("btn-clear-records");
+
+      // App state
+      let state = "home"; // "home" | "countdown" | "active" | "result" | "records"
+      let rafId = null;
+      let countdownStartTime = 0;
+      let inputStartTime = 0;
+      let typedBuffer = "";
+      let keystrokeCount = 0;
+      let prefixTimestamps = [null, null, null, null];
+      let lastSavedRecordId = null;
+      let memoryFallbackRecords = [];
+      let storageAvailable = true;
+
+      function checkStorageAvailable() {
+        try {
+          const testKey = "__key_trainer_storage_test__";
+          localStorage.setItem(testKey, "1");
+          localStorage.removeItem(testKey);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      storageAvailable = checkStorageAvailable();
+
+      // Persistence helpers
+      function loadRecords() {
+        if (!storageAvailable) {
+          return [...memoryFallbackRecords];
+        }
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(
+            (item) =>
+              item &&
+              typeof item.timeMs === "number" &&
+              Number.isFinite(item.timeMs) &&
+              item.timeMs >= 0
+          );
+        } catch (err) {
+          console.error("記録の読み込みに失敗しました:", err);
+          storageAvailable = false;
+          return [...memoryFallbackRecords];
+        }
+      }
+
+      function saveRecords(records) {
+        memoryFallbackRecords = [...records];
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          console.error("記録の保存に失敗しました:", err);
+          storageAvailable = false;
+        }
+      }
+
+      function sortRecordsFastestFirst(records) {
+        return [...records].sort((a, b) => {
+          if (a.timeMs !== b.timeMs) return a.timeMs - b.timeMs;
+          return String(a.recordedAt || "").localeCompare(String(b.recordedAt || ""));
+        });
+      }
+
+      function addRecord(timeMs) {
+        const records = loadRecords();
+        const prevBest =
+          records.length > 0 ? Math.min(...records.map((r) => r.timeMs)) : null;
+
+        const entry = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          timeMs,
+          recordedAt: new Date().toISOString()
+        };
+        records.push(entry);
+        saveRecords(records);
+        lastSavedRecordId = entry.id;
+
+        const sorted = sortRecordsFastestFirst(records);
+        const rank = sorted.findIndex((r) => r.id === entry.id) + 1;
+        const isNewRecord = prevBest === null || timeMs < prevBest;
+
+        return { rank, total: records.length, isNewRecord };
+      }
+
+      function formatSeconds(ms, digits = 3) {
+        return (ms / 1000).toFixed(digits);
+      }
+
+      function formatDate(isoString) {
+        const d = new Date(isoString);
+        if (Number.isNaN(d.getTime())) return "-";
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const ss = String(d.getSeconds()).padStart(2, "0");
+        return `${y}/${m}/${day} ${hh}:${mm}:${ss}`;
+      }
+
+      // Screen navigation
+      function showScreen(name) {
+        Object.entries(screens).forEach(([key, el]) => {
+          el.classList.toggle("active", key === name);
+        });
+      }
+
+      function stopAnimationLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function renderHome() {
+        stopAnimationLoop();
+        state = "home";
+        const records = loadRecords();
+        if (records.length > 0) {
+          const bestMs = Math.min(...records.map((r) => r.timeMs));
+          homeBestEl.textContent = `${formatSeconds(bestMs, 3)} 秒`;
+        } else {
+          homeBestEl.textContent = "--";
+        }
+        homeCountEl.textContent = `${records.length} 回`;
+        showScreen("home");
+      }
+
+      function renderTypedDisplay() {
+        typedTextEl.textContent = typedBuffer;
+        if (state === "countdown") {
+          typedBoxEl.className = "typed-box locked";
+          typedPlaceholderEl.textContent = "0.00秒までお待ちください...";
+          typedPlaceholderEl.classList.remove("hidden");
+          typedCaretEl.classList.add("hidden");
+        } else {
+          typedBoxEl.className = "typed-box active";
+          if (typedBuffer.length === 0) {
+            typedPlaceholderEl.textContent = "1986 と入力して Enter";
+            typedPlaceholderEl.classList.remove("hidden");
+          } else {
+            typedPlaceholderEl.classList.add("hidden");
+          }
+          typedCaretEl.classList.remove("hidden");
+        }
+      }
+
+      function updateProgressForBuffer() {
+        let matched = 0;
+        for (let i = 0; i < TARGET_TEXT.length; i++) {
+          if (typedBuffer[i] === TARGET_TEXT[i]) {
+            matched += 1;
+          } else {
+            break;
+          }
+        }
+        if (typedBuffer.length > TARGET_TEXT.length) {
+          matched = 0;
+        }
+        progressBarEl.style.transform = `scaleX(${matched / (TARGET_TEXT.length + 1)})`;
+      }
+
+      function startPractice() {
+        // Prevent Enter key from re-triggering focused buttons
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+
+        stopAnimationLoop();
+        state = "countdown";
+        typedBuffer = "";
+        keystrokeCount = 0;
+        prefixTimestamps = [null, null, null, null];
+
+        phaseLabelEl.textContent = "カウントダウン中";
+        phaseLabelEl.className = "phase-label countdown";
+        timerDisplayEl.className = "timer-display countdown";
+        timerValueEl.textContent = "3.00";
+        progressBarEl.className = "progress-bar";
+        progressBarEl.style.transform = "scaleX(1)";
+        practiceHintEl.textContent = "0.00秒になったら入力を受け付けます（1986 → Enter）";
+        btnRetryEl.classList.add("hidden");
+        renderTypedDisplay();
+
+        showScreen("practice");
+
+        countdownStartTime = performance.now();
+        rafId = requestAnimationFrame(tickCountdown);
+      }
+
+      function tickCountdown(now) {
+        if (state !== "countdown") return;
+
+        const elapsed = now - countdownStartTime;
+        const remaining = COUNTDOWN_MS - elapsed;
+
+        if (remaining <= 0) {
+          beginInputPhase(now);
+          return;
+        }
+
+        timerValueEl.textContent = (remaining / 1000).toFixed(2);
+        const ratio = Math.max(0, Math.min(1, remaining / COUNTDOWN_MS));
+        progressBarEl.style.transform = `scaleX(${ratio})`;
+        rafId = requestAnimationFrame(tickCountdown);
+      }
+
+      function beginInputPhase(now) {
+        state = "active";
+        inputStartTime = now;
+        typedBuffer = "";
+        keystrokeCount = 0;
+        prefixTimestamps = [null, null, null, null];
+
+        phaseLabelEl.textContent = "スタート！入力してください";
+        phaseLabelEl.className = "phase-label go";
+        timerDisplayEl.className = "timer-display active";
+        timerValueEl.textContent = "0.000";
+        progressBarEl.className = "progress-bar active";
+        progressBarEl.style.transform = "scaleX(0)";
+        practiceHintEl.textContent = "「1986」を入力して Enter を押してください（Backspaceで修正可）";
+        btnRetryEl.classList.remove("hidden");
+        renderTypedDisplay();
+
+        rafId = requestAnimationFrame(tickActiveTimer);
+      }
+
+      function tickActiveTimer(now) {
+        if (state !== "active") return;
+        const elapsed = Math.max(0, now - inputStartTime);
+        timerValueEl.textContent = (elapsed / 1000).toFixed(3);
+        rafId = requestAnimationFrame(tickActiveTimer);
+      }
+
+      function extractTypedChar(event) {
+        if (event.ctrlKey || event.altKey || event.metaKey) return null;
+
+        // Numpad digits should work even if NumLock is off or IME is active
+        if (!event.shiftKey && CODE_CHAR_MAP[event.code] && (event.key === "Process" || event.code.startsWith("Numpad"))) {
+          return CODE_CHAR_MAP[event.code];
+        }
+
+        // Handle Japanese IME Process key for main keyboard keys
+        if (event.key === "Process") {
+          if (!event.shiftKey && CODE_CHAR_MAP[event.code]) {
+            return CODE_CHAR_MAP[event.code];
+          }
+          if (/^Key[A-Z]$/.test(event.code)) {
+            const ch = event.code.slice(3);
+            return event.shiftKey ? ch : ch.toLowerCase();
+          }
+          return null;
+        }
+
+        // Standard single printable character
+        if (typeof event.key === "string" && event.key.length === 1) {
+          return event.key;
+        }
+
+        return null;
+      }
+
+      function isEnterKey(event) {
+        return event.key === "Enter" || event.code === "Enter" || event.code === "NumpadEnter";
+      }
+
+      function isBackspaceKey(event) {
+        return event.key === "Backspace" || event.code === "Backspace";
+      }
+
+      function finishRun(finishTime) {
+        stopAnimationLoop();
+        state = "result";
+
+        const totalMs = Math.max(0, finishTime - inputStartTime);
+        const { rank, total, isNewRecord } = addRecord(totalMs);
+
+        resultTimeValueEl.textContent = formatSeconds(totalMs, 3);
+
+        if (isNewRecord) {
+          resultBadgeEl.textContent = "NEW RECORD! 自己ベスト更新";
+          resultBadgeEl.className = "result-badge new-record";
+        } else {
+          resultBadgeEl.textContent = "入力完了！";
+          resultBadgeEl.className = "result-badge normal";
+        }
+
+        resultRankEl.innerHTML = `歴代 <strong>${rank}位</strong> / 全 ${total} 回中（総打鍵数 ${keystrokeCount} 回）`;
+
+        // Render key-by-key split deltas
+        const labels = ["1", "9", "8", "6", "Enter"];
+        const timestamps = [...prefixTimestamps, finishTime];
+        splitsGridEl.innerHTML = "";
+        let prevTime = inputStartTime;
+
+        labels.forEach((label, idx) => {
+          const ts = timestamps[idx];
+          const item = document.createElement("div");
+          item.className = "split-item";
+          if (ts !== null && ts >= prevTime) {
+            const deltaMs = Math.max(0, ts - prevTime);
+            prevTime = ts;
+            item.innerHTML = `
+              <span class="split-key">${label}</span>
+              <span class="split-delta">+${formatSeconds(deltaMs, 3)}s</span>
+            `;
+          } else {
+            item.innerHTML = `
+              <span class="split-key">${label}</span>
+              <span class="split-delta">--</span>
+            `;
+          }
+          splitsGridEl.appendChild(item);
+        });
+
+        showScreen("result");
+      }
+
+      function renderRecords() {
+        stopAnimationLoop();
+        state = "records";
+
+        const allRecords = loadRecords();
+        const sortedTop = sortRecordsFastestFirst(allRecords).slice(0, TOP_LIMIT);
+
+        storageWarningEl.style.display = storageAvailable ? "none" : "block";
+        recordsTotalEl.textContent = `${allRecords.length} 件`;
+
+        if (sortedTop.length === 0) {
+          recordsBestEl.textContent = "--";
+          recordsAvgEl.textContent = "--";
+          recordsSubtitleEl.textContent = "過去のタイム上位100件を速い順に表示します";
+          recordsTableEl.style.display = "none";
+          recordsEmptyEl.style.display = "block";
+          btnClearRecords.style.visibility = "hidden";
+        } else {
+          const bestMs = sortedTop[0].timeMs;
+          const avgMs =
+            sortedTop.reduce((sum, r) => sum + r.timeMs, 0) / sortedTop.length;
+
+          recordsBestEl.textContent = `${formatSeconds(bestMs, 3)} 秒`;
+          recordsAvgEl.textContent = `${formatSeconds(avgMs, 3)} 秒`;
+          recordsSubtitleEl.textContent = `速い順に上位 ${sortedTop.length} 件を表示中（最大100件）`;
+          recordsTableEl.style.display = "table";
+          recordsEmptyEl.style.display = "none";
+          btnClearRecords.style.visibility = "visible";
+
+          recordsTbodyEl.innerHTML = "";
+          const fragment = document.createDocumentFragment();
+
+          sortedTop.forEach((record, index) => {
+            const rank = index + 1;
+            const tr = document.createElement("tr");
+            const isLatest = record.id && record.id === lastSavedRecordId;
+            if (isLatest) {
+              tr.classList.add("latest-row");
+            }
+
+            const rankClass =
+              rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
+
+            const tdRank = document.createElement("td");
+            tdRank.className = `rank-cell ${rankClass}`;
+            tdRank.textContent = `${rank}位`;
+
+            const tdTime = document.createElement("td");
+            tdTime.className = "time-cell";
+            tdTime.textContent = `${formatSeconds(record.timeMs, 3)} 秒`;
+            if (isLatest) {
+              const tag = document.createElement("span");
+              tag.className = "latest-tag";
+              tag.textContent = "直近";
+              tdTime.appendChild(tag);
+            }
+
+            const tdDate = document.createElement("td");
+            tdDate.className = "date-cell";
+            tdDate.textContent = formatDate(record.recordedAt);
+
+            tr.appendChild(tdRank);
+            tr.appendChild(tdTime);
+            tr.appendChild(tdDate);
+            fragment.appendChild(tr);
+          });
+
+          recordsTbodyEl.appendChild(fragment);
+        }
+
+        showScreen("records");
+      }
+
+      // Keyboard listener
+      window.addEventListener("keydown", (event) => {
+        if (state === "countdown") {
+          // Block accidental button activation during countdown
+          if (isEnterKey(event) || event.key === " ") {
+            event.preventDefault();
+          }
+          if (!event.repeat && (extractTypedChar(event) !== null || isEnterKey(event))) {
+            practiceHintEl.textContent = "まだカウントダウン中です！0.00秒になるまでお待ちください";
+          }
+          return;
+        }
+
+        if (state !== "active") return;
+
+        // Ignore pure modifier presses
+        if (["Shift", "Control", "Alt", "Meta", "CapsLock", "NumLock"].includes(event.key)) {
+          return;
+        }
+
+        // Allow Backspace repeat for convenient correction; block repeat for other keys
+        if (isBackspaceKey(event)) {
+          event.preventDefault();
+          if (typedBuffer.length > 0) {
+            typedBuffer = typedBuffer.slice(0, -1);
+            keystrokeCount += 1;
+            renderTypedDisplay();
+            updateProgressForBuffer();
+          }
+          return;
+        }
+
+        if (event.repeat) return;
+
+        if (isEnterKey(event)) {
+          event.preventDefault();
+          keystrokeCount += 1;
+          if (typedBuffer === TARGET_TEXT) {
+            progressBarEl.style.transform = "scaleX(1)";
+            finishRun(performance.now());
+          }
+          return;
+        }
+
+        const ch = extractTypedChar(event);
+        if (ch !== null) {
+          event.preventDefault();
+          if (typedBuffer.length < MAX_INPUT_LENGTH) {
+            const now = performance.now();
+            typedBuffer += ch;
+            keystrokeCount += 1;
+
+            if (TARGET_TEXT.startsWith(typedBuffer)) {
+              prefixTimestamps[typedBuffer.length - 1] = now;
+            }
+
+            renderTypedDisplay();
+            updateProgressForBuffer();
+          }
+        }
+      });
+
+      // Button listeners
+      document.getElementById("btn-start").addEventListener("click", startPractice);
+      document.getElementById("btn-records").addEventListener("click", renderRecords);
+      btnRetryEl.addEventListener("click", startPractice);
+      document.getElementById("btn-cancel").addEventListener("click", renderHome);
+      document.getElementById("btn-result-back").addEventListener("click", renderHome);
+      document.getElementById("btn-records-back").addEventListener("click", renderHome);
+
+      btnClearRecords.addEventListener("click", () => {
+        if (confirm("保存されているすべての記録を削除しますか？この操作は取り消せません。")) {
+          saveRecords([]);
+          renderRecords();
+        }
+      });
+
+      // Initialize
+      renderHome();
+    })();
+  </script>
+</body>
+</html>
