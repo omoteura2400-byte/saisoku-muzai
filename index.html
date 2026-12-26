@@ -1509,8 +1509,8 @@
         }
       }
 
-      // Crisp GO signal at 0.00s in endless mode
-      function playEndlessGoSound() {
+      // Crisp GO signal at 0.00s
+      function playGoSound() {
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
@@ -1553,25 +1553,43 @@
         }
       }
 
-      // Bright clear fanfare chime on completing 1-9-8-6-Enter in endless mode
-      function playRoundClearSound() {
+      // Classic Japanese quiz "ピンポーン！" 2-tone chime on Enter completion
+      function playPinPonSound() {
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
           const now = ctx.currentTime;
-          const notes = [1046.5, 1318.51, 1567.98]; // C6 -> E6 -> G6
-          notes.forEach((freq, i) => {
-            const start = now + i * 0.042;
+          const chimeNotes = [
+            { freq: 1318.51, start: 0, dur: 0.14, peak: 0.22 },     // ピン (E6)
+            { freq: 1046.5, start: 0.115, dur: 0.42, peak: 0.24 }   // ポーン (C6)
+          ];
+          chimeNotes.forEach(({ freq, start, dur, peak }) => {
+            const t0 = now + start;
+            // Pure bell fundamental
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(freq, start);
-            gain.gain.setValueAtTime(0.16, start);
-            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, t0);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
             osc.connect(gain);
             gain.connect(ctx.destination);
-            osc.start(start);
-            osc.stop(start + 0.15);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+
+            // Subtle bright bell overtone
+            const over = ctx.createOscillator();
+            const overGain = ctx.createGain();
+            over.type = "triangle";
+            over.frequency.setValueAtTime(freq * 2, t0);
+            overGain.gain.setValueAtTime(0.0001, t0);
+            overGain.gain.exponentialRampToValueAtTime(peak * 0.24, t0 + 0.006);
+            overGain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur * 0.55);
+            over.connect(overGain);
+            overGain.connect(ctx.destination);
+            over.start(t0);
+            over.stop(t0 + dur * 0.6);
           });
         } catch {
           // Ignore audio errors
@@ -1901,9 +1919,7 @@
         showScreen("practice");
 
         countdownStartTime = performance.now();
-        if (playMode === "endless") {
-          startCarDrivingSound(currentCountdownMs);
-        }
+        startCarDrivingSound(currentCountdownMs);
         rafId = requestAnimationFrame(tickCountdown);
       }
 
@@ -1948,8 +1964,8 @@
         keystrokeCount = 0;
         prefixTimestamps = [null, null, null, null];
 
+        playGoSound();
         if (playMode === "endless") {
-          playEndlessGoSound();
           phaseLabelEl.textContent = `ラウンド ${endlessClearCount + 1} スタート！（ミス即終了）`;
           practiceHintEl.textContent = "「1 → 9 → 8 → 6 → Enter」をミスなく入力してください";
         } else {
@@ -2025,6 +2041,7 @@
       }
 
       function finishRun(finishTime) {
+        playPinPonSound();
         stopAnimationLoop();
         state = "result";
 
@@ -2071,7 +2088,7 @@
       }
 
       function completeEndlessRound(finishTime) {
-        playRoundClearSound();
+        playPinPonSound();
         const roundMs = Math.max(0, finishTime - inputStartTime);
         const splitsMs = computeSplitsMs(finishTime);
         endlessClearCount += 1;
@@ -2526,7 +2543,9 @@
             keystrokeCount += 1;
 
             if (TARGET_TEXT.startsWith(typedBuffer)) {
-              prefixTimestamps[typedBuffer.length - 1] = now;
+              const stepIdx = typedBuffer.length - 1;
+              prefixTimestamps[stepIdx] = now;
+              playKeySuccessSound(stepIdx);
             }
 
             renderTypedDisplay();
@@ -2542,7 +2561,7 @@
         btnSoundToggleEl.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
         if (soundEnabled) {
           ensureAudioContext();
-          if (state === "countdown" && playMode === "endless") {
+          if (state === "countdown") {
             const remaining = Math.max(500, currentCountdownMs - (performance.now() - countdownStartTime));
             startCarDrivingSound(remaining);
           }
