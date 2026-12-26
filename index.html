@@ -634,18 +634,28 @@
 
     .endless-hud {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
       width: 100%;
-      max-width: 440px;
+      max-width: 560px;
     }
 
     .endless-hud .stat-card {
-      padding: 10px 12px;
+      padding: 10px 8px;
+    }
+
+    .endless-hud .stat-card.score-card {
+      border-color: rgba(251, 191, 36, 0.42);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .endless-hud .stat-card.score-card .stat-value {
+      color: var(--gold);
     }
 
     .endless-hud .stat-value {
-      font-size: 1.12rem;
+      font-size: 1.05rem;
+      white-space: nowrap;
     }
 
     .typed-box.miss-flash {
@@ -1808,53 +1818,12 @@
 
       .records-summary,
       .home-stats,
-      .endless-hud,
-      .endless-score-hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      margin: 2px 0 4px;
-    }
-
-    .endless-score-label {
-      font-size: 0.84rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      color: var(--gold);
-    }
-
-    .endless-score-value {
-      font-size: 4.3rem;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.05;
-      color: #ffffff;
-      text-shadow: 0 0 34px rgba(251, 191, 36, 0.42);
-    }
-
-    .endless-score-unit {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: var(--gold);
-      margin-left: 6px;
-    }
-
-    .endless-score-formula {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .endless-sub-metrics {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .endless-result-metrics {
+      .endless-result-metrics {
         grid-template-columns: 1fr;
+      }
+
+      .endless-hud {
+        grid-template-columns: repeat(2, 1fr);
       }
 
       .splits-grid,
@@ -2035,6 +2004,10 @@
         <div class="stat-card">
           <div class="stat-label">合計タイム</div>
           <div class="stat-value" id="hud-total">0.000 秒</div>
+        </div>
+        <div class="stat-card score-card">
+          <div class="stat-label">現在スコア</div>
+          <div class="stat-value" id="hud-score">0 pt</div>
         </div>
       </div>
 
@@ -2419,6 +2392,7 @@
       const hudRoundEl = document.getElementById("hud-round");
       const hudClearsEl = document.getElementById("hud-clears");
       const hudTotalEl = document.getElementById("hud-total");
+      const hudScoreEl = document.getElementById("hud-score");
       const timerDisplayEl = document.getElementById("timer-display");
       const timerValueEl = document.getElementById("timer-value");
       const progressBarEl = document.getElementById("progress-bar");
@@ -3378,6 +3352,10 @@
         hudRoundEl.textContent = `${endlessClearCount + 1}`;
         hudClearsEl.textContent = `${endlessClearCount} 回`;
         hudTotalEl.textContent = `${formatSeconds(endlessTotalMs, 3)} 秒`;
+        if (hudScoreEl) {
+          const currentScore = computeEndlessScore(endlessClearCount, endlessTotalMs);
+          hudScoreEl.textContent = `${formatScore(currentScore)} pt`;
+        }
       }
 
       function getNextCountdownMs() {
