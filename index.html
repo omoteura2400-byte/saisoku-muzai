@@ -3370,8 +3370,8 @@
           return 0;
         }
         const sec = roundTimeMs / 1000;
-        // Smooth exponential curve passing exactly through (1.0s -> 1,000), (0.5s -> 10,000), (0.1s -> 1,000,000)
-        const expVal = 14.525021235321582 - 11.525021235321582 * Math.pow(sec, 0.13094626480007177);
+        // Smooth exponential curve passing exactly through (1.0s -> 1,000), (0.5s -> 10,000), (0.1s -> 100,000)
+        const expVal = 5.401146563576902 - 2.4011465635769023 * Math.pow(sec, 0.7771155935958767);
         const baseScore = Math.max(1, Math.round(Math.pow(10, expVal)));
         const streakMultiplier = 1 + 0.1 * Math.max(0, (streak || 1) - 1);
         return Math.max(1, Math.round(baseScore * streakMultiplier));
