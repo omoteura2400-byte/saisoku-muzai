@@ -2092,7 +2092,7 @@
           <div class="help-wrap">
             <button id="btn-endless-help" class="btn-help" type="button" aria-label="エンドレスモードの説明" aria-describedby="endless-help-popup">？</button>
             <div id="endless-help-popup" class="help-popup" role="tooltip">
-              ライフ3つの連続モード（3回ミスで終了）。1〜3回目は3秒間隔、4回目以降はランダム間隔になります。
+              ライフ3つの連続モード（3回ミスで終了）。クリア3回までは3秒間隔、クリア4回以降はランダム間隔になります。
             </div>
           </div>
         </div>
@@ -3635,7 +3635,7 @@
       }
 
       function getNextCountdownMs() {
-        if (playMode === "endless" && endlessRoundNumber >= 4) {
+        if (playMode === "endless" && endlessClearCount >= 4) {
           // 0.50s to 3.00s inclusive in 0.01s increments
           return 500 + Math.floor(Math.random() * 251) * 10;
         }
