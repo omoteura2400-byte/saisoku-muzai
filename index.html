@@ -285,6 +285,17 @@
       box-shadow: 0 10px 28px rgba(14, 165, 233, 0.42);
     }
 
+    .btn-endless {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #1c0a00;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-endless:hover {
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.42);
+    }
+
     .btn-secondary {
       background: var(--surface-elevated);
       color: var(--text);
@@ -329,10 +340,9 @@
     /* Home summary */
     .home-stats {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
       width: 100%;
-      max-width: 420px;
     }
 
     .stat-card {
@@ -430,6 +440,144 @@
       min-height: 1.4em;
       font-size: 0.9rem;
       color: var(--text-muted);
+    }
+
+    .endless-hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .endless-hud .stat-card {
+      padding: 10px 12px;
+    }
+
+    .endless-hud .stat-value {
+      font-size: 1.12rem;
+    }
+
+    .typed-box.miss-flash {
+      border-color: var(--danger);
+      box-shadow: 0 0 24px var(--danger-glow);
+    }
+
+    .endless-result-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 14px;
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 2.35rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .metric-unit {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .endless-fail-note {
+      font-size: 0.9rem;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 8px 14px;
+      border-radius: 12px;
+    }
+
+    .rounds-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      max-height: 132px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .round-chip {
+      background: rgba(27, 40, 68, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .round-chip strong {
+      color: #fbbf24;
+      margin-right: 4px;
+    }
+
+    /* Mode tabs in Records */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      padding: 5px;
+      border-radius: 14px;
+      background: rgba(11, 17, 32, 0.75);
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-tab:hover {
+      color: var(--text);
+    }
+
+    .mode-tab.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .mode-tab.active.endless-tab {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+
+    .result-badge.endless-over {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
     }
 
     /* Result screen */
@@ -755,7 +903,10 @@
         font-size: 0.92rem;
       }
 
-      .records-summary {
+      .records-summary,
+      .home-stats,
+      .endless-hud,
+      .endless-result-metrics {
         grid-template-columns: 1fr;
       }
 
@@ -791,8 +942,12 @@
 
       <div class="home-stats">
         <div class="stat-card">
-          <div class="stat-label">自己ベスト</div>
+          <div class="stat-label">通常ベスト</div>
           <div class="stat-value" id="home-best">--</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">エンドレス最高</div>
+          <div class="stat-value" id="home-endless-best">--</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">総記録数</div>
@@ -802,6 +957,7 @@
 
       <div class="button-group">
         <button id="btn-start" class="btn btn-primary" type="button">はじめる</button>
+        <button id="btn-endless" class="btn btn-endless" type="button">エンドレス</button>
         <button id="btn-records" class="btn btn-secondary" type="button">記録</button>
       </div>
     </section>
@@ -809,6 +965,21 @@
     <!-- 練習画面 (カウントダウン & 入力) -->
     <section id="screen-practice" class="screen" aria-label="練習画面">
       <div id="phase-label" class="phase-label countdown">カウントダウン中</div>
+
+      <div id="endless-hud" class="endless-hud hidden" aria-label="エンドレス進行状況">
+        <div class="stat-card">
+          <div class="stat-label">現在ラウンド</div>
+          <div class="stat-value" id="hud-round">1</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">連続クリア</div>
+          <div class="stat-value" id="hud-clears">0 回</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">合計タイム</div>
+          <div class="stat-value" id="hud-total">0.000 秒</div>
+        </div>
+      </div>
 
       <div id="timer-display" class="timer-display countdown">
         <span id="timer-value">3.00</span><span class="timer-unit">秒</span>
@@ -835,13 +1006,32 @@
     <section id="screen-result" class="screen" aria-label="結果画面">
       <div id="result-badge" class="result-badge normal">入力完了！</div>
 
-      <div class="result-time">
-        <span id="result-time-value">0.000</span><span class="timer-unit">秒</span>
+      <div id="normal-result-body" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px;">
+        <div class="result-time">
+          <span id="result-time-value">0.000</span><span class="timer-unit">秒</span>
+        </div>
+
+        <p id="result-rank" class="result-rank"></p>
+
+        <div id="splits-grid" class="splits-grid" aria-label="各キーの区間タイム"></div>
       </div>
 
-      <p id="result-rank" class="result-rank"></p>
+      <div id="endless-result-body" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px;">
+        <div class="endless-result-metrics">
+          <div class="metric-box">
+            <div class="metric-label">連続クリア回数</div>
+            <div class="metric-value"><span id="endless-result-clears">0</span><span class="metric-unit">回</span></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">合計秒数</div>
+            <div class="metric-value"><span id="endless-result-total">0.000</span><span class="metric-unit">秒</span></div>
+          </div>
+        </div>
 
-      <div id="splits-grid" class="splits-grid" aria-label="各キーの区間タイム"></div>
+        <p id="endless-fail-note" class="endless-fail-note"></p>
+        <p id="endless-result-rank" class="result-rank"></p>
+        <div id="endless-rounds-chips" class="rounds-chips" aria-label="クリアした各ラウンドのタイム"></div>
+      </div>
 
       <div class="button-group">
         <button id="btn-result-back" class="btn btn-primary" type="button">もどる</button>
@@ -852,22 +1042,27 @@
     <section id="screen-records" class="screen" aria-label="記録画面">
       <div class="records-header">
         <div class="records-title-wrap">
-          <h2>記録（上位100件）</h2>
+          <h2 id="records-heading">記録（上位100件）</h2>
           <p id="records-subtitle">速い順に上位100件を表示しています（行をクリックで区間タイム表示）</p>
         </div>
         <div class="records-actions">
-          <button id="btn-toggle-all-splits" class="btn btn-ghost" type="button">区間タイムをすべて表示</button>
+          <button id="btn-toggle-all-splits" class="btn btn-ghost" type="button">詳細をすべて表示</button>
           <button id="btn-clear-records" class="btn btn-danger-ghost" type="button">記録を消去</button>
         </div>
       </div>
 
+      <div class="mode-tabs" role="tablist" aria-label="記録モード切替">
+        <button id="tab-normal" class="mode-tab active" type="button" role="tab" aria-selected="true">通常モード</button>
+        <button id="tab-endless" class="mode-tab endless-tab" type="button" role="tab" aria-selected="false">エンドレスモード</button>
+      </div>
+
       <div class="records-summary">
         <div class="stat-card">
-          <div class="stat-label">最速タイム</div>
+          <div class="stat-label" id="records-stat1-label">最速タイム</div>
           <div class="stat-value" id="records-best">--</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">上位平均</div>
+          <div class="stat-label" id="records-stat2-label">上位平均</div>
           <div class="stat-value" id="records-avg">--</div>
         </div>
         <div class="stat-card">
@@ -885,7 +1080,7 @@
           <thead>
             <tr>
               <th>順位</th>
-              <th>タイム</th>
+              <th id="records-col-main">タイム</th>
               <th style="text-align: right;">記録日時</th>
             </tr>
           </thead>
@@ -893,7 +1088,7 @@
         </table>
         <div id="records-empty" class="empty-state" style="display: none;">
           まだ記録がありません。<br />
-          「はじめる」を押して最初のタイムを記録しましょう！
+          練習を始めて最初の記録を残しましょう！
         </div>
       </div>
 
@@ -906,6 +1101,7 @@
   <script>
     (() => {
       const STORAGE_KEY = "key_trainer_1986_enter_records_v1";
+      const ENDLESS_STORAGE_KEY = "key_trainer_1986_enter_endless_v1";
       const COUNTDOWN_MS = 3000;
       const TOP_LIMIT = 100;
       const TARGET_TEXT = "1986";
@@ -931,9 +1127,14 @@
       };
 
       const homeBestEl = document.getElementById("home-best");
+      const homeEndlessBestEl = document.getElementById("home-endless-best");
       const homeCountEl = document.getElementById("home-count");
 
       const phaseLabelEl = document.getElementById("phase-label");
+      const endlessHudEl = document.getElementById("endless-hud");
+      const hudRoundEl = document.getElementById("hud-round");
+      const hudClearsEl = document.getElementById("hud-clears");
+      const hudTotalEl = document.getElementById("hud-total");
       const timerDisplayEl = document.getElementById("timer-display");
       const timerValueEl = document.getElementById("timer-value");
       const progressBarEl = document.getElementById("progress-bar");
@@ -945,11 +1146,23 @@
       const btnRetryEl = document.getElementById("btn-retry");
 
       const resultBadgeEl = document.getElementById("result-badge");
+      const normalResultBodyEl = document.getElementById("normal-result-body");
       const resultTimeValueEl = document.getElementById("result-time-value");
       const resultRankEl = document.getElementById("result-rank");
       const splitsGridEl = document.getElementById("splits-grid");
 
+      const endlessResultBodyEl = document.getElementById("endless-result-body");
+      const endlessResultClearsEl = document.getElementById("endless-result-clears");
+      const endlessResultTotalEl = document.getElementById("endless-result-total");
+      const endlessFailNoteEl = document.getElementById("endless-fail-note");
+      const endlessResultRankEl = document.getElementById("endless-result-rank");
+      const endlessRoundsChipsEl = document.getElementById("endless-rounds-chips");
+
+      const recordsHeadingEl = document.getElementById("records-heading");
       const recordsSubtitleEl = document.getElementById("records-subtitle");
+      const recordsStat1LabelEl = document.getElementById("records-stat1-label");
+      const recordsStat2LabelEl = document.getElementById("records-stat2-label");
+      const recordsColMainEl = document.getElementById("records-col-main");
       const recordsBestEl = document.getElementById("records-best");
       const recordsAvgEl = document.getElementById("records-avg");
       const recordsTotalEl = document.getElementById("records-total");
@@ -957,20 +1170,33 @@
       const recordsTbodyEl = document.getElementById("records-tbody");
       const recordsEmptyEl = document.getElementById("records-empty");
       const storageWarningEl = document.getElementById("storage-warning");
+      const tabNormalEl = document.getElementById("tab-normal");
+      const tabEndlessEl = document.getElementById("tab-endless");
       const btnToggleAllSplits = document.getElementById("btn-toggle-all-splits");
       const btnClearRecords = document.getElementById("btn-clear-records");
 
       // App state
       let state = "home"; // "home" | "countdown" | "active" | "result" | "records"
+      let playMode = "normal"; // "normal" | "endless"
+      let recordsTab = "normal"; // "normal" | "endless"
       let rafId = null;
       let countdownStartTime = 0;
       let inputStartTime = 0;
       let typedBuffer = "";
       let keystrokeCount = 0;
       let prefixTimestamps = [null, null, null, null];
+
+      // Endless mode session state
+      let endlessClearCount = 0;
+      let endlessTotalMs = 0;
+      let endlessRounds = [];
+      let endlessLastRoundMs = null;
+
       let lastSavedRecordId = null;
+      let lastSavedEndlessId = null;
       let allSplitsExpanded = false;
       let memoryFallbackRecords = [];
+      let memoryFallbackEndless = [];
       let storageAvailable = true;
 
       function checkStorageAvailable() {
@@ -1051,6 +1277,77 @@
         return { rank, total: records.length, isNewRecord };
       }
 
+      function loadEndlessRecords() {
+        if (!storageAvailable) {
+          return [...memoryFallbackEndless];
+        }
+        try {
+          const raw = localStorage.getItem(ENDLESS_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(
+            (item) =>
+              item &&
+              typeof item.clearCount === "number" &&
+              Number.isFinite(item.clearCount) &&
+              item.clearCount >= 0 &&
+              typeof item.totalTimeMs === "number" &&
+              Number.isFinite(item.totalTimeMs) &&
+              item.totalTimeMs >= 0
+          );
+        } catch (err) {
+          console.error("エンドレス記録の読み込みに失敗しました:", err);
+          storageAvailable = false;
+          return [...memoryFallbackEndless];
+        }
+      }
+
+      function saveEndlessRecords(records) {
+        memoryFallbackEndless = [...records];
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(ENDLESS_STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          console.error("エンドレス記録の保存に失敗しました:", err);
+          storageAvailable = false;
+        }
+      }
+
+      function sortEndlessRecordsBestFirst(records) {
+        return [...records].sort((a, b) => {
+          if (b.clearCount !== a.clearCount) return b.clearCount - a.clearCount;
+          if (a.totalTimeMs !== b.totalTimeMs) return a.totalTimeMs - b.totalTimeMs;
+          return String(a.recordedAt || "").localeCompare(String(b.recordedAt || ""));
+        });
+      }
+
+      function addEndlessRecord(clearCount, totalTimeMs, rounds, failReason) {
+        const records = loadEndlessRecords();
+        const prevBest = records.length > 0 ? sortEndlessRecordsBestFirst(records)[0] : null;
+
+        const entry = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          clearCount,
+          totalTimeMs,
+          rounds,
+          failReason,
+          recordedAt: new Date().toISOString()
+        };
+        records.push(entry);
+        saveEndlessRecords(records);
+        lastSavedEndlessId = entry.id;
+
+        const sorted = sortEndlessRecordsBestFirst(records);
+        const rank = sorted.findIndex((r) => r.id === entry.id) + 1;
+        const isNewRecord =
+          prevBest === null ||
+          clearCount > prevBest.clearCount ||
+          (clearCount === prevBest.clearCount && totalTimeMs < prevBest.totalTimeMs);
+
+        return { rank, total: records.length, isNewRecord };
+      }
+
       function formatSeconds(ms, digits = 3) {
         return (ms / 1000).toFixed(digits);
       }
@@ -1085,13 +1382,23 @@
         stopAnimationLoop();
         state = "home";
         const records = loadRecords();
+        const endlessRecords = loadEndlessRecords();
+
         if (records.length > 0) {
           const bestMs = Math.min(...records.map((r) => r.timeMs));
           homeBestEl.textContent = `${formatSeconds(bestMs, 3)} 秒`;
         } else {
           homeBestEl.textContent = "--";
         }
-        homeCountEl.textContent = `${records.length} 回`;
+
+        if (endlessRecords.length > 0) {
+          const bestEndless = sortEndlessRecordsBestFirst(endlessRecords)[0];
+          homeEndlessBestEl.textContent = `${bestEndless.clearCount} 回`;
+        } else {
+          homeEndlessBestEl.textContent = "--";
+        }
+
+        homeCountEl.textContent = `${records.length + endlessRecords.length} 回`;
         showScreen("home");
       }
 
@@ -1129,25 +1436,41 @@
         progressBarEl.style.transform = `scaleX(${matched / (TARGET_TEXT.length + 1)})`;
       }
 
-      function startPractice() {
-        // Prevent Enter key from re-triggering focused buttons
-        if (document.activeElement instanceof HTMLElement) {
-          document.activeElement.blur();
-        }
+      function updateEndlessHud() {
+        hudRoundEl.textContent = `${endlessClearCount + 1}`;
+        hudClearsEl.textContent = `${endlessClearCount} 回`;
+        hudTotalEl.textContent = `${formatSeconds(endlessTotalMs, 3)} 秒`;
+      }
 
+      function startCountdownRound() {
         stopAnimationLoop();
         state = "countdown";
         typedBuffer = "";
         keystrokeCount = 0;
         prefixTimestamps = [null, null, null, null];
 
-        phaseLabelEl.textContent = "カウントダウン中";
+        if (playMode === "endless") {
+          endlessHudEl.classList.remove("hidden");
+          updateEndlessHud();
+          phaseLabelEl.textContent =
+            endlessClearCount === 0
+              ? "エンドレス：ラウンド 1 準備中"
+              : `クリア！次のラウンド ${endlessClearCount + 1} まで`;
+          practiceHintEl.textContent =
+            endlessLastRoundMs !== null
+              ? `直前ラウンド：${formatSeconds(endlessLastRoundMs, 3)} 秒（誤入力すると即終了！）`
+              : "0.00秒になったら開始（誤入力をすると即終了になります！）";
+        } else {
+          endlessHudEl.classList.add("hidden");
+          phaseLabelEl.textContent = "カウントダウン中";
+          practiceHintEl.textContent = "0.00秒になったら入力を受け付けます（1986 → Enter）";
+        }
+
         phaseLabelEl.className = "phase-label countdown";
         timerDisplayEl.className = "timer-display countdown";
         timerValueEl.textContent = "3.00";
         progressBarEl.className = "progress-bar";
         progressBarEl.style.transform = "scaleX(1)";
-        practiceHintEl.textContent = "0.00秒になったら入力を受け付けます（1986 → Enter）";
         btnRetryEl.classList.add("hidden");
         renderTypedDisplay();
 
@@ -1155,6 +1478,21 @@
 
         countdownStartTime = performance.now();
         rafId = requestAnimationFrame(tickCountdown);
+      }
+
+      function startPractice(mode = "normal") {
+        // Prevent Enter key from re-triggering focused buttons
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+
+        playMode = mode;
+        endlessClearCount = 0;
+        endlessTotalMs = 0;
+        endlessRounds = [];
+        endlessLastRoundMs = null;
+
+        startCountdownRound();
       }
 
       function tickCountdown(now) {
@@ -1181,13 +1519,19 @@
         keystrokeCount = 0;
         prefixTimestamps = [null, null, null, null];
 
-        phaseLabelEl.textContent = "スタート！入力してください";
+        if (playMode === "endless") {
+          phaseLabelEl.textContent = `ラウンド ${endlessClearCount + 1} スタート！（ミス即終了）`;
+          practiceHintEl.textContent = "「1 → 9 → 8 → 6 → Enter」をミスなく入力してください";
+        } else {
+          phaseLabelEl.textContent = "スタート！入力してください";
+          practiceHintEl.textContent = "「1986」を入力して Enter を押してください（Backspaceで修正可）";
+        }
+
         phaseLabelEl.className = "phase-label go";
         timerDisplayEl.className = "timer-display active";
         timerValueEl.textContent = "0.000";
         progressBarEl.className = "progress-bar active";
         progressBarEl.style.transform = "scaleX(0)";
-        practiceHintEl.textContent = "「1986」を入力して Enter を押してください（Backspaceで修正可）";
         btnRetryEl.classList.remove("hidden");
         renderTypedDisplay();
 
@@ -1258,6 +1602,9 @@
         const splitsMs = computeSplitsMs(finishTime);
         const { rank, total, isNewRecord } = addRecord(totalMs, splitsMs, keystrokeCount);
 
+        normalResultBodyEl.classList.remove("hidden");
+        endlessResultBodyEl.classList.add("hidden");
+
         resultTimeValueEl.textContent = formatSeconds(totalMs, 3);
 
         if (isNewRecord) {
@@ -1291,6 +1638,93 @@
         });
 
         showScreen("result");
+      }
+
+      function completeEndlessRound(finishTime) {
+        const roundMs = Math.max(0, finishTime - inputStartTime);
+        const splitsMs = computeSplitsMs(finishTime);
+        endlessClearCount += 1;
+        endlessTotalMs += roundMs;
+        endlessLastRoundMs = roundMs;
+        endlessRounds.push({ timeMs: roundMs, splitsMs });
+        startCountdownRound();
+      }
+
+      function finishEndlessRun(expectedLabel, pressedLabel) {
+        stopAnimationLoop();
+        state = "result";
+
+        const failReason = `ラウンド ${endlessClearCount + 1} で誤入力（期待：${expectedLabel} ／ 入力：${pressedLabel}）`;
+        const { rank, total, isNewRecord } = addEndlessRecord(
+          endlessClearCount,
+          endlessTotalMs,
+          endlessRounds,
+          failReason
+        );
+
+        normalResultBodyEl.classList.add("hidden");
+        endlessResultBodyEl.classList.remove("hidden");
+
+        if (isNewRecord && endlessClearCount > 0) {
+          resultBadgeEl.textContent = "NEW RECORD! エンドレス自己ベスト更新";
+          resultBadgeEl.className = "result-badge new-record";
+        } else {
+          resultBadgeEl.textContent = "エンドレス終了";
+          resultBadgeEl.className = "result-badge endless-over";
+        }
+
+        endlessResultClearsEl.textContent = String(endlessClearCount);
+        endlessResultTotalEl.textContent = formatSeconds(endlessTotalMs, 3);
+        endlessFailNoteEl.textContent = failReason;
+
+        const avgText =
+          endlessClearCount > 0
+            ? `（平均 ${formatSeconds(endlessTotalMs / endlessClearCount, 3)} 秒/回）`
+            : "";
+        endlessResultRankEl.innerHTML = `エンドレス歴代 <strong>${rank}位</strong> / 全 ${total} 回中 ${avgText}`;
+
+        endlessRoundsChipsEl.innerHTML = "";
+        endlessRounds.forEach((r, idx) => {
+          const chip = document.createElement("span");
+          chip.className = "round-chip";
+          chip.innerHTML = `<strong>R${idx + 1}</strong>${formatSeconds(r.timeMs, 3)}s`;
+          endlessRoundsChipsEl.appendChild(chip);
+        });
+
+        showScreen("result");
+      }
+
+      function buildEndlessDetailCell(record) {
+        const td = document.createElement("td");
+        td.colSpan = 3;
+
+        const rounds = Array.isArray(record.rounds) ? record.rounds : [];
+        if (rounds.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "detail-empty";
+          empty.textContent = record.failReason || "クリアラウンドなし（0回）";
+          td.appendChild(empty);
+          return td;
+        }
+
+        const chips = document.createElement("div");
+        chips.className = "rounds-chips";
+        rounds.forEach((r, idx) => {
+          const chip = document.createElement("span");
+          chip.className = "round-chip";
+          const t = typeof r.timeMs === "number" ? formatSeconds(r.timeMs, 3) : "--";
+          chip.innerHTML = `<strong>R${idx + 1}</strong>${t}s`;
+          chips.appendChild(chip);
+        });
+        td.appendChild(chips);
+
+        const meta = document.createElement("div");
+        meta.className = "detail-meta";
+        const avg = record.clearCount > 0 ? formatSeconds(record.totalTimeMs / record.clearCount, 3) : "--";
+        meta.textContent = `1回平均：${avg} 秒${record.failReason ? ` ／ ${record.failReason}` : ""}`;
+        td.appendChild(meta);
+
+        return td;
       }
 
       function buildSplitsDetailCell(record) {
@@ -1347,19 +1781,134 @@
       }
 
       function updateToggleAllButtonLabel() {
-        btnToggleAllSplits.textContent = allSplitsExpanded
-          ? "区間タイムをすべて閉じる"
-          : "区間タイムをすべて表示";
+        if (recordsTab === "endless") {
+          btnToggleAllSplits.textContent = allSplitsExpanded
+            ? "各ラウンド詳細をすべて閉じる"
+            : "各ラウンド詳細をすべて表示";
+        } else {
+          btnToggleAllSplits.textContent = allSplitsExpanded
+            ? "区間タイムをすべて閉じる"
+            : "区間タイムをすべて表示";
+        }
       }
 
-      function renderRecords() {
+      function renderRecords(targetTab) {
         stopAnimationLoop();
         state = "records";
+        if (targetTab === "normal" || targetTab === "endless") {
+          recordsTab = targetTab;
+        }
 
+        tabNormalEl.classList.toggle("active", recordsTab === "normal");
+        tabNormalEl.setAttribute("aria-selected", recordsTab === "normal" ? "true" : "false");
+        tabEndlessEl.classList.toggle("active", recordsTab === "endless");
+        tabEndlessEl.setAttribute("aria-selected", recordsTab === "endless" ? "true" : "false");
+
+        storageWarningEl.style.display = storageAvailable ? "none" : "block";
+
+        if (recordsTab === "endless") {
+          const allRecords = loadEndlessRecords();
+          const sortedTop = sortEndlessRecordsBestFirst(allRecords).slice(0, TOP_LIMIT);
+
+          recordsHeadingEl.textContent = "エンドレス記録（上位100件）";
+          recordsStat1LabelEl.textContent = "最高連続クリア";
+          recordsStat2LabelEl.textContent = "ベスト合計秒数";
+          recordsColMainEl.textContent = "連続回数 / 合計秒数";
+          recordsTotalEl.textContent = `${allRecords.length} 件`;
+
+          if (sortedTop.length === 0) {
+            recordsBestEl.textContent = "--";
+            recordsAvgEl.textContent = "--";
+            recordsSubtitleEl.textContent = "連続クリア回数が多い順（同数は合計秒数が速い順）に表示します";
+            recordsTableEl.style.display = "none";
+            recordsEmptyEl.style.display = "block";
+            btnToggleAllSplits.style.visibility = "hidden";
+            btnClearRecords.style.visibility = "hidden";
+          } else {
+            const topBest = sortedTop[0];
+            recordsBestEl.textContent = `${topBest.clearCount} 回`;
+            recordsAvgEl.textContent = `${formatSeconds(topBest.totalTimeMs, 3)} 秒`;
+            recordsSubtitleEl.textContent = `連続クリア回数が多い順に上位 ${sortedTop.length} 件を表示中（行クリックで各ラウンドタイム表示）`;
+            recordsTableEl.style.display = "table";
+            recordsEmptyEl.style.display = "none";
+            btnToggleAllSplits.style.visibility = "visible";
+            btnClearRecords.style.visibility = "visible";
+            updateToggleAllButtonLabel();
+
+            recordsTbodyEl.innerHTML = "";
+            const fragment = document.createDocumentFragment();
+
+            sortedTop.forEach((record, index) => {
+              const rank = index + 1;
+              const tr = document.createElement("tr");
+              tr.classList.add("record-row");
+              const isLatest = record.id && record.id === lastSavedEndlessId;
+              if (isLatest) {
+                tr.classList.add("latest-row");
+              }
+
+              const detailTr = document.createElement("tr");
+              detailTr.classList.add("detail-row");
+              detailTr.appendChild(buildEndlessDetailCell(record));
+
+              if (allSplitsExpanded) {
+                tr.classList.add("expanded");
+                detailTr.classList.add("open");
+              }
+
+              tr.addEventListener("click", () => {
+                const isOpen = detailTr.classList.toggle("open");
+                tr.classList.toggle("expanded", isOpen);
+              });
+
+              const rankClass =
+                rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
+
+              const tdRank = document.createElement("td");
+              tdRank.className = `rank-cell ${rankClass}`;
+              const icon = document.createElement("span");
+              icon.className = "expand-icon";
+              icon.textContent = "▸";
+              tdRank.appendChild(icon);
+              tdRank.appendChild(document.createTextNode(`${rank}位`));
+
+              const tdMain = document.createElement("td");
+              tdMain.className = "time-cell";
+              tdMain.textContent = `${record.clearCount} 回 ／ ${formatSeconds(record.totalTimeMs, 3)} 秒`;
+              if (isLatest) {
+                const tag = document.createElement("span");
+                tag.className = "latest-tag";
+                tag.textContent = "直近";
+                tdMain.appendChild(tag);
+              }
+
+              const tdDate = document.createElement("td");
+              tdDate.className = "date-cell";
+              tdDate.textContent = formatDate(record.recordedAt);
+
+              tr.appendChild(tdRank);
+              tr.appendChild(tdMain);
+              tr.appendChild(tdDate);
+
+              fragment.appendChild(tr);
+              fragment.appendChild(detailTr);
+            });
+
+            recordsTbodyEl.appendChild(fragment);
+          }
+
+          showScreen("records");
+          return;
+        }
+
+        // Normal mode records
         const allRecords = loadRecords();
         const sortedTop = sortRecordsFastestFirst(allRecords).slice(0, TOP_LIMIT);
 
-        storageWarningEl.style.display = storageAvailable ? "none" : "block";
+        recordsHeadingEl.textContent = "通常モード記録（上位100件）";
+        recordsStat1LabelEl.textContent = "最速タイム";
+        recordsStat2LabelEl.textContent = "上位平均";
+        recordsColMainEl.textContent = "タイム";
         recordsTotalEl.textContent = `${allRecords.length} 件`;
 
         if (sortedTop.length === 0) {
@@ -1470,7 +2019,51 @@
           return;
         }
 
-        // Allow Backspace repeat for convenient correction; block repeat for other keys
+        // Endless mode: any wrong input immediately ends the run
+        if (playMode === "endless") {
+          if (event.repeat) return;
+          event.preventDefault();
+          const now = performance.now();
+
+          if (typedBuffer.length < TARGET_TEXT.length) {
+            const expectedChar = TARGET_TEXT[typedBuffer.length];
+            const ch = extractTypedChar(event);
+            if (ch === expectedChar) {
+              typedBuffer += ch;
+              keystrokeCount += 1;
+              prefixTimestamps[typedBuffer.length - 1] = now;
+              renderTypedDisplay();
+              updateProgressForBuffer();
+            } else {
+              const pressedLabel = isEnterKey(event)
+                ? "Enter"
+                : isBackspaceKey(event)
+                  ? "Backspace"
+                  : ch !== null
+                    ? ch
+                    : event.key || event.code;
+              finishEndlessRun(expectedChar, pressedLabel);
+            }
+          } else {
+            // typedBuffer === "1986", expecting Enter
+            if (isEnterKey(event)) {
+              keystrokeCount += 1;
+              progressBarEl.style.transform = "scaleX(1)";
+              completeEndlessRound(now);
+            } else {
+              const ch = extractTypedChar(event);
+              const pressedLabel = isBackspaceKey(event)
+                ? "Backspace"
+                : ch !== null
+                  ? ch
+                  : event.key || event.code;
+              finishEndlessRun("Enter", pressedLabel);
+            }
+          }
+          return;
+        }
+
+        // Normal mode: Allow Backspace repeat for convenient correction; block repeat for other keys
         if (isBackspaceKey(event)) {
           event.preventDefault();
           if (typedBuffer.length > 0) {
@@ -1513,12 +2106,27 @@
       });
 
       // Button listeners
-      document.getElementById("btn-start").addEventListener("click", startPractice);
-      document.getElementById("btn-records").addEventListener("click", renderRecords);
-      btnRetryEl.addEventListener("click", startPractice);
+      document.getElementById("btn-start").addEventListener("click", () => startPractice("normal"));
+      document.getElementById("btn-endless").addEventListener("click", () => startPractice("endless"));
+      document.getElementById("btn-records").addEventListener("click", () => renderRecords(recordsTab));
+      btnRetryEl.addEventListener("click", () => startPractice(playMode));
       document.getElementById("btn-cancel").addEventListener("click", renderHome);
       document.getElementById("btn-result-back").addEventListener("click", renderHome);
       document.getElementById("btn-records-back").addEventListener("click", renderHome);
+
+      tabNormalEl.addEventListener("click", () => {
+        if (recordsTab !== "normal") {
+          allSplitsExpanded = false;
+          renderRecords("normal");
+        }
+      });
+
+      tabEndlessEl.addEventListener("click", () => {
+        if (recordsTab !== "endless") {
+          allSplitsExpanded = false;
+          renderRecords("endless");
+        }
+      });
 
       btnToggleAllSplits.addEventListener("click", () => {
         allSplitsExpanded = !allSplitsExpanded;
@@ -1530,9 +2138,14 @@
       });
 
       btnClearRecords.addEventListener("click", () => {
-        if (confirm("保存されているすべての記録を削除しますか？この操作は取り消せません。")) {
-          saveRecords([]);
-          renderRecords();
+        const label = recordsTab === "endless" ? "エンドレスモード" : "通常モード";
+        if (confirm(`保存されている${label}のすべての記録を削除しますか？この操作は取り消せません。`)) {
+          if (recordsTab === "endless") {
+            saveEndlessRecords([]);
+          } else {
+            saveRecords([]);
+          }
+          renderRecords(recordsTab);
         }
       });
 
