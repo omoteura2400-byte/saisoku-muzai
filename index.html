@@ -1864,16 +1864,16 @@
       <div id="analysis-kpi-grid" class="analysis-kpi-grid"></div>
       <div id="analysis-insight" class="insight-banner"></div>
 
-      <div class="chart-card">
+      <div id="chart1-card" class="chart-card">
         <div class="chart-card-head">
-          <span id="chart1-title" class="chart-title">合計タイムの推移（時系列）</span>
+          <span id="chart1-title" class="chart-title">スコアの推移</span>
           <span id="chart1-caption" class="chart-caption"></span>
         </div>
         <div id="chart1-body" class="chart-svg-wrap"></div>
         <div id="chart1-legend" class="chart-legend"></div>
       </div>
 
-      <div class="chart-card">
+      <div id="chart2-card" class="chart-card">
         <div class="chart-card-head">
           <span id="chart2-title" class="chart-title">各区間タイムの比較（平均・最速〜最遅レンジ）</span>
           <span id="chart2-caption" class="chart-caption"></span>
@@ -1881,9 +1881,9 @@
         <div id="chart2-body"></div>
       </div>
 
-      <div class="chart-card">
+      <div id="chart3-card" class="chart-card">
         <div class="chart-card-head">
-          <span id="chart3-title" class="chart-title">各回の区間タイム内訳（積み上げグラフ）</span>
+          <span id="chart3-title" class="chart-title">ラウンド別の平均タイム推移</span>
           <span id="chart3-caption" class="chart-caption"></span>
         </div>
         <div id="chart3-body" class="chart-svg-wrap"></div>
@@ -2056,6 +2056,7 @@
       const analysisSubtitleEl = document.getElementById("analysis-subtitle");
       const analysisKpiGridEl = document.getElementById("analysis-kpi-grid");
       const analysisInsightEl = document.getElementById("analysis-insight");
+      const chart1CardEl = document.getElementById("chart1-card");
       const chart1TitleEl = document.getElementById("chart1-title");
       const chart1CaptionEl = document.getElementById("chart1-caption");
       const chart1BodyEl = document.getElementById("chart1-body");
@@ -2063,6 +2064,7 @@
       const chart2TitleEl = document.getElementById("chart2-title");
       const chart2CaptionEl = document.getElementById("chart2-caption");
       const chart2BodyEl = document.getElementById("chart2-body");
+      const chart3CardEl = document.getElementById("chart3-card");
       const chart3TitleEl = document.getElementById("chart3-title");
       const chart3CaptionEl = document.getElementById("chart3-caption");
       const chart3BodyEl = document.getElementById("chart3-body");
@@ -3605,70 +3607,6 @@
         return `<div class="split-bars-list">${rowsHtml}</div>`;
       }
 
-      function buildStackedSplitsSvg(recordsWithSplits, labels) {
-        if (!recordsWithSplits.length) {
-          return `<div class="chart-empty-note">区間タイムが保存された記録を選択すると、各回の区間内訳グラフが表示されます。</div>`;
-        }
-
-        const slice = recordsWithSplits.slice(-40);
-        const W = Math.max(720, slice.length * 26 + 90);
-        const H = 230;
-        const pad = { top: 18, right: 20, bottom: 32, left: 62 };
-        const plotW = W - pad.left - pad.right;
-        const plotH = H - pad.top - pad.bottom;
-
-        const totals = slice.map((r) =>
-          r.splitsMs.reduce((sum, v) => sum + (typeof v === "number" ? v : 0), 0)
-        );
-        const maxTotal = Math.max(...totals, 100) * 1.12;
-        const toY = (ms) => pad.top + plotH - (ms / maxTotal) * plotH;
-
-        let gridSvg = "";
-        for (let t = 0; t <= 4; t++) {
-          const ms = (maxTotal * t) / 4;
-          const y = toY(ms);
-          gridSvg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />`;
-          gridSvg += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="11" font-family="Consolas, monospace">${formatSeconds(ms, 3)}s</text>`;
-        }
-
-        const slotW = plotW / slice.length;
-        const barW = Math.min(34, Math.max(10, slotW * 0.66));
-        const labelStep = Math.max(1, Math.ceil(slice.length / 10));
-
-        let barsSvg = "";
-        slice.forEach((rec, i) => {
-          const x = pad.left + i * slotW + (slotW - barW) / 2;
-          let accMs = 0;
-          const tipParts = [`#${i + 1} 合計 ${formatSeconds(rec.timeMs, 3)}秒`];
-          rec.splitsMs.forEach((ms, sIdx) => {
-            if (typeof ms === "number" && ms > 0) {
-              tipParts.push(`${labels[sIdx]}: +${formatSeconds(ms, 3)}s`);
-            }
-          });
-          const tip = tipParts.join(" / ");
-
-          rec.splitsMs.forEach((ms, sIdx) => {
-            if (typeof ms !== "number" || ms <= 0) return;
-            const yTop = toY(accMs + ms);
-            const yBot = toY(accMs);
-            const h = Math.max(1, yBot - yTop);
-            accMs += ms;
-            barsSvg += `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${SPLIT_COLORS[sIdx]}" rx="1.5"><title>${escapeHtml(tip)}</title></rect>`;
-          });
-
-          if (i % labelStep === 0 || i === slice.length - 1) {
-            barsSvg += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">#${i + 1}</text>`;
-          }
-        });
-
-        return `
-          <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="各回の区間タイム内訳グラフ">
-            ${gridSvg}
-            ${barsSvg}
-          </svg>
-        `;
-      }
-
       function renderCourseAnalysis(selectedRecords, courseId) {
         const course = getCourse(courseId);
         const chrono = [...selectedRecords].sort((a, b) =>
@@ -3696,7 +3634,15 @@
           : null;
 
         analysisTitleEl.textContent = `${course.name} 記録分析`;
-        analysisSubtitleEl.textContent = `選択した ${chrono.length} 件を時系列順で分析しています（区間データあり：${withSplits.length} 件）`;
+        analysisSubtitleEl.textContent = `選択した ${chrono.length} 件を分析しています（区間データあり：${withSplits.length} 件）`;
+
+        // Hide total-time trend and stacked bar charts
+        chart1CardEl.classList.add("hidden");
+        chart3CardEl.classList.add("hidden");
+        chart1BodyEl.innerHTML = "";
+        chart1LegendEl.innerHTML = "";
+        chart3BodyEl.innerHTML = "";
+        chart3LegendEl.innerHTML = "";
 
         // KPI cards
         analysisKpiGridEl.innerHTML = `
@@ -3733,8 +3679,6 @@
           } else {
             insights.push(`⚖️ <strong>安定推移</strong>：選択期間を通して非常に安定したペースを維持できています。`);
           }
-        } else {
-          insights.push(`ℹ️ 2件以上選択すると、時系列の成長トレンドラインが表示されます。`);
         }
 
         if (hasAnySplits) {
@@ -3755,48 +3699,20 @@
             );
           }
         }
+        if (insights.length === 0) {
+          insights.push(`ℹ️ 区間タイムデータを含む記録を複数選択すると、詳しい傾向診断が表示されます。`);
+        }
         analysisInsightEl.innerHTML = insights.join("<br />");
-
-        // Chart 1: Total time trend
-        chart1TitleEl.textContent = "合計タイムの推移（古い記録 → 新しい記録）";
-        chart1CaptionEl.textContent = "点にカーソルを合わせると詳細を確認できます";
-        const linePoints = chrono.map((r, idx) => ({
-          value: r.timeMs / 1000,
-          tooltip: `#${idx + 1} | ${formatSeconds(r.timeMs, 3)}秒${r.year && course.id !== "muzai" ? ` (${r.year})` : ""} | ${formatDate(r.recordedAt)}`
-        }));
-        chart1BodyEl.innerHTML = buildLineChartSvg(linePoints, {
-          unit: "s",
-          decimals: 3,
-          lowerIsBetter: true,
-          lineColor: "#38bdf8"
-        });
-        chart1LegendEl.innerHTML = `
-          <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>合計タイム</span>
-          <span class="legend-item"><span class="legend-dot" style="background:#94a3b8;"></span>平均 (${totalStats.avg.toFixed(3)}s)</span>
-          ${totalTrend ? `<span class="legend-item"><span class="legend-dot" style="background:${totalTrend.slope < -1e-5 ? "#22c55e" : "#f59e0b"};"></span>傾向ライン</span>` : ""}
-        `;
 
         // Chart 2: Split averages & min-max range
         chart2TitleEl.textContent = "各区間タイムの平均・構成比と最速〜最遅レンジ";
         chart2CaptionEl.textContent = "白線が最速〜最遅の幅、🔥が最も時間を使っている区間";
         chart2BodyEl.innerHTML = buildSplitComparisonHtml(splitStats, splitLabels);
-
-        // Chart 3: Stacked bar chart per attempt
-        chart3TitleEl.textContent = "各回の区間タイム内訳（積み上げ棒グラフ）";
-        chart3CaptionEl.textContent =
-          withSplits.length > 40
-            ? `区間データあり ${withSplits.length} 件のうち直近 40 件を表示`
-            : `時系列順に ${withSplits.length} 件の区間構成を表示`;
-        chart3BodyEl.innerHTML = buildStackedSplitsSvg(withSplits, splitLabels);
-        chart3LegendEl.innerHTML = splitLabels
-          .map(
-            (lbl, idx) =>
-              `<span class="legend-item"><span class="legend-dot" style="background:${SPLIT_COLORS[idx]};"></span>${escapeHtml(lbl)}</span>`
-          )
-          .join("");
       }
 
       function renderEndlessAnalysis(selectedRecords) {
+        chart1CardEl.classList.remove("hidden");
+        chart3CardEl.classList.remove("hidden");
         const chrono = [...selectedRecords].sort((a, b) =>
           String(a.recordedAt || "").localeCompare(String(b.recordedAt || ""))
         );
