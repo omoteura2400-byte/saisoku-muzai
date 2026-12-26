@@ -1126,7 +1126,7 @@
           <div class="help-wrap">
             <button id="btn-endless-help" class="btn-help" type="button" aria-label="エンドレスモードの説明" aria-describedby="endless-help-popup">？</button>
             <div id="endless-help-popup" class="help-popup" role="tooltip">
-              誤入力で即終了の連続モード。1〜3回目は3秒間隔、4回目以降は1〜3秒のランダム間隔になります。
+              誤入力で即終了の連続モード。1〜3回目は3秒間隔、4回目以降は0.5〜2秒のランダム間隔になります。
             </div>
           </div>
         </div>
@@ -1859,8 +1859,8 @@
 
       function getNextCountdownMs() {
         if (playMode === "endless" && endlessClearCount >= 3) {
-          // 1.00s to 3.00s inclusive in 0.01s increments
-          return 1000 + Math.floor(Math.random() * 201) * 10;
+          // 0.50s to 2.00s inclusive in 0.01s increments
+          return 500 + Math.floor(Math.random() * 151) * 10;
         }
         return COUNTDOWN_MS;
       }
