@@ -382,21 +382,6 @@
       background: rgba(148, 163, 184, 0.08);
     }
 
-    .btn-danger-ghost {
-      min-width: auto;
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      background: transparent;
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.28);
-    }
-
-    .btn-danger-ghost:hover {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.5);
-    }
-
     /* Home summary */
     .home-stats {
       display: grid;
@@ -1142,7 +1127,6 @@
         </div>
         <div class="records-actions">
           <button id="btn-toggle-all-splits" class="btn btn-ghost" type="button">詳細をすべて表示</button>
-          <button id="btn-clear-records" class="btn btn-danger-ghost" type="button">記録を消去</button>
         </div>
       </div>
 
@@ -1198,7 +1182,6 @@
       const STORAGE_KEY = "key_trainer_1986_enter_records_v1";
       const ENDLESS_STORAGE_KEY = "key_trainer_1986_enter_endless_v1";
       const COUNTDOWN_MS = 3000;
-      const STOPWATCH_TICK_MS = 333;
       const TOP_LIMIT = 100;
       const TARGET_TEXT = "1986";
       const MAX_INPUT_LENGTH = 32;
@@ -1269,7 +1252,6 @@
       const tabNormalEl = document.getElementById("tab-normal");
       const tabEndlessEl = document.getElementById("tab-endless");
       const btnToggleAllSplits = document.getElementById("btn-toggle-all-splits");
-      const btnClearRecords = document.getElementById("btn-clear-records");
       const btnSoundToggleEl = document.getElementById("btn-sound-toggle");
 
       // App state
@@ -1279,7 +1261,6 @@
       let rafId = null;
       let countdownStartTime = 0;
       let currentCountdownMs = COUNTDOWN_MS;
-      let lastTickIndex = -1;
       let inputStartTime = 0;
       let typedBuffer = "";
       let keystrokeCount = 0;
@@ -1288,7 +1269,8 @@
       // Audio state (Web Audio API)
       let soundEnabled = true;
       let audioCtx = null;
-      let noiseBuffer = null;
+      let roadNoiseBuffer = null;
+      let carSoundSession = null;
 
       function ensureAudioContext() {
         if (!soundEnabled) return null;
@@ -1307,59 +1289,131 @@
         }
       }
 
-      function getNoiseBuffer(ctx) {
-        if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
-          return noiseBuffer;
+      function getRoadNoiseBuffer(ctx) {
+        if (roadNoiseBuffer && roadNoiseBuffer.sampleRate === ctx.sampleRate) {
+          return roadNoiseBuffer;
         }
-        const length = Math.max(1, Math.floor(ctx.sampleRate * 0.03));
+        const length = Math.max(1, Math.floor(ctx.sampleRate * 2));
         const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
         const data = buffer.getChannelData(0);
+        // Smooth brown-ish road/tire noise
+        let lastOut = 0;
         for (let i = 0; i < length; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.25));
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.04 * white) / 1.04;
+          data[i] = lastOut * 3.2;
         }
-        noiseBuffer = buffer;
+        roadNoiseBuffer = buffer;
         return buffer;
       }
 
-      // Mechanical stopwatch "チッ" tick sound
-      function playStopwatchTick() {
+      function stopCarDrivingSound() {
+        if (!carSoundSession) return;
+        const session = carSoundSession;
+        carSoundSession = null;
+        try {
+          const { ctx, masterGain, nodes } = session;
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value || 0.0001), now);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+          nodes.forEach((n) => {
+            try {
+              if (typeof n.stop === "function") n.stop(now + 0.055);
+            } catch {
+              // ignore already stopped
+            }
+          });
+        } catch {
+          // ignore cleanup errors
+        }
+      }
+
+      // Car driving sound (engine rumble + cylinder vibration + road/tire roll)
+      function startCarDrivingSound(durationMs) {
+        stopCarDrivingSound();
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
           const now = ctx.currentTime;
+          const durSec = Math.max(0.5, (durationMs || COUNTDOWN_MS) / 1000);
 
-          // Crisp filtered noise burst ("チ")
-          const src = ctx.createBufferSource();
-          src.buffer = getNoiseBuffer(ctx);
-          const filter = ctx.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.frequency.setValueAtTime(4600, now);
-          filter.Q.setValueAtTime(3.2, now);
+          const masterGain = ctx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.exponentialRampToValueAtTime(0.24, now + 0.07);
+          masterGain.connect(ctx.destination);
 
-          const noiseGain = ctx.createGain();
-          noiseGain.gain.setValueAtTime(0.28, now);
-          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+          // Engine layer 1: sawtooth combustion harmonics
+          const engineOsc = ctx.createOscillator();
+          engineOsc.type = "sawtooth";
+          engineOsc.frequency.setValueAtTime(64, now);
+          engineOsc.frequency.linearRampToValueAtTime(86, now + durSec);
 
-          src.connect(filter);
-          filter.connect(noiseGain);
-          noiseGain.connect(ctx.destination);
-          src.start(now);
+          // Engine layer 2: deep sub-harmonic body
+          const subOsc = ctx.createOscillator();
+          subOsc.type = "triangle";
+          subOsc.frequency.setValueAtTime(32, now);
+          subOsc.frequency.linearRampToValueAtTime(43, now + durSec);
 
-          // Metallic escapement click transient
-          const osc = ctx.createOscillator();
-          const oscGain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(2400, now);
-          osc.frequency.exponentialRampToValueAtTime(980, now + 0.016);
-          oscGain.gain.setValueAtTime(0.11, now);
-          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+          // Subtle cylinder purr LFO
+          const lfo = ctx.createOscillator();
+          lfo.type = "sine";
+          lfo.frequency.setValueAtTime(16, now);
+          lfo.frequency.linearRampToValueAtTime(22, now + durSec);
+          const lfoGain = ctx.createGain();
+          lfoGain.gain.setValueAtTime(4.5, now);
+          lfo.connect(lfoGain);
+          lfoGain.connect(engineOsc.frequency);
 
-          osc.connect(oscGain);
-          oscGain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.02);
+          // Warm engine lowpass filter
+          const engineFilter = ctx.createBiquadFilter();
+          engineFilter.type = "lowpass";
+          engineFilter.frequency.setValueAtTime(230, now);
+          engineFilter.frequency.linearRampToValueAtTime(340, now + durSec);
+          engineFilter.Q.setValueAtTime(2.2, now);
+
+          const engineGain = ctx.createGain();
+          engineGain.gain.setValueAtTime(0.42, now);
+
+          const subGain = ctx.createGain();
+          subGain.gain.setValueAtTime(0.45, now);
+
+          engineOsc.connect(engineFilter);
+          subOsc.connect(subGain);
+          subGain.connect(engineFilter);
+          engineFilter.connect(engineGain);
+          engineGain.connect(masterGain);
+
+          // Road / tire & wind roll noise layer
+          const roadSrc = ctx.createBufferSource();
+          roadSrc.buffer = getRoadNoiseBuffer(ctx);
+          roadSrc.loop = true;
+
+          const roadFilter = ctx.createBiquadFilter();
+          roadFilter.type = "bandpass";
+          roadFilter.frequency.setValueAtTime(360, now);
+          roadFilter.frequency.linearRampToValueAtTime(520, now + durSec);
+          roadFilter.Q.setValueAtTime(0.8, now);
+
+          const roadGain = ctx.createGain();
+          roadGain.gain.setValueAtTime(0.55, now);
+
+          roadSrc.connect(roadFilter);
+          roadFilter.connect(roadGain);
+          roadGain.connect(masterGain);
+
+          engineOsc.start(now);
+          subOsc.start(now);
+          lfo.start(now);
+          roadSrc.start(now);
+
+          carSoundSession = {
+            ctx,
+            masterGain,
+            nodes: [engineOsc, subOsc, lfo, roadSrc]
+          };
         } catch {
-          // Ignore audio errors
+          carSoundSession = null;
         }
       }
 
@@ -1644,6 +1698,7 @@
           cancelAnimationFrame(rafId);
           rafId = null;
         }
+        stopCarDrivingSound();
       }
 
       function renderHome() {
@@ -1725,24 +1780,18 @@
         keystrokeCount = 0;
         prefixTimestamps = [null, null, null, null];
         currentCountdownMs = getNextCountdownMs();
-        lastTickIndex = -1;
 
         if (playMode === "endless") {
           endlessHudEl.classList.remove("hidden");
           updateEndlessHud();
-          const isRandomInterval = endlessClearCount >= 3;
           phaseLabelEl.textContent =
             endlessClearCount === 0
               ? "エンドレス：ラウンド 1 準備中"
-              : isRandomInterval
-                ? `クリア！ラウンド ${endlessClearCount + 1}（ランダム間隔）`
-                : `クリア！次のラウンド ${endlessClearCount + 1} まで`;
+              : `クリア！次のラウンド ${endlessClearCount + 1} まで`;
           practiceHintEl.textContent =
             endlessLastRoundMs !== null
-              ? isRandomInterval
-                ? `直前ラウンド：${formatSeconds(endlessLastRoundMs, 3)} 秒（1〜3秒ランダム間隔・ミス即終了！）`
-                : `直前ラウンド：${formatSeconds(endlessLastRoundMs, 3)} 秒（誤入力すると即終了！）`
-              : "0.00秒になったら開始（4回目以降は1〜3秒ランダム／ミス即終了！）";
+              ? `直前ラウンド：${formatSeconds(endlessLastRoundMs, 3)} 秒（誤入力すると即終了！）`
+              : "0.00秒になったら開始（誤入力すると即終了になります！）";
         } else {
           endlessHudEl.classList.add("hidden");
           phaseLabelEl.textContent = "カウントダウン中";
@@ -1761,10 +1810,7 @@
 
         countdownStartTime = performance.now();
         if (playMode === "endless") {
-          lastTickIndex = 0;
-          if (endlessClearCount === 0) {
-            playStopwatchTick();
-          }
+          startCarDrivingSound(currentCountdownMs);
         }
         rafId = requestAnimationFrame(tickCountdown);
       }
@@ -1796,14 +1842,6 @@
           return;
         }
 
-        if (playMode === "endless" && remaining > 60) {
-          const tickIndex = Math.floor(elapsed / STOPWATCH_TICK_MS);
-          if (tickIndex > lastTickIndex) {
-            lastTickIndex = tickIndex;
-            playStopwatchTick();
-          }
-        }
-
         timerValueEl.textContent = (remaining / 1000).toFixed(2);
         const ratio = Math.max(0, Math.min(1, remaining / currentCountdownMs));
         progressBarEl.style.transform = `scaleX(${ratio})`;
@@ -1811,6 +1849,7 @@
       }
 
       function beginInputPhase(now) {
+        stopCarDrivingSound();
         state = "active";
         inputStartTime = now;
         typedBuffer = "";
@@ -1955,7 +1994,7 @@
         stopAnimationLoop();
         state = "result";
 
-        const failReason = `ラウンド ${endlessClearCount + 1} で誤入力（期待：${expectedLabel} ／ 入力：${pressedLabel}）`;
+        const failReason = `ラウンド ${endlessClearCount + 1} で誤入力（〇${expectedLabel} / ×${pressedLabel}）`;
         const { rank, total, isNewRecord } = addEndlessRecord(
           endlessClearCount,
           endlessTotalMs,
@@ -2124,7 +2163,6 @@
             recordsTableEl.style.display = "none";
             recordsEmptyEl.style.display = "block";
             btnToggleAllSplits.style.visibility = "hidden";
-            btnClearRecords.style.visibility = "hidden";
           } else {
             const topBest = sortedTop[0];
             recordsBestEl.textContent = `${topBest.clearCount} 回`;
@@ -2133,7 +2171,6 @@
             recordsTableEl.style.display = "table";
             recordsEmptyEl.style.display = "none";
             btnToggleAllSplits.style.visibility = "visible";
-            btnClearRecords.style.visibility = "visible";
             updateToggleAllButtonLabel();
 
             recordsTbodyEl.innerHTML = "";
@@ -2219,7 +2256,6 @@
           recordsTableEl.style.display = "none";
           recordsEmptyEl.style.display = "block";
           btnToggleAllSplits.style.visibility = "hidden";
-          btnClearRecords.style.visibility = "hidden";
         } else {
           const bestMs = sortedTop[0].timeMs;
           const avgMs =
@@ -2231,7 +2267,6 @@
           recordsTableEl.style.display = "table";
           recordsEmptyEl.style.display = "none";
           btnToggleAllSplits.style.visibility = "visible";
-          btnClearRecords.style.visibility = "visible";
           updateToggleAllButtonLabel();
 
           recordsTbodyEl.innerHTML = "";
@@ -2415,7 +2450,12 @@
         btnSoundToggleEl.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
         if (soundEnabled) {
           ensureAudioContext();
-          playStopwatchTick();
+          if (state === "countdown" && playMode === "endless") {
+            const remaining = Math.max(500, currentCountdownMs - (performance.now() - countdownStartTime));
+            startCarDrivingSound(remaining);
+          }
+        } else {
+          stopCarDrivingSound();
         }
         btnSoundToggleEl.blur();
       });
@@ -2450,18 +2490,6 @@
         const detailRows = recordsTbodyEl.querySelectorAll("tr.detail-row");
         recordRows.forEach((row) => row.classList.toggle("expanded", allSplitsExpanded));
         detailRows.forEach((row) => row.classList.toggle("open", allSplitsExpanded));
-      });
-
-      btnClearRecords.addEventListener("click", () => {
-        const label = recordsTab === "endless" ? "エンドレスモード" : "通常モード";
-        if (confirm(`保存されている${label}のすべての記録を削除しますか？この操作は取り消せません。`)) {
-          if (recordsTab === "endless") {
-            saveEndlessRecords([]);
-          } else {
-            saveRecords([]);
-          }
-          renderRecords(recordsTab);
-        }
       });
 
       // Initialize
