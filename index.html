@@ -102,6 +102,38 @@
       line-height: 1.3;
     }
 
+    .title-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .muzai-stamp {
+      position: absolute;
+      top: -28px;
+      right: -102px;
+      width: 112px;
+      height: auto;
+      transform: rotate(-13deg);
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.42));
+      pointer-events: none;
+      user-select: none;
+      animation: stampPop 0.28s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+    }
+
+    @keyframes stampPop {
+      from {
+        opacity: 0;
+        transform: rotate(-18deg) scale(1.22);
+      }
+      to {
+        opacity: 1;
+        transform: rotate(-13deg) scale(1);
+      }
+    }
+
     .subtitle {
       color: var(--text-muted);
       font-size: 0.95rem;
@@ -914,6 +946,12 @@
       .detail-splits-grid {
         grid-template-columns: repeat(3, 1fr);
       }
+
+      .muzai-stamp {
+        width: 86px;
+        top: -26px;
+        right: -52px;
+      }
     }
   </style>
 </head>
@@ -922,7 +960,35 @@
     <!-- 最初の画面 (ホーム) -->
     <section id="screen-home" class="screen active" aria-label="ホーム画面">
       <div class="badge">1・9・8・6・ENTER SPEED TRAINER</div>
-      <h1>最速無罪への道</h1>
+      <div class="title-wrap">
+        <h1>最速無罪への道</h1>
+        <svg class="muzai-stamp" viewBox="0 0 220 116" role="img" aria-label="無罪">
+          <defs>
+            <filter id="muzai-stamp-rough" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.062" numOctaves="3" seed="7" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.4" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+          <g filter="url(#muzai-stamp-rough)">
+            <rect x="10" y="10" width="200" height="96" rx="22" ry="22" fill="#f2f0de" stroke="#be1912" stroke-width="10.5" />
+            <text
+              x="110"
+              y="60"
+              text-anchor="middle"
+              dominant-baseline="central"
+              fill="#be1912"
+              stroke="#be1912"
+              stroke-width="3.6"
+              stroke-linejoin="round"
+              paint-order="stroke fill"
+              font-size="70"
+              font-weight="900"
+              letter-spacing="4"
+              font-family="'Hiragino Kaku Gothic Std', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', sans-serif"
+            >無罪</text>
+          </g>
+        </svg>
+      </div>
       <p class="subtitle">
         カウントダウンが 0.00 秒になった瞬間に<br />
         <strong>1 → 9 → 8 → 6 → Enter</strong> を最速で入力しよう。
