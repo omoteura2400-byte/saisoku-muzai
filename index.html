@@ -64,7 +64,7 @@
     }
 
     .app.records-wide {
-      max-width: 1180px;
+      max-width: 1340px;
     }
 
     .sound-toggle {
@@ -1299,6 +1299,32 @@
       font-weight: 700;
     }
 
+    .splits-whisker-wrap {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .splits-whisker-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: left;
+      letter-spacing: 0.03em;
+    }
+
+    .splits-whisker-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
     /* Milestone Celebration (Endless 100k..1億 pt) */
     #screen-practice > :not(.milestone-bg-text):not(.miss-overlay) {
       position: relative;
@@ -2430,6 +2456,135 @@
       }
     }
 
+    .records-workspace {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 3.2fr) minmax(260px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .records-main-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .records-side-col {
+      min-width: 0;
+      position: sticky;
+      top: 12px;
+    }
+
+    .records-dist-card {
+      background: rgba(11, 17, 32, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .records-dist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .records-dist-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .records-dist-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .records-dist-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: -4px;
+    }
+
+    .records-dist-chart {
+      width: 100%;
+      min-height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 8px 6px 4px;
+    }
+
+    .records-dist-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .records-dist-empty {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.55;
+      padding: 20px 10px;
+    }
+
+    .records-dist-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .dist-stat-item {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 10px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dist-stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .dist-stat-val {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 960px) {
+      .records-workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .records-side-col {
+        position: static;
+      }
+    }
+
     @media (max-width: 960px) and (min-width: 521px) {
       .party-cracker {
         width: 118px;
@@ -2656,6 +2811,8 @@
 
         <p id="result-rank" class="result-rank"></p>
 
+        <div id="result-splits-whisker" class="splits-whisker-wrap" aria-label="各区間タイム分布図"></div>
+
         <div id="splits-grid" class="splits-grid" aria-label="各キーの区間タイム"></div>
       </div>
 
@@ -2686,8 +2843,8 @@
         <button id="btn-result-back" class="btn btn-secondary" type="button">もどる</button>
       </div>
 
-      <div id="result-tag-box" class="result-tag-box" aria-label="記録にタグ付け">
-        <span class="result-tag-label">記録にタグ付け</span>
+      <div id="result-tag-box" class="result-tag-box" aria-label="この記録にタグ付け">
+        <span class="result-tag-label">この記録にタグ付け</span>
         <div id="result-tag-buttons" class="tag-btn-group">
           <button class="suit-tag-btn" type="button" data-tag="spade" aria-label="スペードタグ" aria-pressed="false">♠</button>
           <button class="suit-tag-btn" type="button" data-tag="heart" aria-label="ハートタグ" aria-pressed="false">♥</button>
@@ -2712,109 +2869,123 @@
         </div>
       </div>
 
-      <div class="records-tab-stack">
-        <div class="mode-tabs" role="tablist" aria-label="モード切替">
-          <button id="tab-mode-normal" class="mode-tab active" type="button" role="tab" aria-selected="true">ノーマル</button>
-          <button id="tab-mode-endless" class="mode-tab endless-tab" type="button" role="tab" aria-selected="false">エンドレス</button>
-        </div>
-        <div class="era-tabs" role="tablist" aria-label="コース切替">
-          <button id="tab-muzai" class="mode-tab active" type="button" role="tab" aria-selected="true">無罪</button>
-          <button id="tab-gendai" class="mode-tab" type="button" role="tab" aria-selected="false">現代</button>
-          <button id="tab-senjichu" class="mode-tab" type="button" role="tab" aria-selected="false">戦時中</button>
-        </div>
-      </div>
-
-      <div class="records-summary">
-        <div class="stat-card">
-          <div class="stat-label" id="records-stat1-label">最速タイム</div>
-          <div class="stat-value" id="records-best">--</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label" id="records-stat2-label">上位平均</div>
-          <div class="stat-value" id="records-avg">--</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">保存済み総数</div>
-          <div class="stat-value" id="records-total">0件</div>
-        </div>
-      </div>
-
-      <div id="storage-warning" class="storage-warning" role="alert">
-        ブラウザのストレージ（localStorage）への保存が制限されているため、ページを閉じると記録が保持されない場合があります。
-      </div>
-
-      <div id="records-controls" class="records-controls">
-        <div class="controls-row">
-          <div class="control-group" role="group" aria-label="タグで絞り込み">
-            <span class="control-label">タグ絞込</span>
-            <button class="tag-filter-btn active" type="button" data-tag="all">すべて</button>
-            <button class="tag-filter-btn" type="button" data-tag="spade" aria-label="スペードで絞り込み">♠</button>
-            <button class="tag-filter-btn" type="button" data-tag="heart" aria-label="ハートで絞り込み">♥</button>
-            <button class="tag-filter-btn" type="button" data-tag="diamond" aria-label="ダイヤで絞り込み">♦</button>
-            <button class="tag-filter-btn" type="button" data-tag="club" aria-label="クラブで絞り込み">♣</button>
+      <div class="records-workspace">
+        <div class="records-main-col">
+          <div class="records-tab-stack">
+            <div class="mode-tabs" role="tablist" aria-label="モード切替">
+              <button id="tab-mode-normal" class="mode-tab active" type="button" role="tab" aria-selected="true">ノーマル</button>
+              <button id="tab-mode-endless" class="mode-tab endless-tab" type="button" role="tab" aria-selected="false">エンドレス</button>
+            </div>
+            <div class="era-tabs" role="tablist" aria-label="コース切替">
+              <button id="tab-muzai" class="mode-tab active" type="button" role="tab" aria-selected="true">無罪</button>
+              <button id="tab-gendai" class="mode-tab" type="button" role="tab" aria-selected="false">現代</button>
+              <button id="tab-senjichu" class="mode-tab" type="button" role="tab" aria-selected="false">戦時中</button>
+            </div>
           </div>
-          <div id="year-filter-wrap" class="control-group hidden">
-            <label class="control-label" for="select-year-filter">年で絞込</label>
-            <select id="select-year-filter" class="year-select">
-              <option value="all">すべての年</option>
-            </select>
+
+          <div class="records-summary">
+            <div class="stat-card">
+              <div class="stat-label" id="records-stat1-label">最速タイム</div>
+              <div class="stat-value" id="records-best">--</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label" id="records-stat2-label">上位平均</div>
+              <div class="stat-value" id="records-avg">--</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">保存済み総数</div>
+              <div class="stat-value" id="records-total">0件</div>
+            </div>
+          </div>
+
+          <div id="storage-warning" class="storage-warning" role="alert">
+            ブラウザのストレージ（localStorage）への保存が制限されているため、ページを閉じると記録が保持されない場合があります。
+          </div>
+
+          <div id="records-controls" class="records-controls">
+            <div class="controls-row">
+              <div class="control-group" role="group" aria-label="タグで絞り込み">
+                <span class="control-label">タグ絞込</span>
+                <button class="tag-filter-btn active" type="button" data-tag="all">すべて</button>
+                <button class="tag-filter-btn" type="button" data-tag="spade" aria-label="スペードで絞り込み">♠</button>
+                <button class="tag-filter-btn" type="button" data-tag="heart" aria-label="ハートで絞り込み">♥</button>
+                <button class="tag-filter-btn" type="button" data-tag="diamond" aria-label="ダイヤで絞り込み">♦</button>
+                <button class="tag-filter-btn" type="button" data-tag="club" aria-label="クラブで絞り込み">♣</button>
+              </div>
+              <div id="year-filter-wrap" class="control-group hidden">
+                <label class="control-label" for="select-year-filter">年で絞込</label>
+                <select id="select-year-filter" class="year-select">
+                  <option value="all">すべての年</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="selection-bar" class="selection-bar">
+            <div class="selection-left">
+              <span id="selection-count" class="selection-count">選択中：0 件</span>
+              <button id="btn-select-top10" class="btn-mini" type="button">上位10件</button>
+              <button id="btn-select-all" class="btn-mini" type="button">すべて選択</button>
+              <button id="btn-select-clear" class="btn-mini" type="button">解除</button>
+            </div>
+            <button id="btn-open-analysis" class="btn-analyze" type="button" disabled>選択した記録を分析</button>
+          </div>
+
+          <div class="records-list-wrap">
+            <table class="records-table" id="records-table">
+              <thead>
+                <tr>
+                  <th class="check-col">
+                    <input id="checkbox-select-all" class="record-checkbox" type="checkbox" aria-label="表示中の記録をすべて選択" />
+                  </th>
+                  <th>順位</th>
+                  <th id="records-col-main">タイム</th>
+                  <th style="text-align: right;">
+                    <div class="sort-menu-wrap" id="sort-menu-wrap">
+                      <button id="btn-sort-menu" class="sort-trigger-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="並び順を変更">
+                        <svg class="sort-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 7h16M4 12h11M4 17h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                        <span id="sort-menu-label">ベストタイム</span>
+                        <span class="sort-caret" aria-hidden="true">▾</span>
+                      </button>
+                      <div id="sort-dropdown" class="sort-dropdown" role="menu" aria-label="並び順">
+                        <div class="sort-dropdown-header">並び順</div>
+                        <button id="btn-sort-best" class="sort-option active" type="button" role="menuitemradio" aria-checked="true">
+                          <span>ベストタイム</span>
+                          <svg class="sort-check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                        </button>
+                        <button id="btn-sort-recent" class="sort-option" type="button" role="menuitemradio" aria-checked="false">
+                          <span>直近</span>
+                          <svg class="sort-check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody"></tbody>
+            </table>
+            <div id="records-empty" class="empty-state" style="display: none;">
+              まだ記録がありません。<br />
+              練習を始めて最初の記録を残しましょう！
+            </div>
           </div>
         </div>
-      </div>
 
-      <div id="selection-bar" class="selection-bar">
-        <div class="selection-left">
-          <span id="selection-count" class="selection-count">選択中：0 件</span>
-          <button id="btn-select-top10" class="btn-mini" type="button">上位10件</button>
-          <button id="btn-select-all" class="btn-mini" type="button">すべて選択</button>
-          <button id="btn-select-clear" class="btn-mini" type="button">解除</button>
-        </div>
-        <button id="btn-open-analysis" class="btn-analyze" type="button" disabled>選択した記録を分析</button>
-      </div>
-
-      <div class="records-list-wrap">
-        <table class="records-table" id="records-table">
-          <thead>
-            <tr>
-              <th class="check-col">
-                <input id="checkbox-select-all" class="record-checkbox" type="checkbox" aria-label="表示中の記録をすべて選択" />
-              </th>
-              <th>順位</th>
-              <th id="records-col-main">タイム</th>
-              <th style="text-align: right;">
-                <div class="sort-menu-wrap" id="sort-menu-wrap">
-                  <button id="btn-sort-menu" class="sort-trigger-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="並び順を変更">
-                    <svg class="sort-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4 7h16M4 12h11M4 17h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                    </svg>
-                    <span id="sort-menu-label">ベストタイム</span>
-                    <span class="sort-caret" aria-hidden="true">▾</span>
-                  </button>
-                  <div id="sort-dropdown" class="sort-dropdown" role="menu" aria-label="並び順">
-                    <div class="sort-dropdown-header">並び順</div>
-                    <button id="btn-sort-best" class="sort-option active" type="button" role="menuitemradio" aria-checked="true">
-                      <span>ベストタイム</span>
-                      <svg class="sort-check-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </button>
-                    <button id="btn-sort-recent" class="sort-option" type="button" role="menuitemradio" aria-checked="false">
-                      <span>直近</span>
-                      <svg class="sort-check-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </th>
-            </tr>
-          </thead>
-          <tbody id="records-tbody"></tbody>
-        </table>
-        <div id="records-empty" class="empty-state" style="display: none;">
-          まだ記録がありません。<br />
-          練習を始めて最初の記録を残しましょう！
-        </div>
+        <aside id="records-dist-card" class="records-side-col records-dist-card" aria-label="選択中記録の分布図">
+          <div class="records-dist-head">
+            <span class="records-dist-title">選択記録の分布</span>
+            <span id="records-dist-count" class="records-dist-count">0 件</span>
+          </div>
+          <div id="records-dist-subtitle" class="records-dist-subtitle">タイム分布曲線（秒）</div>
+          <div id="records-dist-chart" class="records-dist-chart"></div>
+          <div id="records-dist-stats" class="records-dist-stats"></div>
+        </aside>
       </div>
     </section>
 
@@ -3090,9 +3261,11 @@
       const normalResultBodyEl = document.getElementById("normal-result-body");
       const resultTimeValueEl = document.getElementById("result-time-value");
       const resultRankEl = document.getElementById("result-rank");
+      const resultSplitsWhiskerEl = document.getElementById("result-splits-whisker");
       const splitsGridEl = document.getElementById("splits-grid");
       const btnResultAgainEl = document.getElementById("btn-result-again");
       const btnResultBackEl = document.getElementById("btn-result-back");
+      const resultTagBoxEl = document.getElementById("result-tag-box");
       const resultTagButtonsEl = document.getElementById("result-tag-buttons");
 
       const endlessResultBodyEl = document.getElementById("endless-result-body");
@@ -3143,6 +3316,11 @@
       const btnSelectAllEl = document.getElementById("btn-select-all");
       const btnSelectClearEl = document.getElementById("btn-select-clear");
       const btnOpenAnalysisEl = document.getElementById("btn-open-analysis");
+      const recordsDistCardEl = document.getElementById("records-dist-card");
+      const recordsDistCountEl = document.getElementById("records-dist-count");
+      const recordsDistSubtitleEl = document.getElementById("records-dist-subtitle");
+      const recordsDistChartEl = document.getElementById("records-dist-chart");
+      const recordsDistStatsEl = document.getElementById("records-dist-stats");
 
       const analysisTitleEl = document.getElementById("analysis-title");
       const analysisSubtitleEl = document.getElementById("analysis-subtitle");
@@ -3175,6 +3353,7 @@
       let currentResultRecordMeta = null; // { mode, courseId, id }
       let carryOverTags = [];
       let selectedRecordIds = new Set();
+      let autoSelectAllRecords = true;
       let currentRenderedRecords = [];
       let homeDrumTimerId = null;
       let homeDrumStep = 0;
@@ -3185,6 +3364,7 @@
       let typedBuffer = "";
       let keystrokeCount = 0;
       let prefixTimestamps = [null, null, null, null];
+      let normalInputSteps = [];
 
       // Audio state (Web Audio API)
       let soundEnabled = true;
@@ -3502,65 +3682,149 @@
         }
       }
 
-      // Punchy engine rev burst ("ブォン！") on Space during countdown
+      // Rich sports-car engine rev ("ブォォォンッ…バババッ！") on Space during countdown
       function playCarEngineRevSound() {
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
           const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const sub = ctx.createOscillator();
-          const filter = ctx.createBiquadFilter();
-          const gain = ctx.createGain();
+          const totalDur = 0.56;
 
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(72, now);
-          osc.frequency.linearRampToValueAtTime(215, now + 0.15);
-          osc.frequency.exponentialRampToValueAtTime(108, now + 0.39);
+          const masterFilter = ctx.createBiquadFilter();
+          masterFilter.type = "lowpass";
+          masterFilter.Q.setValueAtTime(4.2, now);
+          masterFilter.frequency.setValueAtTime(320, now);
+          masterFilter.frequency.linearRampToValueAtTime(2600, now + 0.18);
+          masterFilter.frequency.exponentialRampToValueAtTime(1650, now + 0.28);
+          masterFilter.frequency.exponentialRampToValueAtTime(500, now + totalDur);
 
-          sub.type = "triangle";
-          sub.frequency.setValueAtTime(36, now);
-          sub.frequency.linearRampToValueAtTime(107.5, now + 0.15);
-          sub.frequency.exponentialRampToValueAtTime(54, now + 0.39);
+          const masterGain = ctx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.exponentialRampToValueAtTime(0.28, now + 0.045);
+          masterGain.gain.exponentialRampToValueAtTime(0.32, now + 0.18);
+          masterGain.gain.exponentialRampToValueAtTime(0.18, now + 0.30);
+          masterGain.gain.exponentialRampToValueAtTime(0.0008, now + totalDur);
 
-          filter.type = "lowpass";
-          filter.Q.setValueAtTime(3.2, now);
-          filter.frequency.setValueAtTime(260, now);
-          filter.frequency.linearRampToValueAtTime(1450, now + 0.15);
-          filter.frequency.exponentialRampToValueAtTime(380, now + 0.39);
+          masterFilter.connect(masterGain);
+          masterGain.connect(ctx.destination);
 
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.26, now + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.40);
+          // 1. Primary revving engine sawtooth
+          const oscMain = ctx.createOscillator();
+          oscMain.type = "sawtooth";
+          oscMain.frequency.setValueAtTime(78, now);
+          oscMain.frequency.linearRampToValueAtTime(130, now + 0.05);
+          oscMain.frequency.linearRampToValueAtTime(310, now + 0.18);
+          oscMain.frequency.exponentialRampToValueAtTime(275, now + 0.24);
+          oscMain.frequency.exponentialRampToValueAtTime(92, now + totalDur);
 
-          osc.connect(filter);
-          sub.connect(filter);
-          filter.connect(gain);
-          gain.connect(ctx.destination);
+          // 2. Detuned twin exhaust layer
+          const oscDetune = ctx.createOscillator();
+          oscDetune.type = "sawtooth";
+          oscDetune.frequency.setValueAtTime(78 * 1.009, now);
+          oscDetune.frequency.linearRampToValueAtTime(130 * 1.009, now + 0.05);
+          oscDetune.frequency.linearRampToValueAtTime(310 * 1.009, now + 0.18);
+          oscDetune.frequency.exponentialRampToValueAtTime(275 * 1.009, now + 0.24);
+          oscDetune.frequency.exponentialRampToValueAtTime(92 * 1.009, now + totalDur);
 
-          osc.start(now);
-          sub.start(now);
-          osc.stop(now + 0.42);
-          sub.stop(now + 0.42);
+          // 3. Fifth-harmonic growl layer
+          const oscGrowl = ctx.createOscillator();
+          oscGrowl.type = "sawtooth";
+          oscGrowl.frequency.setValueAtTime(117, now);
+          oscGrowl.frequency.linearRampToValueAtTime(195, now + 0.05);
+          oscGrowl.frequency.linearRampToValueAtTime(465, now + 0.18);
+          oscGrowl.frequency.exponentialRampToValueAtTime(412, now + 0.24);
+          oscGrowl.frequency.exponentialRampToValueAtTime(138, now + totalDur);
+          const growlGain = ctx.createGain();
+          growlGain.gain.setValueAtTime(0.32, now);
 
-          // Brief exhaust puff noise
+          // 4. Deep sub bass punch
+          const oscSub = ctx.createOscillator();
+          oscSub.type = "triangle";
+          oscSub.frequency.setValueAtTime(39, now);
+          oscSub.frequency.linearRampToValueAtTime(65, now + 0.05);
+          oscSub.frequency.linearRampToValueAtTime(155, now + 0.18);
+          oscSub.frequency.exponentialRampToValueAtTime(137, now + 0.24);
+          oscSub.frequency.exponentialRampToValueAtTime(46, now + totalDur);
+          const subGain = ctx.createGain();
+          subGain.gain.setValueAtTime(0.75, now);
+
+          oscMain.connect(masterFilter);
+          oscDetune.connect(masterFilter);
+          oscGrowl.connect(growlGain);
+          growlGain.connect(masterFilter);
+          oscSub.connect(subGain);
+          subGain.connect(masterFilter);
+
+          oscMain.start(now);
+          oscDetune.start(now);
+          oscGrowl.start(now);
+          oscSub.start(now);
+          oscMain.stop(now + totalDur + 0.02);
+          oscDetune.stop(now + totalDur + 0.02);
+          oscGrowl.stop(now + totalDur + 0.02);
+          oscSub.stop(now + totalDur + 0.02);
+
+          // 5. Subtle turbo spool whistle
+          const turboOsc = ctx.createOscillator();
+          const turboGain = ctx.createGain();
+          turboOsc.type = "sine";
+          turboOsc.frequency.setValueAtTime(1450, now);
+          turboOsc.frequency.exponentialRampToValueAtTime(3650, now + 0.19);
+          turboOsc.frequency.exponentialRampToValueAtTime(1800, now + 0.46);
+          turboGain.gain.setValueAtTime(0.0001, now);
+          turboGain.gain.exponentialRampToValueAtTime(0.024, now + 0.16);
+          turboGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.48);
+          turboOsc.connect(turboGain);
+          turboGain.connect(ctx.destination);
+          turboOsc.start(now);
+          turboOsc.stop(now + 0.50);
+
+          // 6. Intake & exhaust airflow roar
           const noiseSrc = ctx.createBufferSource();
           noiseSrc.buffer = getRoadNoiseBuffer(ctx);
           const noiseFilter = ctx.createBiquadFilter();
           noiseFilter.type = "bandpass";
-          noiseFilter.frequency.setValueAtTime(520, now);
-          noiseFilter.frequency.linearRampToValueAtTime(1100, now + 0.15);
-          noiseFilter.Q.setValueAtTime(1.1, now);
+          noiseFilter.frequency.setValueAtTime(420, now);
+          noiseFilter.frequency.linearRampToValueAtTime(1650, now + 0.18);
+          noiseFilter.frequency.exponentialRampToValueAtTime(620, now + 0.42);
+          noiseFilter.Q.setValueAtTime(1.2, now);
           const noiseGain = ctx.createGain();
           noiseGain.gain.setValueAtTime(0.0001, now);
-          noiseGain.gain.exponentialRampToValueAtTime(0.18, now + 0.04);
-          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
+          noiseGain.gain.exponentialRampToValueAtTime(0.22, now + 0.05);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
           noiseSrc.connect(noiseFilter);
           noiseFilter.connect(noiseGain);
           noiseGain.connect(ctx.destination);
           noiseSrc.start(now);
-          noiseSrc.stop(now + 0.30);
+          noiseSrc.stop(now + 0.44);
+
+          // 7. Exhaust crackle / afterfire pops on lift-off
+          [
+            { offset: 0.34, freq: 900, peak: 0.24 },
+            { offset: 0.42, freq: 750, peak: 0.18 }
+          ].forEach(({ offset, freq, peak }) => {
+            const t0 = now + offset;
+            const popLen = Math.max(1, Math.floor(ctx.sampleRate * 0.055));
+            const popBuf = ctx.createBuffer(1, popLen, ctx.sampleRate);
+            const ch = popBuf.getChannelData(0);
+            for (let i = 0; i < popLen; i++) {
+              ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (popLen * 0.2));
+            }
+            const popSrc = ctx.createBufferSource();
+            popSrc.buffer = popBuf;
+            const popBp = ctx.createBiquadFilter();
+            popBp.type = "bandpass";
+            popBp.frequency.setValueAtTime(freq, t0);
+            popBp.Q.setValueAtTime(1.0, t0);
+            const popGain = ctx.createGain();
+            popGain.gain.setValueAtTime(peak, t0);
+            popGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
+            popSrc.connect(popBp);
+            popBp.connect(popGain);
+            popGain.connect(ctx.destination);
+            popSrc.start(t0);
+            popSrc.stop(t0 + 0.055);
+          });
         } catch {
           // Ignore audio errors
         }
@@ -3626,12 +3890,13 @@
         }
       }
 
-      // Crackers + bright party horn on endless score milestones
-      function playMilestoneCelebrationSound() {
+      // Crackers + bright party horn on endless score milestones (slightly higher pitch from 1,000,000 pt)
+      function playMilestoneCelebrationSound(milestoneValue = 0) {
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
           const now = ctx.currentTime;
+          const pitchScale = milestoneValue >= 1000000 ? 1.24 : 1.0;
           // Two snappy party crackers (left & right)
           [0, 0.07].forEach((offset) => {
             const t0 = now + offset;
@@ -3645,7 +3910,7 @@
             noise.buffer = buf;
             const hp = ctx.createBiquadFilter();
             hp.type = "bandpass";
-            hp.frequency.setValueAtTime(1600, t0);
+            hp.frequency.setValueAtTime(1600 * pitchScale, t0);
             hp.Q.setValueAtTime(0.7, t0);
             const nGain = ctx.createGain();
             nGain.gain.setValueAtTime(0.45, t0);
@@ -3659,8 +3924,8 @@
             const popOsc = ctx.createOscillator();
             const popGain = ctx.createGain();
             popOsc.type = "sine";
-            popOsc.frequency.setValueAtTime(240, t0);
-            popOsc.frequency.exponentialRampToValueAtTime(55, t0 + 0.08);
+            popOsc.frequency.setValueAtTime(240 * pitchScale, t0);
+            popOsc.frequency.exponentialRampToValueAtTime(55 * pitchScale, t0 + 0.08);
             popGain.gain.setValueAtTime(0.28, t0);
             popGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.085);
             popOsc.connect(popGain);
@@ -3669,7 +3934,7 @@
             popOsc.stop(t0 + 0.09);
           });
 
-          // Cheerful party horn fanfare (F5 -> A5 -> C6 -> F6)
+          // Cheerful party horn fanfare (F5 -> A5 -> C6 -> F6, shifted up from 1M pt)
           const hornNotes = [
             { freq: 698.46, start: 0.08, dur: 0.12, peak: 0.16 },
             { freq: 880.0, start: 0.18, dur: 0.12, peak: 0.17 },
@@ -3678,18 +3943,19 @@
           ];
           hornNotes.forEach(({ freq, start, dur, peak }) => {
             const t0 = now + start;
+            const scaledFreq = freq * pitchScale;
             const osc = ctx.createOscillator();
             const osc2 = ctx.createOscillator();
             const lp = ctx.createBiquadFilter();
             const g = ctx.createGain();
 
             osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(freq, t0);
+            osc.frequency.setValueAtTime(scaledFreq, t0);
             osc2.type = "triangle";
-            osc2.frequency.setValueAtTime(freq * 1.005, t0);
+            osc2.frequency.setValueAtTime(scaledFreq * 1.005, t0);
 
             lp.type = "lowpass";
-            lp.frequency.setValueAtTime(2200, t0);
+            lp.frequency.setValueAtTime(2200 * pitchScale, t0);
 
             g.gain.setValueAtTime(0.0001, t0);
             g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
@@ -4456,9 +4722,9 @@
         if (milestoneLayerEl) milestoneLayerEl.classList.add("hidden");
       }
 
-      function triggerMilestoneCelebration(label) {
+      function triggerMilestoneCelebration(label, milestoneValue = 0) {
         clearMilestoneCelebration();
-        playMilestoneCelebrationSound();
+        playMilestoneCelebrationSound(milestoneValue);
 
         if (milestoneBgTextEl) {
           milestoneBgTextEl.textContent = label;
@@ -4522,6 +4788,7 @@
         typedBuffer = "";
         keystrokeCount = 0;
         prefixTimestamps = [null, null, null, null];
+        normalInputSteps = [];
         currentCountdownMs = getNextCountdownMs();
 
         const course = getCourse(currentCourseId);
@@ -4606,6 +4873,7 @@
         typedBuffer = "";
         keystrokeCount = 0;
         prefixTimestamps = [null, null, null, null];
+        normalInputSteps = [];
 
         playGoSound();
         const course = getCourse(currentCourseId);
@@ -4691,25 +4959,113 @@
         });
       }
 
-      function finishRun(finishTime, enteredYear = "1986") {
-        playPinPonSound();
+      function computeSplitsFromSteps(steps) {
+        let prevTime = inputStartTime;
+        return steps.slice(0, 5).map((step) => {
+          if (step && typeof step.time === "number" && Number.isFinite(step.time) && step.time >= prevTime) {
+            const deltaMs = Math.max(0, step.time - prevTime);
+            prevTime = step.time;
+            return deltaMs;
+          }
+          return null;
+        });
+      }
+
+      function buildSplitLabelsFromSteps(steps) {
+        const keys = steps.slice(0, 5).map((s) => (s && s.keyLabel ? s.keyLabel : "?"));
+        const labels = [];
+        let prev = "開始";
+        for (let i = 0; i < 5; i++) {
+          const cur = keys[i] || "?";
+          labels.push(`${prev}→${cur}`);
+          prev = cur;
+        }
+        return labels;
+      }
+
+      function renderResultSplitsWhisker(splitsMs, keyNodes, totalMs) {
+        if (!resultSplitsWhiskerEl) return;
+        const W = 560;
+        const H = 92;
+        const leftX = 34;
+        const rightX = W - 34;
+        const axisW = rightX - leftX;
+        const lineY = 46;
+        const safeTotal = totalMs > 0 ? totalMs : 1;
+
+        const cumMs = [0];
+        let running = 0;
+        for (let i = 0; i < 5; i++) {
+          const d = typeof splitsMs[i] === "number" && Number.isFinite(splitsMs[i]) ? Math.max(0, splitsMs[i]) : 0;
+          running += d;
+          cumMs.push(running);
+        }
+        const denom = running > 0 ? running : safeTotal;
+        const xs = cumMs.map((ms) => leftX + (ms / denom) * axisW);
+
+        // Colored horizontal segments (boxless whisker timeline — no <rect>)
+        let segmentsSvg = "";
+        for (let i = 0; i < 5; i++) {
+          const color = SPLIT_COLORS[i % SPLIT_COLORS.length];
+          const x1 = xs[i];
+          const x2 = xs[i + 1];
+          segmentsSvg += `<line x1="${x1.toFixed(1)}" y1="${lineY}" x2="${x2.toFixed(1)}" y2="${lineY}" stroke="${color}" stroke-width="5" stroke-linecap="round" />`;
+
+          // Segment duration label above the line, staggered when segments are narrow
+          const midX = (x1 + x2) / 2;
+          const deltaVal = splitsMs[i];
+          if (typeof deltaVal === "number" && Number.isFinite(deltaVal)) {
+            const labelY = i % 2 === 0 ? lineY - 19 : lineY - 31;
+            const txt = `+${formatSeconds(deltaVal, 3)}`;
+            segmentsSvg += `<text x="${midX.toFixed(1)}" y="${labelY}" text-anchor="middle" fill="${color}" font-size="10.5" font-weight="700" font-family="Consolas, monospace">${escapeHtml(txt)}</text>`;
+          }
+        }
+
+        // Vertical whisker ticks & dots at start + 5 key timestamps
+        let ticksSvg = "";
+        let lastLabelX = -999;
+        let staggerBelow = false;
+        for (let i = 0; i <= 5; i++) {
+          const x = xs[i];
+          const isEnd = i === 0 || i === 5;
+          const tickHalf = isEnd ? 13 : 10;
+          const tickColor = i === 0 ? "#cbd5e1" : SPLIT_COLORS[(i - 1) % SPLIT_COLORS.length];
+          ticksSvg += `<line x1="${x.toFixed(1)}" y1="${lineY - tickHalf}" x2="${x.toFixed(1)}" y2="${lineY + tickHalf}" stroke="${tickColor}" stroke-width="${isEnd ? 2.8 : 2.2}" stroke-linecap="round" />`;
+          ticksSvg += `<circle cx="${x.toFixed(1)}" cy="${lineY}" r="${isEnd ? 4.2 : 3.6}" fill="${tickColor}" stroke="#0b1120" stroke-width="1.2" />`;
+
+          const keyLabel = keyNodes[i] !== undefined ? String(keyNodes[i]) : "";
+          const shortKey = keyLabel === " " ? "Space" : keyLabel;
+          const nearPrev = x - lastLabelX < 28 && !isEnd;
+          if (nearPrev) staggerBelow = !staggerBelow;
+          else staggerBelow = false;
+          const yKey = staggerBelow ? lineY + 38 : lineY + 26;
+          ticksSvg += `<text x="${x.toFixed(1)}" y="${yKey}" text-anchor="middle" fill="${isEnd ? "#f8fafc" : "#cbd5e1"}" font-size="10.5" font-weight="700">${escapeHtml(shortKey)}</text>`;
+          lastLabelX = x;
+        }
+
+        resultSplitsWhiskerEl.innerHTML = `
+          <div class="splits-whisker-title">区間タイム分布（0.000s → ${escapeHtml(formatSeconds(totalMs, 3))}s）</div>
+          <svg class="splits-whisker-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="各区間タイムの箱ひげ図風タイムライン">
+            <line x1="${leftX}" y1="${lineY}" x2="${rightX}" y2="${lineY}" stroke="rgba(148,163,184,0.28)" stroke-width="2" />
+            ${segmentsSvg}
+            ${ticksSvg}
+          </svg>
+        `;
+      }
+
+      function finishRun(finishTime, enteredYear = "1986", steps = null) {
         stopAnimationLoop();
         state = "result";
 
         const course = getCourse(currentCourseId);
         const totalMs = Math.max(0, finishTime - inputStartTime);
-        const splitsMs = computeSplitsMs(finishTime);
-        const inheritedTags = normalizeTags(carryOverTags);
-        const { id: savedId, rank, total, isNewRecord } = addRecord(
-          totalMs,
-          splitsMs,
-          keystrokeCount,
-          course.id,
-          enteredYear,
-          inheritedTags
-        );
-        currentResultRecordMeta = { mode: "normal", courseId: course.id, id: savedId };
-        syncResultTagButtons(inheritedTags);
+        const effectiveSteps = Array.isArray(steps) && steps.length === 5 ? steps : null;
+        const isValidCompletion = effectiveSteps
+          ? effectiveSteps[4].isEnter && isExactMatchOfActiveCourse(enteredYear)
+          : isExactMatchOfActiveCourse(enteredYear);
+        const splitsMs = effectiveSteps
+          ? computeSplitsFromSteps(effectiveSteps)
+          : computeSplitsMs(finishTime);
 
         normalResultBodyEl.classList.remove("hidden");
         endlessResultBodyEl.classList.add("hidden");
@@ -4718,24 +5074,64 @@
 
         resultTimeValueEl.textContent = formatSeconds(totalMs, 3);
 
-        if (isNewRecord) {
-          resultBadgeEl.textContent = `NEW RECORD! ${course.name} 自己ベスト更新`;
-          resultBadgeEl.className = "result-badge new-record";
+        let labels;
+        let whiskerKeys;
+
+        if (isValidCompletion) {
+          playPinPonSound();
+          const inheritedTags = normalizeTags(carryOverTags);
+          const { id: savedId, rank, total, isNewRecord } = addRecord(
+            totalMs,
+            splitsMs,
+            keystrokeCount,
+            course.id,
+            enteredYear,
+            inheritedTags
+          );
+          currentResultRecordMeta = { mode: "normal", courseId: course.id, id: savedId };
+          if (resultTagBoxEl) resultTagBoxEl.classList.remove("hidden");
+          syncResultTagButtons(inheritedTags);
+
+          if (isNewRecord) {
+            resultBadgeEl.textContent = `NEW RECORD! ${course.name} 自己ベスト更新`;
+            resultBadgeEl.className = "result-badge new-record";
+          } else {
+            resultBadgeEl.textContent =
+              course.id === "muzai"
+                ? "入力完了！"
+                : `${course.name}（${enteredYear}）入力完了！`;
+            resultBadgeEl.className = "result-badge normal";
+          }
+
+          resultRankEl.innerHTML =
+            rank !== null
+              ? `${course.name} 歴代 <strong>${rank}位</strong> / 全 ${total} 回中`
+              : `${course.name} 圏外（上位100位外） / 全 ${total} 回中`;
+
+          labels = getSplitLabelsForYear(enteredYear);
+          whiskerKeys = ["開始", ...enteredYear.split(""), "Enter"];
         } else {
-          resultBadgeEl.textContent =
-            course.id === "muzai"
-              ? "入力完了！"
-              : `${course.name}（${enteredYear}）入力完了！`;
-          resultBadgeEl.className = "result-badge normal";
+          playLifeLostSound();
+          currentResultRecordMeta = null;
+          if (resultTagBoxEl) resultTagBoxEl.classList.add("hidden");
+
+          resultBadgeEl.textContent = "入力ミス（記録未保存）";
+          resultBadgeEl.className = "result-badge endless-over";
+
+          const enteredSeq = effectiveSteps
+            ? effectiveSteps.map((s) => (s.keyLabel === " " ? "Space" : s.keyLabel)).join(" → ")
+            : enteredYear;
+          resultRankEl.innerHTML = `入力：<strong>${escapeHtml(enteredSeq)}</strong>（対象：${escapeHtml(course.rangeLabel)} + Enter ／ 記録未保存）`;
+
+          labels = effectiveSteps ? buildSplitLabelsFromSteps(effectiveSteps) : getSplitLabelsForYear(enteredYear);
+          whiskerKeys = effectiveSteps
+            ? ["開始", ...effectiveSteps.map((s) => s.keyLabel)]
+            : ["開始", ...enteredYear.split(""), "Enter"];
         }
 
-        resultRankEl.innerHTML =
-          rank !== null
-            ? `${course.name} 歴代 <strong>${rank}位</strong> / 全 ${total} 回中`
-            : `${course.name} 圏外（上位100位外） / 全 ${total} 回中`;
+        renderResultSplitsWhisker(splitsMs, whiskerKeys, totalMs);
 
         // Render key-by-key split deltas
-        const labels = getSplitLabelsForYear(enteredYear);
         splitsGridEl.innerHTML = "";
         labels.forEach((label, idx) => {
           const deltaMs = splitsMs[idx];
@@ -4743,12 +5139,12 @@
           item.className = "split-item";
           if (typeof deltaMs === "number" && Number.isFinite(deltaMs)) {
             item.innerHTML = `
-              <span class="split-key">${label}</span>
+              <span class="split-key">${escapeHtml(label)}</span>
               <span class="split-delta">+${formatSeconds(deltaMs, 3)}s</span>
             `;
           } else {
             item.innerHTML = `
-              <span class="split-key">${label}</span>
+              <span class="split-key">${escapeHtml(label)}</span>
               <span class="split-delta">--</span>
             `;
           }
@@ -4786,7 +5182,7 @@
         startCountdownRound();
         showStreakBonusPop(endlessStreak);
         if (reachedMilestoneLabel) {
-          triggerMilestoneCelebration(reachedMilestoneLabel);
+          triggerMilestoneCelebration(reachedMilestoneLabel, nextMilestoneValue);
         }
       }
 
@@ -4862,6 +5258,7 @@
           inheritedTags
         );
         currentResultRecordMeta = { mode: "endless", courseId: course.id, id: savedId };
+        if (resultTagBoxEl) resultTagBoxEl.classList.remove("hidden");
         syncResultTagButtons(inheritedTags);
 
         normalResultBodyEl.classList.add("hidden");
@@ -5056,6 +5453,131 @@
         return record.id || `rec_${record.recordedAt || ""}_${record.timeMs ?? record.totalTimeMs ?? 0}_${index}`;
       }
 
+      function formatCompactScore(val) {
+        const num = Math.round(val);
+        if (num >= 100000000) {
+          return `${(num / 100000000).toFixed(2).replace(/\.?0+$/, "")}億`;
+        }
+        if (num >= 10000) {
+          const man = num / 10000;
+          return `${man >= 100 ? Math.round(man) : man.toFixed(1).replace(/\.0$/, "")}万`;
+        }
+        return num.toLocaleString("ja-JP");
+      }
+
+      function renderRecordsDistribution() {
+        if (!recordsDistCardEl || !recordsDistChartEl || !recordsDistStatsEl) return;
+        const isEndless = recordsMainMode === "endless";
+        if (recordsDistSubtitleEl) {
+          recordsDistSubtitleEl.textContent = isEndless ? "スコア分布曲線（pt）" : "タイム分布曲線（秒）";
+        }
+
+        const selected = currentRenderedRecords
+          .filter((item) => selectedRecordIds.has(item.key))
+          .map((item) => item.record);
+
+        if (recordsDistCountEl) {
+          recordsDistCountEl.textContent = `${selected.length} 件`;
+        }
+
+        const values = selected
+          .map((r) => (isEndless ? getRecordScore(r) : r.timeMs / 1000))
+          .filter((v) => typeof v === "number" && Number.isFinite(v));
+
+        if (values.length === 0) {
+          recordsDistChartEl.innerHTML = `<div class="records-dist-empty">記録を選択すると<br />分布曲線が表示されます</div>`;
+          recordsDistStatsEl.innerHTML = `
+            <div class="dist-stat-item"><span class="dist-stat-label">平均</span><span class="dist-stat-val">--</span></div>
+            <div class="dist-stat-item"><span class="dist-stat-label">中央値</span><span class="dist-stat-val">--</span></div>
+            <div class="dist-stat-item"><span class="dist-stat-label">${isEndless ? "最高" : "最速"}</span><span class="dist-stat-val">--</span></div>
+            <div class="dist-stat-item"><span class="dist-stat-label">${isEndless ? "最低" : "最遅"}</span><span class="dist-stat-val">--</span></div>
+          `;
+          return;
+        }
+
+        const stats = calcStats(values);
+        const fmt = (v) => (isEndless ? `${formatCompactScore(v)} pt` : `${v.toFixed(3)}s`);
+        const fmtAxis = (v) => (isEndless ? formatCompactScore(v) : `${v.toFixed(2)}s`);
+        const accent = isEndless ? "#f59e0b" : "#38bdf8";
+        const gradId = isEndless ? "distGradEndless" : "distGradNormal";
+
+        // Smooth Gaussian KDE curve (64 samples)
+        const rawSpan = stats.max - stats.min;
+        const baseSpan = rawSpan > 0 ? rawSpan : (isEndless ? Math.max(1000, stats.avg * 0.25) : Math.max(0.08, stats.avg * 0.2));
+        const silverman = stats.std > 0 ? 1.06 * stats.std * Math.pow(values.length, -0.2) : 0;
+        const bandwidth = Math.max(silverman, baseSpan * 0.14);
+        const xMin = isEndless ? Math.max(0, stats.min - bandwidth * 2.2) : Math.max(0, stats.min - bandwidth * 2.2);
+        const xMax = stats.max + bandwidth * 2.2;
+        const xRange = Math.max(xMax - xMin, 1e-6);
+
+        const samples = 64;
+        const pts = [];
+        let maxDensity = 0;
+        const invNorm = 1 / (values.length * bandwidth * Math.sqrt(2 * Math.PI));
+        for (let i = 0; i <= samples; i++) {
+          const x = xMin + (xRange * i) / samples;
+          let sum = 0;
+          for (let j = 0; j < values.length; j++) {
+            const z = (x - values[j]) / bandwidth;
+            sum += Math.exp(-0.5 * z * z);
+          }
+          const d = sum * invNorm;
+          if (d > maxDensity) maxDensity = d;
+          pts.push({ x, d });
+        }
+        const safeMaxD = maxDensity > 0 ? maxDensity : 1;
+
+        const W = 280;
+        const H = 200;
+        const pad = { top: 20, right: 14, bottom: 28, left: 14 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+        const baseY = pad.top + plotH;
+
+        const toX = (val) => pad.left + ((val - xMin) / xRange) * plotW;
+        const toY = (d) => baseY - (d / safeMaxD) * (plotH - 6);
+
+        const lineCmds = pts.map((p, idx) => `${idx === 0 ? "M" : "L"}${toX(p.x).toFixed(1)},${toY(p.d).toFixed(1)}`);
+        const curvePath = lineCmds.join(" ");
+        const areaPath = `${curvePath} L${toX(pts[pts.length - 1].x).toFixed(1)},${baseY.toFixed(1)} L${toX(pts[0].x).toFixed(1)},${baseY.toFixed(1)} Z`;
+
+        const avgX = toX(stats.avg);
+        const rugDots = values
+          .map((v) => `<circle cx="${toX(v).toFixed(1)}" cy="${baseY.toFixed(1)}" r="2.2" fill="${accent}" opacity="0.72" />`)
+          .join("");
+
+        const midXVal = (xMin + xMax) / 2;
+
+        recordsDistChartEl.innerHTML = `
+          <svg class="records-dist-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="選択記録の分布曲線グラフ">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${accent}" stop-opacity="0.42" />
+                <stop offset="100%" stop-color="${accent}" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <line x1="${pad.left}" y1="${baseY.toFixed(1)}" x2="${W - pad.right}" y2="${baseY.toFixed(1)}" stroke="rgba(148,163,184,0.3)" stroke-width="1.2" />
+            <path d="${areaPath}" fill="url(#${gradId})" />
+            <path d="${curvePath}" fill="none" stroke="${accent}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+            <line x1="${avgX.toFixed(1)}" y1="${pad.top}" x2="${avgX.toFixed(1)}" y2="${baseY.toFixed(1)}" stroke="#e2e8f0" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.85" />
+            <text x="${avgX.toFixed(1)}" y="${pad.top - 5}" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="700">平均</text>
+            ${rugDots}
+            <text x="${pad.left}" y="${H - 8}" text-anchor="start" fill="#94a3b8" font-size="9.5" font-family="Consolas, monospace">${escapeHtml(fmtAxis(xMin))}</text>
+            <text x="${W / 2}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="Consolas, monospace">${escapeHtml(fmtAxis(midXVal))}</text>
+            <text x="${W - pad.right}" y="${H - 8}" text-anchor="end" fill="#94a3b8" font-size="9.5" font-family="Consolas, monospace">${escapeHtml(fmtAxis(xMax))}</text>
+          </svg>
+        `;
+
+        const bestVal = isEndless ? stats.max : stats.min;
+        const worstVal = isEndless ? stats.min : stats.max;
+        recordsDistStatsEl.innerHTML = `
+          <div class="dist-stat-item"><span class="dist-stat-label">平均</span><span class="dist-stat-val">${escapeHtml(fmt(stats.avg))}</span></div>
+          <div class="dist-stat-item"><span class="dist-stat-label">中央値</span><span class="dist-stat-val">${escapeHtml(fmt(stats.median))}</span></div>
+          <div class="dist-stat-item"><span class="dist-stat-label">${isEndless ? "最高" : "最速"}</span><span class="dist-stat-val">${escapeHtml(fmt(bestVal))}</span></div>
+          <div class="dist-stat-item"><span class="dist-stat-label">${isEndless ? "最低" : "最遅"}</span><span class="dist-stat-val">${escapeHtml(fmt(worstVal))}</span></div>
+        `;
+      }
+
       function updateSelectionUi() {
         const validKeys = new Set(currentRenderedRecords.map((item) => item.key));
         Array.from(selectedRecordIds).forEach((k) => {
@@ -5077,6 +5599,8 @@
           const key = cb.getAttribute("data-rec-key");
           if (key) cb.checked = selectedRecordIds.has(key);
         });
+
+        renderRecordsDistribution();
       }
 
       function createCheckboxCell(recKey) {
@@ -5198,6 +5722,7 @@
 
       function renderRecords(nextMainMode, nextCourseId) {
         stopAnimationLoop();
+        const prevState = state;
         state = "records";
 
         let changedContext = false;
@@ -5213,11 +5738,15 @@
             changedContext = true;
           }
         }
+        const enteringFromOutside = prevState !== "records" && prevState !== "analysis";
         if (changedContext) {
           selectedRecordIds.clear();
           recordsYearFilter = "all";
           recordsTagFilter = "all";
           allSplitsExpanded = false;
+        }
+        if (enteringFromOutside || changedContext) {
+          autoSelectAllRecords = true;
         }
 
         Object.entries(modeTabEls).forEach(([modeKey, el]) => {
@@ -5396,6 +5925,11 @@
             recordsTbodyEl.appendChild(fragment);
           }
 
+          if (autoSelectAllRecords) {
+            selectedRecordIds.clear();
+            currentRenderedRecords.forEach((item) => selectedRecordIds.add(item.key));
+            autoSelectAllRecords = false;
+          }
           updateSelectionUi();
           showScreen("records");
           return;
@@ -5572,6 +6106,11 @@
           recordsTbodyEl.appendChild(fragment);
         }
 
+        if (autoSelectAllRecords) {
+          selectedRecordIds.clear();
+          currentRenderedRecords.forEach((item) => selectedRecordIds.add(item.key));
+          autoSelectAllRecords = false;
+        }
         updateSelectionUi();
         showScreen("records");
       }
@@ -6114,7 +6653,8 @@
           return;
         }
 
-        // Normal mode: Allow Backspace repeat for convenient correction; block repeat for other keys
+        // Normal mode: Backspace edits buffer without counting toward 5 inputs;
+        // any 5 non-Backspace inputs transition immediately to Result screen.
         if (isBackspaceKey(event)) {
           event.preventDefault();
           if (typedBuffer.length > 0) {
@@ -6130,10 +6670,12 @@
 
         if (isEnterKey(event)) {
           event.preventDefault();
+          const now = performance.now();
           keystrokeCount += 1;
-          if (isExactMatchOfActiveCourse(typedBuffer)) {
-            progressBarEl.style.transform = "scaleX(1)";
-            finishRun(performance.now(), typedBuffer);
+          normalInputSteps.push({ keyLabel: "Enter", time: now, isEnter: true });
+          progressBarEl.style.transform = `scaleX(${Math.min(1, normalInputSteps.length / 5)})`;
+          if (normalInputSteps.length >= 5) {
+            finishRun(now, typedBuffer, normalInputSteps);
           }
           return;
         }
@@ -6141,19 +6683,25 @@
         const ch = extractTypedChar(event);
         if (ch !== null) {
           event.preventDefault();
+          const now = performance.now();
           if (typedBuffer.length < MAX_INPUT_LENGTH) {
-            const now = performance.now();
             typedBuffer += ch;
-            keystrokeCount += 1;
+          }
+          keystrokeCount += 1;
+          normalInputSteps.push({ keyLabel: ch, time: now, isEnter: false });
 
-            if (isPrefixOfActiveCourse(typedBuffer)) {
-              const stepIdx = typedBuffer.length - 1;
-              prefixTimestamps[stepIdx] = now;
-              playKeySuccessSound(stepIdx);
-            }
+          if (isPrefixOfActiveCourse(typedBuffer)) {
+            const stepIdx = typedBuffer.length - 1;
+            prefixTimestamps[stepIdx] = now;
+            playKeySuccessSound(stepIdx);
+          }
 
-            renderTypedDisplay();
-            updateProgressForBuffer();
+          renderTypedDisplay();
+          updateProgressForBuffer();
+
+          if (normalInputSteps.length >= 5) {
+            progressBarEl.style.transform = "scaleX(1)";
+            finishRun(now, typedBuffer, normalInputSteps);
           }
         }
       });
@@ -6263,6 +6811,7 @@
         closeSortDropdown();
         if (recordsSortMode !== "best") {
           recordsSortMode = "best";
+          autoSelectAllRecords = true;
           renderRecords(recordsMainMode, recordsCourseId);
         }
       });
@@ -6272,13 +6821,14 @@
         closeSortDropdown();
         if (recordsSortMode !== "recent") {
           recordsSortMode = "recent";
+          autoSelectAllRecords = true;
           renderRecords(recordsMainMode, recordsCourseId);
         }
       });
 
       selectYearFilterEl.addEventListener("change", () => {
         recordsYearFilter = selectYearFilterEl.value || "all";
-        selectedRecordIds.clear();
+        autoSelectAllRecords = true;
         renderRecords(recordsMainMode, recordsCourseId);
       });
 
@@ -6287,7 +6837,7 @@
           const nextTag = btn.getAttribute("data-tag") || "all";
           if (recordsTagFilter !== nextTag) {
             recordsTagFilter = nextTag;
-            selectedRecordIds.clear();
+            autoSelectAllRecords = true;
             renderRecords(recordsMainMode, recordsCourseId);
           }
         });
