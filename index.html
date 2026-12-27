@@ -1462,6 +1462,9 @@
       width: 100%;
       display: flex;
       justify-content: flex-start;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: -10px;
     }
 
@@ -2764,7 +2767,7 @@
       </div>
 
       <div class="button-group">
-        <button id="btn-mode-select-back" class="btn btn-secondary" type="button">もどる</button>
+        <button id="btn-mode-select-back" class="btn btn-secondary" type="button">戻る</button>
       </div>
     </section>
 
@@ -2826,7 +2829,7 @@
 
       <div class="practice-actions">
         <button id="btn-retry" class="btn btn-primary hidden" type="button">やりなおす (L)</button>
-        <button id="btn-cancel" class="btn btn-ghost" type="button">中止してもどる</button>
+        <button id="btn-cancel" class="btn btn-ghost" type="button">中止して戻る</button>
       </div>
     </section>
 
@@ -2870,7 +2873,8 @@
 
       <div class="button-group">
         <button id="btn-result-again" class="btn btn-primary" type="button">もう一度やる (L)</button>
-        <button id="btn-result-back" class="btn btn-secondary" type="button">もどる</button>
+        <button id="btn-result-records" class="btn btn-secondary" type="button">記録を見る</button>
+        <button id="btn-result-back" class="btn btn-secondary" type="button">戻る</button>
       </div>
 
       <div id="result-tag-box" class="result-tag-box" aria-label="この記録にタグ付け">
@@ -2887,7 +2891,8 @@
     <!-- 記録画面 -->
     <section id="screen-records" class="screen" aria-label="記録画面">
       <div class="records-top-nav">
-        <button id="btn-records-back" class="btn btn-secondary btn-records-back-top" type="button">← もどる</button>
+        <button id="btn-records-back-mode" class="btn btn-primary btn-records-back-top hidden" type="button">← ノーマルモードに戻る</button>
+        <button id="btn-records-back" class="btn btn-secondary btn-records-back-top" type="button">← 戻る</button>
       </div>
       <div class="records-header">
         <div class="records-title-wrap">
@@ -2961,7 +2966,7 @@
                 <button id="btn-select-clear" class="btn-mini" type="button" aria-pressed="false">すべて解除</button>
               </div>
               <div class="selection-row">
-                <button id="btn-exclude-outliers" class="btn-mini btn-outlier-toggle" type="button" aria-pressed="false">外れ値を選択しない</button>
+                <button id="btn-exclude-outliers" class="btn-mini btn-outlier-toggle active" type="button" aria-pressed="true">外れ値を選択しない</button>
                 <span id="outlier-status" class="outlier-status"></span>
               </div>
             </div>
@@ -3033,7 +3038,7 @@
           <h2 id="analysis-title">記録の傾向分析</h2>
           <p id="analysis-subtitle"></p>
         </div>
-        <button id="btn-analysis-back-top" class="btn btn-ghost" type="button">記録へもどる</button>
+        <button id="btn-analysis-back-top" class="btn btn-ghost" type="button">記録へ戻る</button>
       </div>
 
       <div id="analysis-kpi-grid" class="analysis-kpi-grid"></div>
@@ -3066,7 +3071,7 @@
       </div>
 
       <div class="button-group">
-        <button id="btn-analysis-back" class="btn btn-secondary" type="button">記録へもどる</button>
+        <button id="btn-analysis-back" class="btn btn-secondary" type="button">記録へ戻る</button>
       </div>
     </section>
   </main>
@@ -3301,7 +3306,10 @@
       const resultSplitsWhiskerEl = document.getElementById("result-splits-whisker");
       const splitsGridEl = document.getElementById("splits-grid");
       const btnResultAgainEl = document.getElementById("btn-result-again");
+      const btnResultRecordsEl = document.getElementById("btn-result-records");
       const btnResultBackEl = document.getElementById("btn-result-back");
+      const btnRecordsBackModeEl = document.getElementById("btn-records-back-mode");
+      const btnRecordsBackEl = document.getElementById("btn-records-back");
       const resultTagBoxEl = document.getElementById("result-tag-box");
       const resultTagButtonsEl = document.getElementById("result-tag-buttons");
 
@@ -3387,6 +3395,7 @@
       let currentCourseId = "muzai"; // "muzai" | "gendai" | "senjichu"
       let recordsMainMode = "normal"; // "normal" | "endless"
       let recordsCourseId = "muzai"; // "muzai" | "gendai" | "senjichu"
+      let recordsReturnMode = null; // null | "normal" | "endless"
       let recordsSortMode = "best"; // "best" | "recent"
       let recordsYearFilter = "all";
       let recordsTagFilter = "all"; // "all" | "heart" | "diamond" | "spade" | "club"
@@ -3394,7 +3403,7 @@
       let carryOverTags = [];
       let selectedRecordIds = new Set();
       let selectionPreset = "all"; // "all" | "top10" | "top20" | "clear" | "custom"
-      let excludeSlowOutliers = false;
+      let excludeSlowOutliers = true;
       let currentOutlierRecordKeys = new Set();
       let autoSelectAllRecords = true;
       let currentRenderedRecords = [];
@@ -3864,61 +3873,39 @@
         }
       }
 
-      // Heavy rubber-stamp impact ("ドスンッ！") when 「無罪」 stamp presses down
-      function playStampThudSound() {
+      // Clean UI click sound for navigation and game buttons (excluded for tag filters & record selection icons)
+      function playButtonClickSound(variant = "default") {
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
           const now = ctx.currentTime;
-          // 1. Low impact thump
-          const thump = ctx.createOscillator();
-          const thumpGain = ctx.createGain();
-          thump.type = "sine";
-          thump.frequency.setValueAtTime(155, now);
-          thump.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-          thumpGain.gain.setValueAtTime(0.0001, now);
-          thumpGain.gain.exponentialRampToValueAtTime(0.36, now + 0.005);
-          thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
-          thump.connect(thumpGain);
-          thumpGain.connect(ctx.destination);
-          thump.start(now);
-          thump.stop(now + 0.18);
+          const isBack = variant === "back";
 
-          // 2. Wood/stamp knock
-          const knock = ctx.createOscillator();
-          const knockGain = ctx.createGain();
-          knock.type = "triangle";
-          knock.frequency.setValueAtTime(290, now);
-          knock.frequency.exponentialRampToValueAtTime(105, now + 0.065);
-          knockGain.gain.setValueAtTime(0.0001, now);
-          knockGain.gain.exponentialRampToValueAtTime(0.22, now + 0.004);
-          knockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-          knock.connect(knockGain);
-          knockGain.connect(ctx.destination);
-          knock.start(now);
-          knock.stop(now + 0.075);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(isBack ? 580 : 640, now);
+          osc.frequency.exponentialRampToValueAtTime(isBack ? 410 : 960, now + (isBack ? 0.06 : 0.055));
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(isBack ? 0.12 : 0.13, now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + (isBack ? 0.065 : 0.06));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
 
-          // 3. Paper slap burst
-          const bufLen = Math.max(1, Math.floor(ctx.sampleRate * 0.08));
-          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-          const ch = buf.getChannelData(0);
-          for (let i = 0; i < bufLen; i++) {
-            ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.25));
-          }
-          const slap = ctx.createBufferSource();
-          slap.buffer = buf;
-          const bp = ctx.createBiquadFilter();
-          bp.type = "bandpass";
-          bp.frequency.setValueAtTime(1200, now);
-          bp.Q.setValueAtTime(0.8, now);
-          const slapGain = ctx.createGain();
-          slapGain.gain.setValueAtTime(0.32, now);
-          slapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-          slap.connect(bp);
-          bp.connect(slapGain);
-          slapGain.connect(ctx.destination);
-          slap.start(now);
-          slap.stop(now + 0.08);
+          const crisp = ctx.createOscillator();
+          const crispGain = ctx.createGain();
+          crisp.type = "triangle";
+          crisp.frequency.setValueAtTime(isBack ? 880 : 1280, now);
+          crisp.frequency.exponentialRampToValueAtTime(isBack ? 620 : 1480, now + 0.035);
+          crispGain.gain.setValueAtTime(0.0001, now);
+          crispGain.gain.exponentialRampToValueAtTime(isBack ? 0.04 : 0.05, now + 0.004);
+          crispGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
+          crisp.connect(crispGain);
+          crispGain.connect(ctx.destination);
+          crisp.start(now);
+          crisp.stop(now + 0.04);
         } catch {
           // Ignore audio errors
         }
@@ -4601,6 +4588,7 @@
         hideStreakBonusPop();
         clearMilestoneCelebration();
         state = "home";
+        recordsReturnMode = null;
         carryOverTags = [];
         const muzaiRecords = loadRecords("muzai");
         const gendaiRecords = loadRecords("gendai");
@@ -4865,6 +4853,7 @@
         clearMilestoneCelebration();
 
         playMode = mode;
+        recordsReturnMode = null;
         currentCourseId = getCourse(courseId).id;
         if (!keepCarryTags) {
           carryOverTags = [];
@@ -5469,6 +5458,47 @@
         }
 
         return td;
+      }
+
+      function syncRecordsTopNav() {
+        if (btnRecordsBackModeEl) {
+          if (recordsReturnMode === "endless") {
+            btnRecordsBackModeEl.textContent = "← エンドレスモードに戻る";
+            btnRecordsBackModeEl.className = "btn btn-endless btn-records-back-top";
+          } else if (recordsReturnMode === "normal") {
+            btnRecordsBackModeEl.textContent = "← ノーマルモードに戻る";
+            btnRecordsBackModeEl.className = "btn btn-primary btn-records-back-top";
+          } else {
+            btnRecordsBackModeEl.className = "btn btn-primary btn-records-back-top hidden";
+          }
+        }
+        if (btnRecordsBackEl) {
+          btnRecordsBackEl.textContent = recordsReturnMode ? "← タイトルに戻る" : "← 戻る";
+        }
+      }
+
+      function returnToLastResultScreen() {
+        stopAnimationLoop();
+        state = "result";
+        if (currentResultRecordMeta && currentResultRecordMeta.id) {
+          const list =
+            currentResultRecordMeta.mode === "endless"
+              ? mergeUniqueRecords(
+                  loadEndlessRecords(currentResultRecordMeta.courseId),
+                  loadRecentEndlessRecords(currentResultRecordMeta.courseId)
+                )
+              : mergeUniqueRecords(
+                  loadRecords(currentResultRecordMeta.courseId),
+                  loadRecentRecords(currentResultRecordMeta.courseId)
+                );
+          const matched = list.find((r) => r && r.id === currentResultRecordMeta.id);
+          if (matched) {
+            const latestTags = normalizeTags(matched.tags);
+            carryOverTags = [...latestTags];
+            syncResultTagButtons(latestTags);
+          }
+        }
+        showScreen("result");
       }
 
       function updateToggleAllButtonLabel() {
@@ -6102,6 +6132,7 @@
           } else {
             updateSelectionUi();
           }
+          syncRecordsTopNav();
           showScreen("records");
           return;
         }
@@ -6285,6 +6316,7 @@
         } else {
           updateSelectionUi();
         }
+        syncRecordsTopNav();
         showScreen("records");
       }
 
@@ -6886,6 +6918,7 @@
         btnSoundToggleEl.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
         if (soundEnabled) {
           ensureAudioContext();
+          playButtonClickSound();
           if (state === "countdown") {
             const remaining = Math.max(500, currentCountdownMs - (performance.now() - countdownStartTime));
             startCarDrivingSound(remaining);
@@ -6897,23 +6930,74 @@
       });
 
       // Button listeners
-      document.getElementById("btn-start").addEventListener("click", () => renderModeSelect("normal"));
-      document.getElementById("btn-endless").addEventListener("click", () => renderModeSelect("endless"));
-      document.getElementById("btn-course-muzai").addEventListener("click", () => startPractice(pendingSelectMode, "muzai"));
-      document.getElementById("btn-course-gendai").addEventListener("click", () => startPractice(pendingSelectMode, "gendai"));
-      document.getElementById("btn-course-senjichu").addEventListener("click", () => startPractice(pendingSelectMode, "senjichu"));
-      document.getElementById("btn-mode-select-back").addEventListener("click", renderHome);
-      document.getElementById("btn-records").addEventListener("click", () => renderRecords(recordsMainMode, recordsCourseId));
-      btnRetryEl.addEventListener("click", () => startPractice(playMode, currentCourseId, true));
-      btnResultAgainEl.addEventListener("click", () => startPractice(playMode, currentCourseId, true));
-      document.getElementById("btn-cancel").addEventListener("click", renderHome);
-      btnResultBackEl.addEventListener("click", renderHome);
-      document.getElementById("btn-records-back").addEventListener("click", renderHome);
+      document.getElementById("btn-start").addEventListener("click", () => {
+        playButtonClickSound();
+        renderModeSelect("normal");
+      });
+      document.getElementById("btn-endless").addEventListener("click", () => {
+        playButtonClickSound();
+        renderModeSelect("endless");
+      });
+      document.getElementById("btn-course-muzai").addEventListener("click", () => {
+        playButtonClickSound();
+        startPractice(pendingSelectMode, "muzai");
+      });
+      document.getElementById("btn-course-gendai").addEventListener("click", () => {
+        playButtonClickSound();
+        startPractice(pendingSelectMode, "gendai");
+      });
+      document.getElementById("btn-course-senjichu").addEventListener("click", () => {
+        playButtonClickSound();
+        startPractice(pendingSelectMode, "senjichu");
+      });
+      document.getElementById("btn-mode-select-back").addEventListener("click", () => {
+        playButtonClickSound("back");
+        renderHome();
+      });
+      document.getElementById("btn-records").addEventListener("click", () => {
+        playButtonClickSound();
+        recordsReturnMode = null;
+        renderRecords(recordsMainMode, recordsCourseId);
+      });
+      btnRetryEl.addEventListener("click", () => {
+        playButtonClickSound();
+        startPractice(playMode, currentCourseId, true);
+      });
+      btnResultAgainEl.addEventListener("click", () => {
+        playButtonClickSound();
+        startPractice(playMode, currentCourseId, true);
+      });
+      if (btnResultRecordsEl) {
+        btnResultRecordsEl.addEventListener("click", () => {
+          playButtonClickSound();
+          recordsReturnMode = playMode;
+          renderRecords(playMode, currentCourseId);
+        });
+      }
+      document.getElementById("btn-cancel").addEventListener("click", () => {
+        playButtonClickSound("back");
+        renderHome();
+      });
+      btnResultBackEl.addEventListener("click", () => {
+        playButtonClickSound("back");
+        renderHome();
+      });
+      if (btnRecordsBackModeEl) {
+        btnRecordsBackModeEl.addEventListener("click", () => {
+          playButtonClickSound("back");
+          returnToLastResultScreen();
+        });
+      }
+      btnRecordsBackEl.addEventListener("click", () => {
+        playButtonClickSound("back");
+        renderHome();
+      });
 
       Object.entries(modeTabEls).forEach(([modeKey, el]) => {
         if (!el) return;
         el.addEventListener("click", () => {
           if (recordsMainMode !== modeKey) {
+            playButtonClickSound();
             renderRecords(modeKey, recordsCourseId);
           }
         });
@@ -6923,12 +7007,14 @@
         if (!el) return;
         el.addEventListener("click", () => {
           if (recordsCourseId !== courseKey) {
+            playButtonClickSound();
             renderRecords(recordsMainMode, courseKey);
           }
         });
       });
 
       btnToggleAllSplits.addEventListener("click", () => {
+        playButtonClickSound();
         allSplitsExpanded = !allSplitsExpanded;
         updateToggleAllButtonLabel();
         const recordRows = recordsTbodyEl.querySelectorAll("tr.record-row");
@@ -6963,13 +7049,23 @@
         });
       }
 
-      btnOpenAnalysisEl.addEventListener("click", openAnalysis);
-      document.getElementById("btn-analysis-back").addEventListener("click", () => renderRecords(recordsMainMode, recordsCourseId));
-      document.getElementById("btn-analysis-back-top").addEventListener("click", () => renderRecords(recordsMainMode, recordsCourseId));
+      btnOpenAnalysisEl.addEventListener("click", () => {
+        playButtonClickSound();
+        openAnalysis();
+      });
+      document.getElementById("btn-analysis-back").addEventListener("click", () => {
+        playButtonClickSound("back");
+        renderRecords(recordsMainMode, recordsCourseId);
+      });
+      document.getElementById("btn-analysis-back-top").addEventListener("click", () => {
+        playButtonClickSound("back");
+        renderRecords(recordsMainMode, recordsCourseId);
+      });
 
       if (btnSortMenuEl) {
         btnSortMenuEl.addEventListener("click", (e) => {
           e.stopPropagation();
+          playButtonClickSound();
           toggleSortDropdown();
         });
       }
@@ -6982,6 +7078,7 @@
 
       btnSortBestEl.addEventListener("click", (e) => {
         if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+        playButtonClickSound();
         closeSortDropdown();
         if (recordsSortMode !== "best") {
           recordsSortMode = "best";
@@ -6992,6 +7089,7 @@
 
       btnSortRecentEl.addEventListener("click", (e) => {
         if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+        playButtonClickSound();
         closeSortDropdown();
         if (recordsSortMode !== "recent") {
           recordsSortMode = "recent";
@@ -7043,17 +7141,11 @@
           void muzaiStampEl.offsetWidth;
           muzaiStampEl.classList.add("stamp-slam");
           titleWrapEl.classList.add("stamp-impact");
-          setTimeout(() => {
-            if (state === "home") playStampThudSound();
-          }, 500);
         });
       }
 
       // Initialize
       renderHome();
-      setTimeout(() => {
-        if (state === "home") playStampThudSound();
-      }, 500);
     })();
   </script>
 </body>
