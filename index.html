@@ -1763,10 +1763,17 @@
       border: 1px solid var(--border);
     }
 
-    .selection-left {
+    .selection-left-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .selection-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -1789,13 +1796,36 @@
       color: var(--text-muted);
       cursor: pointer;
       font-family: inherit;
-      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.14s ease;
     }
 
     .btn-mini:hover {
       color: var(--text);
       border-color: rgba(148, 163, 184, 0.4);
       background: #243559;
+    }
+
+    .btn-mini.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #f8fafc;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.26);
+    }
+
+    .outlier-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .records-table tbody tr.record-row.outlier-excluded {
+      opacity: 0.52;
+    }
+
+    .record-checkbox:disabled {
+      cursor: not-allowed;
+      opacity: 0.35;
     }
 
     .btn-analyze {
@@ -2922,11 +2952,18 @@
           </div>
 
           <div id="selection-bar" class="selection-bar">
-            <div class="selection-left">
-              <span id="selection-count" class="selection-count">選択中：0 件</span>
-              <button id="btn-select-top10" class="btn-mini" type="button">上位10件</button>
-              <button id="btn-select-all" class="btn-mini" type="button">すべて選択</button>
-              <button id="btn-select-clear" class="btn-mini" type="button">解除</button>
+            <div class="selection-left-stack">
+              <div class="selection-row">
+                <span id="selection-count" class="selection-count">選択中：0 件</span>
+                <button id="btn-select-top10" class="btn-mini" type="button" aria-pressed="false">上位10件</button>
+                <button id="btn-select-top20" class="btn-mini" type="button" aria-pressed="false">上位20件</button>
+                <button id="btn-select-all" class="btn-mini" type="button" aria-pressed="false">すべて選択</button>
+                <button id="btn-select-clear" class="btn-mini" type="button" aria-pressed="false">すべて解除</button>
+              </div>
+              <div class="selection-row">
+                <button id="btn-exclude-outliers" class="btn-mini btn-outlier-toggle" type="button" aria-pressed="false">外れ値を選択しない</button>
+                <span id="outlier-status" class="outlier-status"></span>
+              </div>
             </div>
             <button id="btn-open-analysis" class="btn-analyze" type="button" disabled>選択した記録を分析</button>
           </div>
@@ -3313,8 +3350,11 @@
       const selectionCountEl = document.getElementById("selection-count");
       const checkboxSelectAllEl = document.getElementById("checkbox-select-all");
       const btnSelectTop10El = document.getElementById("btn-select-top10");
+      const btnSelectTop20El = document.getElementById("btn-select-top20");
       const btnSelectAllEl = document.getElementById("btn-select-all");
       const btnSelectClearEl = document.getElementById("btn-select-clear");
+      const btnExcludeOutliersEl = document.getElementById("btn-exclude-outliers");
+      const outlierStatusEl = document.getElementById("outlier-status");
       const btnOpenAnalysisEl = document.getElementById("btn-open-analysis");
       const recordsDistCardEl = document.getElementById("records-dist-card");
       const recordsDistCountEl = document.getElementById("records-dist-count");
@@ -3353,6 +3393,9 @@
       let currentResultRecordMeta = null; // { mode, courseId, id }
       let carryOverTags = [];
       let selectedRecordIds = new Set();
+      let selectionPreset = "all"; // "all" | "top10" | "top20" | "clear" | "custom"
+      let excludeSlowOutliers = false;
+      let currentOutlierRecordKeys = new Set();
       let autoSelectAllRecords = true;
       let currentRenderedRecords = [];
       let homeDrumTimerId = null;
@@ -3682,148 +3725,139 @@
         }
       }
 
-      // Rich sports-car engine rev ("ブォォォンッ…バババッ！") on Space during countdown
+      // Motorcycle double-blip engine rev ("BrrBrr!" / ブルルッ、ブルルルッ！) on Space during countdown
       function playCarEngineRevSound() {
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
           const now = ctx.currentTime;
-          const totalDur = 0.56;
-
-          const masterFilter = ctx.createBiquadFilter();
-          masterFilter.type = "lowpass";
-          masterFilter.Q.setValueAtTime(4.2, now);
-          masterFilter.frequency.setValueAtTime(320, now);
-          masterFilter.frequency.linearRampToValueAtTime(2600, now + 0.18);
-          masterFilter.frequency.exponentialRampToValueAtTime(1650, now + 0.28);
-          masterFilter.frequency.exponentialRampToValueAtTime(500, now + totalDur);
-
-          const masterGain = ctx.createGain();
-          masterGain.gain.setValueAtTime(0.0001, now);
-          masterGain.gain.exponentialRampToValueAtTime(0.28, now + 0.045);
-          masterGain.gain.exponentialRampToValueAtTime(0.32, now + 0.18);
-          masterGain.gain.exponentialRampToValueAtTime(0.18, now + 0.30);
-          masterGain.gain.exponentialRampToValueAtTime(0.0008, now + totalDur);
-
-          masterFilter.connect(masterGain);
-          masterGain.connect(ctx.destination);
-
-          // 1. Primary revving engine sawtooth
-          const oscMain = ctx.createOscillator();
-          oscMain.type = "sawtooth";
-          oscMain.frequency.setValueAtTime(78, now);
-          oscMain.frequency.linearRampToValueAtTime(130, now + 0.05);
-          oscMain.frequency.linearRampToValueAtTime(310, now + 0.18);
-          oscMain.frequency.exponentialRampToValueAtTime(275, now + 0.24);
-          oscMain.frequency.exponentialRampToValueAtTime(92, now + totalDur);
-
-          // 2. Detuned twin exhaust layer
-          const oscDetune = ctx.createOscillator();
-          oscDetune.type = "sawtooth";
-          oscDetune.frequency.setValueAtTime(78 * 1.009, now);
-          oscDetune.frequency.linearRampToValueAtTime(130 * 1.009, now + 0.05);
-          oscDetune.frequency.linearRampToValueAtTime(310 * 1.009, now + 0.18);
-          oscDetune.frequency.exponentialRampToValueAtTime(275 * 1.009, now + 0.24);
-          oscDetune.frequency.exponentialRampToValueAtTime(92 * 1.009, now + totalDur);
-
-          // 3. Fifth-harmonic growl layer
-          const oscGrowl = ctx.createOscillator();
-          oscGrowl.type = "sawtooth";
-          oscGrowl.frequency.setValueAtTime(117, now);
-          oscGrowl.frequency.linearRampToValueAtTime(195, now + 0.05);
-          oscGrowl.frequency.linearRampToValueAtTime(465, now + 0.18);
-          oscGrowl.frequency.exponentialRampToValueAtTime(412, now + 0.24);
-          oscGrowl.frequency.exponentialRampToValueAtTime(138, now + totalDur);
-          const growlGain = ctx.createGain();
-          growlGain.gain.setValueAtTime(0.32, now);
-
-          // 4. Deep sub bass punch
-          const oscSub = ctx.createOscillator();
-          oscSub.type = "triangle";
-          oscSub.frequency.setValueAtTime(39, now);
-          oscSub.frequency.linearRampToValueAtTime(65, now + 0.05);
-          oscSub.frequency.linearRampToValueAtTime(155, now + 0.18);
-          oscSub.frequency.exponentialRampToValueAtTime(137, now + 0.24);
-          oscSub.frequency.exponentialRampToValueAtTime(46, now + totalDur);
-          const subGain = ctx.createGain();
-          subGain.gain.setValueAtTime(0.75, now);
-
-          oscMain.connect(masterFilter);
-          oscDetune.connect(masterFilter);
-          oscGrowl.connect(growlGain);
-          growlGain.connect(masterFilter);
-          oscSub.connect(subGain);
-          subGain.connect(masterFilter);
-
-          oscMain.start(now);
-          oscDetune.start(now);
-          oscGrowl.start(now);
-          oscSub.start(now);
-          oscMain.stop(now + totalDur + 0.02);
-          oscDetune.stop(now + totalDur + 0.02);
-          oscGrowl.stop(now + totalDur + 0.02);
-          oscSub.stop(now + totalDur + 0.02);
-
-          // 5. Subtle turbo spool whistle
-          const turboOsc = ctx.createOscillator();
-          const turboGain = ctx.createGain();
-          turboOsc.type = "sine";
-          turboOsc.frequency.setValueAtTime(1450, now);
-          turboOsc.frequency.exponentialRampToValueAtTime(3650, now + 0.19);
-          turboOsc.frequency.exponentialRampToValueAtTime(1800, now + 0.46);
-          turboGain.gain.setValueAtTime(0.0001, now);
-          turboGain.gain.exponentialRampToValueAtTime(0.024, now + 0.16);
-          turboGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.48);
-          turboOsc.connect(turboGain);
-          turboGain.connect(ctx.destination);
-          turboOsc.start(now);
-          turboOsc.stop(now + 0.50);
-
-          // 6. Intake & exhaust airflow roar
-          const noiseSrc = ctx.createBufferSource();
-          noiseSrc.buffer = getRoadNoiseBuffer(ctx);
-          const noiseFilter = ctx.createBiquadFilter();
-          noiseFilter.type = "bandpass";
-          noiseFilter.frequency.setValueAtTime(420, now);
-          noiseFilter.frequency.linearRampToValueAtTime(1650, now + 0.18);
-          noiseFilter.frequency.exponentialRampToValueAtTime(620, now + 0.42);
-          noiseFilter.Q.setValueAtTime(1.2, now);
-          const noiseGain = ctx.createGain();
-          noiseGain.gain.setValueAtTime(0.0001, now);
-          noiseGain.gain.exponentialRampToValueAtTime(0.22, now + 0.05);
-          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-          noiseSrc.connect(noiseFilter);
-          noiseFilter.connect(noiseGain);
-          noiseGain.connect(ctx.destination);
-          noiseSrc.start(now);
-          noiseSrc.stop(now + 0.44);
-
-          // 7. Exhaust crackle / afterfire pops on lift-off
-          [
-            { offset: 0.34, freq: 900, peak: 0.24 },
-            { offset: 0.42, freq: 750, peak: 0.18 }
-          ].forEach(({ offset, freq, peak }) => {
-            const t0 = now + offset;
-            const popLen = Math.max(1, Math.floor(ctx.sampleRate * 0.055));
-            const popBuf = ctx.createBuffer(1, popLen, ctx.sampleRate);
-            const ch = popBuf.getChannelData(0);
-            for (let i = 0; i < popLen; i++) {
-              ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (popLen * 0.2));
+          const blips = [
+            {
+              offset: 0.0,
+              dur: 0.19,
+              fStart: 56,
+              fPeak: 118,
+              fEnd: 72,
+              lpStart: 240,
+              lpPeak: 1450,
+              lpEnd: 380,
+              lfoStart: 28,
+              lfoPeak: 44,
+              peakGain: 0.28
+            },
+            {
+              offset: 0.21,
+              dur: 0.30,
+              fStart: 62,
+              fPeak: 156,
+              fEnd: 74,
+              lpStart: 280,
+              lpPeak: 1950,
+              lpEnd: 420,
+              lfoStart: 30,
+              lfoPeak: 52,
+              peakGain: 0.34
             }
-            const popSrc = ctx.createBufferSource();
-            popSrc.buffer = popBuf;
-            const popBp = ctx.createBiquadFilter();
-            popBp.type = "bandpass";
-            popBp.frequency.setValueAtTime(freq, t0);
-            popBp.Q.setValueAtTime(1.0, t0);
-            const popGain = ctx.createGain();
-            popGain.gain.setValueAtTime(peak, t0);
-            popGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
-            popSrc.connect(popBp);
-            popBp.connect(popGain);
-            popGain.connect(ctx.destination);
-            popSrc.start(t0);
-            popSrc.stop(t0 + 0.055);
+          ];
+
+          blips.forEach((b) => {
+            const t0 = now + b.offset;
+            const tPeak = t0 + b.dur * 0.42;
+            const tEnd = t0 + b.dur;
+
+            const masterFilter = ctx.createBiquadFilter();
+            masterFilter.type = "lowpass";
+            masterFilter.Q.setValueAtTime(3.8, t0);
+            masterFilter.frequency.setValueAtTime(b.lpStart, t0);
+            masterFilter.frequency.linearRampToValueAtTime(b.lpPeak, tPeak);
+            masterFilter.frequency.exponentialRampToValueAtTime(b.lpEnd, tEnd);
+
+            const blipGain = ctx.createGain();
+            blipGain.gain.setValueAtTime(0.0001, t0);
+            blipGain.gain.exponentialRampToValueAtTime(b.peakGain, t0 + 0.025);
+            blipGain.gain.exponentialRampToValueAtTime(b.peakGain * 0.85, tPeak);
+            blipGain.gain.exponentialRampToValueAtTime(0.0008, tEnd);
+
+            // Fluttering exhaust pulse LFO ("Brr" rumble modulation)
+            const lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            lfo.type = "triangle";
+            lfo.frequency.setValueAtTime(b.lfoStart, t0);
+            lfo.frequency.linearRampToValueAtTime(b.lfoPeak, tPeak);
+            lfo.frequency.exponentialRampToValueAtTime(b.lfoStart * 0.9, tEnd);
+            lfoGain.gain.setValueAtTime(b.peakGain * 0.48, t0);
+            lfo.connect(lfoGain);
+            lfoGain.connect(blipGain.gain);
+
+            // 1. Primary motorcycle cylinder sawtooth
+            const oscMain = ctx.createOscillator();
+            oscMain.type = "sawtooth";
+            oscMain.frequency.setValueAtTime(b.fStart, t0);
+            oscMain.frequency.linearRampToValueAtTime(b.fPeak, tPeak);
+            oscMain.frequency.exponentialRampToValueAtTime(b.fEnd, tEnd);
+
+            // 2. Raspy square exhaust harmonic
+            const oscHarm = ctx.createOscillator();
+            oscHarm.type = "square";
+            oscHarm.frequency.setValueAtTime(b.fStart * 2.0, t0);
+            oscHarm.frequency.linearRampToValueAtTime(b.fPeak * 2.0, tPeak);
+            oscHarm.frequency.exponentialRampToValueAtTime(b.fEnd * 2.0, tEnd);
+            const harmGain = ctx.createGain();
+            harmGain.gain.setValueAtTime(0.24, t0);
+
+            // 3. Low thump sub-octave
+            const oscSub = ctx.createOscillator();
+            oscSub.type = "triangle";
+            oscSub.frequency.setValueAtTime(b.fStart * 0.5, t0);
+            oscSub.frequency.linearRampToValueAtTime(b.fPeak * 0.5, tPeak);
+            oscSub.frequency.exponentialRampToValueAtTime(b.fEnd * 0.5, tEnd);
+            const subGain = ctx.createGain();
+            subGain.gain.setValueAtTime(0.7, t0);
+
+            oscMain.connect(masterFilter);
+            oscHarm.connect(harmGain);
+            harmGain.connect(masterFilter);
+            oscSub.connect(subGain);
+            subGain.connect(masterFilter);
+            masterFilter.connect(blipGain);
+            blipGain.connect(ctx.destination);
+
+            oscMain.start(t0);
+            oscHarm.start(t0);
+            oscSub.start(t0);
+            lfo.start(t0);
+            oscMain.stop(tEnd + 0.015);
+            oscHarm.stop(tEnd + 0.015);
+            oscSub.stop(tEnd + 0.015);
+            lfo.stop(tEnd + 0.015);
+
+            // 4. Pulsed exhaust puff noise ("Brr" air chug)
+            const noiseLen = Math.max(1, Math.floor(ctx.sampleRate * b.dur));
+            const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+            const ch = noiseBuf.getChannelData(0);
+            for (let i = 0; i < noiseLen; i++) {
+              const tSec = i / ctx.sampleRate;
+              const pulse = 0.5 + 0.5 * Math.sin(2 * Math.PI * 36 * tSec);
+              ch[i] = (Math.random() * 2 - 1) * pulse;
+            }
+            const noiseSrc = ctx.createBufferSource();
+            noiseSrc.buffer = noiseBuf;
+            const noiseBp = ctx.createBiquadFilter();
+            noiseBp.type = "bandpass";
+            noiseBp.frequency.setValueAtTime(650, t0);
+            noiseBp.frequency.linearRampToValueAtTime(1300, tPeak);
+            noiseBp.frequency.exponentialRampToValueAtTime(520, tEnd);
+            noiseBp.Q.setValueAtTime(1.15, t0);
+            const noiseGain = ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.0001, t0);
+            noiseGain.gain.exponentialRampToValueAtTime(0.24, t0 + 0.022);
+            noiseGain.gain.exponentialRampToValueAtTime(0.0008, tEnd);
+
+            noiseSrc.connect(noiseBp);
+            noiseBp.connect(noiseGain);
+            noiseGain.connect(ctx.destination);
+            noiseSrc.start(t0);
+            noiseSrc.stop(tEnd + 0.015);
           });
         } catch {
           // Ignore audio errors
@@ -5578,26 +5612,145 @@
         `;
       }
 
+      function getPercentileSorted(sorted, p) {
+        if (!sorted.length) return 0;
+        if (sorted.length === 1) return sorted[0];
+        const pos = (sorted.length - 1) * p;
+        const lo = Math.floor(pos);
+        const hi = Math.ceil(pos);
+        if (lo === hi) return sorted[lo];
+        return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+      }
+
+      function getRecordTimeMetricForOutlier(record, mode) {
+        if (!record) return null;
+        if (mode === "endless") {
+          if (
+            record.clearCount > 0 &&
+            typeof record.totalTimeMs === "number" &&
+            Number.isFinite(record.totalTimeMs) &&
+            record.totalTimeMs > 0
+          ) {
+            return record.totalTimeMs / record.clearCount;
+          }
+          return null;
+        }
+        return typeof record.timeMs === "number" && Number.isFinite(record.timeMs) ? record.timeMs : null;
+      }
+
+      // Compute ONLY slow-side (upper) outliers across currently displayed records
+      function computeSlowOutlierKeys(renderedItems, mode) {
+        const entries = renderedItems
+          .map((item) => ({ key: item.key, val: getRecordTimeMetricForOutlier(item.record, mode) }))
+          .filter((e) => typeof e.val === "number" && Number.isFinite(e.val));
+        if (entries.length < 4) return new Set();
+
+        const sorted = entries.map((e) => e.val).sort((a, b) => a - b);
+        const q1 = getPercentileSorted(sorted, 0.25);
+        const q3 = getPercentileSorted(sorted, 0.75);
+        const iqr = q3 - q1;
+        let upperFence;
+        if (iqr > 0) {
+          upperFence = q3 + 1.5 * iqr;
+        } else {
+          const st = calcStats(sorted);
+          upperFence = st && st.std > 0 ? st.avg + 2 * st.std : Infinity;
+        }
+
+        const out = new Set();
+        entries.forEach((e) => {
+          if (e.val > upperFence) {
+            out.add(e.key);
+          }
+        });
+        return out;
+      }
+
+      function isRecordExcludedByOutlier(recKey) {
+        return excludeSlowOutliers && currentOutlierRecordKeys.has(recKey);
+      }
+
+      function applySelectionPreset(preset) {
+        selectionPreset = preset;
+        selectedRecordIds.clear();
+        if (preset === "all") {
+          currentRenderedRecords.forEach((item) => {
+            if (!isRecordExcludedByOutlier(item.key)) selectedRecordIds.add(item.key);
+          });
+        } else if (preset === "top10") {
+          currentRenderedRecords.slice(0, 10).forEach((item) => {
+            if (!isRecordExcludedByOutlier(item.key)) selectedRecordIds.add(item.key);
+          });
+        } else if (preset === "top20") {
+          currentRenderedRecords.slice(0, 20).forEach((item) => {
+            if (!isRecordExcludedByOutlier(item.key)) selectedRecordIds.add(item.key);
+          });
+        }
+        updateSelectionUi();
+      }
+
       function updateSelectionUi() {
         const validKeys = new Set(currentRenderedRecords.map((item) => item.key));
         Array.from(selectedRecordIds).forEach((k) => {
-          if (!validKeys.has(k)) selectedRecordIds.delete(k);
+          if (!validKeys.has(k) || isRecordExcludedByOutlier(k)) {
+            selectedRecordIds.delete(k);
+          }
         });
 
+        const selectableCount = currentRenderedRecords.filter(
+          (item) => !isRecordExcludedByOutlier(item.key)
+        ).length;
         const count = selectedRecordIds.size;
         selectionCountEl.textContent = `選択中：${count} 件`;
         btnOpenAnalysisEl.disabled = count === 0;
 
         if (checkboxSelectAllEl) {
-          const total = currentRenderedRecords.length;
-          checkboxSelectAllEl.checked = total > 0 && count === total;
-          checkboxSelectAllEl.indeterminate = count > 0 && count < total;
+          checkboxSelectAllEl.checked = selectableCount > 0 && count === selectableCount;
+          checkboxSelectAllEl.indeterminate = count > 0 && count < selectableCount;
+        }
+
+        const presetMap = [
+          [btnSelectTop10El, "top10"],
+          [btnSelectTop20El, "top20"],
+          [btnSelectAllEl, "all"],
+          [btnSelectClearEl, "clear"]
+        ];
+        presetMap.forEach(([btn, key]) => {
+          if (!btn) return;
+          const isActive = selectionPreset === key;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        });
+
+        if (btnExcludeOutliersEl) {
+          btnExcludeOutliersEl.classList.toggle("active", excludeSlowOutliers);
+          btnExcludeOutliersEl.setAttribute("aria-pressed", excludeSlowOutliers ? "true" : "false");
+        }
+        if (outlierStatusEl) {
+          if (excludeSlowOutliers) {
+            outlierStatusEl.textContent =
+              currentOutlierRecordKeys.size > 0
+                ? `遅い外れ値 ${currentOutlierRecordKeys.size} 件を除外中`
+                : "遅い外れ値なし";
+          } else {
+            outlierStatusEl.textContent = "";
+          }
         }
 
         const checkboxes = recordsTbodyEl.querySelectorAll("input.record-checkbox");
         checkboxes.forEach((cb) => {
           const key = cb.getAttribute("data-rec-key");
-          if (key) cb.checked = selectedRecordIds.has(key);
+          if (!key) return;
+          const excluded = isRecordExcludedByOutlier(key);
+          cb.disabled = excluded;
+          cb.checked = !excluded && selectedRecordIds.has(key);
+        });
+
+        const rows = recordsTbodyEl.querySelectorAll("tr.record-row");
+        rows.forEach((tr) => {
+          const key = tr.getAttribute("data-rec-key");
+          if (!key) return;
+          tr.classList.toggle("outlier-excluded", isRecordExcludedByOutlier(key));
         });
 
         renderRecordsDistribution();
@@ -5613,13 +5766,29 @@
         cb.className = "record-checkbox";
         cb.setAttribute("data-rec-key", recKey);
         cb.setAttribute("aria-label", "この記録を分析対象に選択");
-        cb.checked = selectedRecordIds.has(recKey);
+        const excluded = isRecordExcludedByOutlier(recKey);
+        cb.disabled = excluded;
+        cb.checked = !excluded && selectedRecordIds.has(recKey);
         cb.addEventListener("click", (e) => e.stopPropagation());
         cb.addEventListener("change", () => {
+          if (isRecordExcludedByOutlier(recKey)) {
+            cb.checked = false;
+            return;
+          }
           if (cb.checked) {
             selectedRecordIds.add(recKey);
           } else {
             selectedRecordIds.delete(recKey);
+          }
+          const selectableCount = currentRenderedRecords.filter(
+            (item) => !isRecordExcludedByOutlier(item.key)
+          ).length;
+          if (selectedRecordIds.size === 0) {
+            selectionPreset = "clear";
+          } else if (selectableCount > 0 && selectedRecordIds.size === selectableCount) {
+            selectionPreset = "all";
+          } else {
+            selectionPreset = "custom";
           }
           updateSelectionUi();
         });
@@ -5847,6 +6016,7 @@
               const recScore = getRecordScore(record);
               const tr = document.createElement("tr");
               tr.classList.add("record-row");
+              tr.setAttribute("data-rec-key", recKey);
               const isLatest = record.id && record.id === lastSavedEndlessIds[course.id];
               if (isLatest) {
                 tr.classList.add("latest-row");
@@ -5925,12 +6095,13 @@
             recordsTbodyEl.appendChild(fragment);
           }
 
+          currentOutlierRecordKeys = computeSlowOutlierKeys(currentRenderedRecords, recordsMainMode);
           if (autoSelectAllRecords) {
-            selectedRecordIds.clear();
-            currentRenderedRecords.forEach((item) => selectedRecordIds.add(item.key));
             autoSelectAllRecords = false;
+            applySelectionPreset("all");
+          } else {
+            updateSelectionUi();
           }
-          updateSelectionUi();
           showScreen("records");
           return;
         }
@@ -6015,6 +6186,7 @@
             currentRenderedRecords.push({ key: recKey, record });
             const tr = document.createElement("tr");
             tr.classList.add("record-row");
+            tr.setAttribute("data-rec-key", recKey);
             const isLatest = record.id && record.id === lastSavedRecordIds[course.id];
             if (isLatest) {
               tr.classList.add("latest-row");
@@ -6106,12 +6278,13 @@
           recordsTbodyEl.appendChild(fragment);
         }
 
+        currentOutlierRecordKeys = computeSlowOutlierKeys(currentRenderedRecords, recordsMainMode);
         if (autoSelectAllRecords) {
-          selectedRecordIds.clear();
-          currentRenderedRecords.forEach((item) => selectedRecordIds.add(item.key));
           autoSelectAllRecords = false;
+          applySelectionPreset("all");
+        } else {
+          updateSelectionUi();
         }
-        updateSelectionUi();
         showScreen("records");
       }
 
@@ -6766,28 +6939,29 @@
 
       checkboxSelectAllEl.addEventListener("change", () => {
         if (checkboxSelectAllEl.checked) {
-          currentRenderedRecords.forEach((item) => selectedRecordIds.add(item.key));
+          applySelectionPreset("all");
         } else {
-          selectedRecordIds.clear();
+          applySelectionPreset("clear");
         }
-        updateSelectionUi();
       });
 
-      btnSelectTop10El.addEventListener("click", () => {
-        selectedRecordIds.clear();
-        currentRenderedRecords.slice(0, 10).forEach((item) => selectedRecordIds.add(item.key));
-        updateSelectionUi();
-      });
+      btnSelectTop10El.addEventListener("click", () => applySelectionPreset("top10"));
+      if (btnSelectTop20El) {
+        btnSelectTop20El.addEventListener("click", () => applySelectionPreset("top20"));
+      }
+      btnSelectAllEl.addEventListener("click", () => applySelectionPreset("all"));
+      btnSelectClearEl.addEventListener("click", () => applySelectionPreset("clear"));
 
-      btnSelectAllEl.addEventListener("click", () => {
-        currentRenderedRecords.forEach((item) => selectedRecordIds.add(item.key));
-        updateSelectionUi();
-      });
-
-      btnSelectClearEl.addEventListener("click", () => {
-        selectedRecordIds.clear();
-        updateSelectionUi();
-      });
+      if (btnExcludeOutliersEl) {
+        btnExcludeOutliersEl.addEventListener("click", () => {
+          excludeSlowOutliers = !excludeSlowOutliers;
+          if (selectionPreset === "all" || selectionPreset === "top10" || selectionPreset === "top20") {
+            applySelectionPreset(selectionPreset);
+          } else {
+            updateSelectionUi();
+          }
+        });
+      }
 
       btnOpenAnalysisEl.addEventListener("click", openAnalysis);
       document.getElementById("btn-analysis-back").addEventListener("click", () => renderRecords(recordsMainMode, recordsCourseId));
