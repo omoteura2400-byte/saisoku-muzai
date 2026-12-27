@@ -2694,6 +2694,89 @@
       white-space: nowrap;
     }
 
+    .home-news-panel {
+      position: fixed;
+      top: 50%;
+      left: calc(50% + 344px);
+      transform: translateY(-50%);
+      width: clamp(230px, calc(50vw - 368px), 310px);
+      height: 50vh;
+      min-height: 280px;
+      max-height: 520px;
+      background: rgba(19, 28, 49, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(12px);
+      overflow-y: auto;
+      z-index: 4;
+      text-align: left;
+    }
+
+    .home-news-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .home-news-panel::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .home-news-panel::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+
+    .home-news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .home-news-item {
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .home-news-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .home-news-date {
+      display: block;
+      color: #ef4444;
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 3px;
+    }
+
+    .home-news-text {
+      display: block;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    @media (max-width: 1180px) {
+      body {
+        flex-direction: column;
+      }
+
+      .home-news-panel {
+        position: static;
+        transform: none;
+        width: 100%;
+        max-width: 640px;
+        height: 42vh;
+        min-height: 180px;
+        max-height: 300px;
+        margin-top: 16px;
+      }
+    }
+
     @media (max-width: 960px) {
       .records-workspace {
         grid-template-columns: 1fr;
@@ -3175,6 +3258,10 @@
     </section>
   </main>
 
+  <aside id="home-news-panel" class="home-news-panel" aria-label="お知らせ">
+    <div id="home-news-list" class="home-news-list"></div>
+  </aside>
+
   <div id="milestone-celebration-layer" class="milestone-celebration-layer hidden" aria-hidden="true">
     <div id="milestone-bg-text" class="milestone-bg-text" aria-hidden="true"></div>
     <div id="milestone-confetti-box" class="milestone-confetti-box"></div>
@@ -3204,6 +3291,9 @@
       const ENDLESS_STORAGE_KEY = "key_trainer_1986_enter_endless_v2";
       const GENDAI_ENDLESS_STORAGE_KEY = "key_trainer_gendai_endless_v2";
       const SENJICHU_ENDLESS_STORAGE_KEY = "key_trainer_senjichu_endless_v2";
+      const NEWS_STORAGE_KEY = "key_trainer_news_items_v1";
+      const NEWS_META_STORAGE_KEY = "key_trainer_news_meta_v1";
+      const NEWS_LIMIT = 100;
       const LEGACY_ENDLESS_KEYS = [
         "key_trainer_1986_enter_endless_v1",
         "key_trainer_1986_enter_endless_v1_recent_v1",
@@ -3384,6 +3474,8 @@
       const homeEndlessBestGendaiEl = document.getElementById("home-endless-best-gendai");
       const homeEndlessBestSenjichuEl = document.getElementById("home-endless-best-senjichu");
       const homeCountEl = document.getElementById("home-count");
+      const homeNewsPanelEl = document.getElementById("home-news-panel");
+      const homeNewsListEl = document.getElementById("home-news-list");
       const modeSelectBadgeEl = document.getElementById("mode-select-badge");
       const modeSelectTitleEl = document.getElementById("mode-select-title");
       const modeSelectSubtitleEl = document.getElementById("mode-select-subtitle");
@@ -4135,6 +4227,8 @@
       let memoryFallbackEndlessByCourse = { muzai: [], gendai: [], senjichu: [] };
       let memoryFallbackEndlessRecentByCourse = { muzai: [], gendai: [], senjichu: [] };
       let memoryFallbackEndlessCountByCourse = { muzai: 0, gendai: 0, senjichu: 0 };
+      let memoryFallbackNewsItems = [];
+      let memoryFallbackNewsMeta = null;
       let storageAvailable = true;
 
       function checkStorageAvailable() {
@@ -4378,6 +4472,285 @@
         });
       }
 
+      function getCurrentUpdateHistoryKey() {
+        if (!Array.isArray(UPDATE_HISTORY) || UPDATE_HISTORY.length === 0) return "";
+        const latest = UPDATE_HISTORY[0];
+        const firstItem = Array.isArray(latest.items) && latest.items.length > 0 ? latest.items[0] : "";
+        return `${latest.date || ""}|${UPDATE_HISTORY.length}|${firstItem}`;
+      }
+
+      function getLocalDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function getPreviousLocalDateKey(dateKey) {
+        const parts = String(dateKey || "").split("-").map((n) => parseInt(n, 10));
+        if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return "";
+        const prev = new Date(parts[0], parts[1] - 1, parts[2] - 1);
+        return getLocalDateKey(prev);
+      }
+
+      function formatNewsDate(isoString) {
+        const d = new Date(isoString);
+        if (Number.isNaN(d.getTime())) return "-";
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return `${y}/${m}/${day} ${hh}:${mm}`;
+      }
+
+      function formatSecondsTrimmed(ms) {
+        return (ms / 1000).toFixed(3).replace(/\.?0+$/, "");
+      }
+
+      function formatNewsScore(score) {
+        const rounded = Math.round(score);
+        if (rounded >= 100000000) return formatScore(rounded);
+        return String(rounded);
+      }
+
+      function getTotalAllRecordsCount() {
+        return (
+          COURSE_IDS.reduce((sum, cid) => sum + loadTotalCount("normal", cid), 0) +
+          COURSE_IDS.reduce((sum, cid) => sum + loadTotalCount("endless", cid), 0)
+        );
+      }
+
+      function loadNewsItems() {
+        if (!storageAvailable) return [...memoryFallbackNewsItems];
+        try {
+          const raw = localStorage.getItem(NEWS_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(
+            (item) => item && typeof item.text === "string" && typeof item.timestamp === "string"
+          );
+        } catch {
+          return [...memoryFallbackNewsItems];
+        }
+      }
+
+      function saveNewsItems(items) {
+        memoryFallbackNewsItems = [...items];
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(NEWS_STORAGE_KEY, JSON.stringify(items));
+        } catch {
+          // ignore
+        }
+      }
+
+      function loadNewsMeta() {
+        const fallback = {
+          initialized: false,
+          lastSeenUpdateKey: "",
+          firstRecordNewsAdded: false,
+          lastRecordDateKey: "",
+          consecutiveDays: 0
+        };
+        if (!storageAvailable) {
+          return memoryFallbackNewsMeta ? { ...fallback, ...memoryFallbackNewsMeta } : fallback;
+        }
+        try {
+          const raw = localStorage.getItem(NEWS_META_STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return fallback;
+          return { ...fallback, ...parsed };
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveNewsMeta(meta) {
+        memoryFallbackNewsMeta = { ...meta };
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(NEWS_META_STORAGE_KEY, JSON.stringify(meta));
+        } catch {
+          // ignore
+        }
+      }
+
+      function pushNewsItem(text, isoTimestamp = new Date().toISOString()) {
+        const items = loadNewsItems();
+        const entry = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: isoTimestamp,
+          text
+        };
+        const next = [entry, ...items].slice(0, NEWS_LIMIT);
+        saveNewsItems(next);
+        return entry;
+      }
+
+      function collectAllKnownRecords() {
+        const all = [];
+        COURSE_IDS.forEach((cid) => {
+          all.push(...loadRecords(cid));
+          all.push(...loadRecentRecords(cid));
+          all.push(...loadEndlessRecords(cid));
+          all.push(...loadRecentEndlessRecords(cid));
+        });
+        return all;
+      }
+
+      function initNewsSystem() {
+        const meta = loadNewsMeta();
+        const currentUpdateKey = getCurrentUpdateHistoryKey();
+
+        if (!meta.initialized) {
+          meta.lastSeenUpdateKey = currentUpdateKey;
+          const existingAll = collectAllKnownRecords();
+          const existingCount = Math.max(getTotalAllRecordsCount(), existingAll.length);
+          if (existingCount > 0) {
+            let earliestIso = null;
+            let earliestMs = Infinity;
+            const dateKeysSet = new Set();
+            existingAll.forEach((rec) => {
+              if (!rec || !rec.recordedAt) return;
+              const d = new Date(rec.recordedAt);
+              const t = d.getTime();
+              if (!Number.isNaN(t)) {
+                if (t < earliestMs) {
+                  earliestMs = t;
+                  earliestIso = rec.recordedAt;
+                }
+                dateKeysSet.add(getLocalDateKey(d));
+              }
+            });
+            pushNewsItem("君の最速伝説は、ここから始まる！", earliestIso || new Date().toISOString());
+            meta.firstRecordNewsAdded = true;
+
+            if (dateKeysSet.size > 0) {
+              const sortedDates = Array.from(dateKeysSet).sort();
+              const latestKey = sortedDates[sortedDates.length - 1];
+              let streak = 1;
+              let cursor = getPreviousLocalDateKey(latestKey);
+              while (cursor && dateKeysSet.has(cursor)) {
+                streak += 1;
+                cursor = getPreviousLocalDateKey(cursor);
+              }
+              meta.lastRecordDateKey = latestKey;
+              meta.consecutiveDays = streak;
+            }
+          }
+          meta.initialized = true;
+          saveNewsMeta(meta);
+          return;
+        }
+
+        let metaChanged = false;
+        if (currentUpdateKey && meta.lastSeenUpdateKey !== currentUpdateKey) {
+          pushNewsItem("アップデートが来てます！", new Date().toISOString());
+          meta.lastSeenUpdateKey = currentUpdateKey;
+          metaChanged = true;
+        }
+        if (!meta.firstRecordNewsAdded && getTotalAllRecordsCount() > 0) {
+          pushNewsItem("君の最速伝説は、ここから始まる！", new Date().toISOString());
+          meta.firstRecordNewsAdded = true;
+          metaChanged = true;
+        }
+        if (metaChanged) {
+          saveNewsMeta(meta);
+        }
+      }
+
+      function recordNewsForSavedRun({
+        mode,
+        courseId,
+        prevTotalAll,
+        nextTotalAll,
+        isNewBest,
+        prevBestVal,
+        newBestVal,
+        recordedAt
+      }) {
+        const course = getCourse(courseId);
+        const meta = loadNewsMeta();
+        if (!meta.initialized) {
+          meta.initialized = true;
+          meta.lastSeenUpdateKey = getCurrentUpdateHistoryKey();
+        }
+        const recDate = new Date(recordedAt);
+        const todayKey = Number.isNaN(recDate.getTime())
+          ? getLocalDateKey(new Date())
+          : getLocalDateKey(recDate);
+
+        // 1. First record ever
+        if (!meta.firstRecordNewsAdded) {
+          pushNewsItem("君の最速伝説は、ここから始まる！", recordedAt);
+          meta.firstRecordNewsAdded = true;
+          meta.lastRecordDateKey = todayKey;
+          meta.consecutiveDays = 1;
+        } else if (meta.lastRecordDateKey !== todayKey) {
+          // 2. First record of the day
+          const yesterdayKey = getPreviousLocalDateKey(todayKey);
+          if (meta.lastRecordDateKey === yesterdayKey) {
+            const nextStreak = Math.max(1, meta.consecutiveDays || 1) + 1;
+            meta.consecutiveDays = nextStreak;
+            if (nextStreak === 10) {
+              pushNewsItem("10日連続だって！？君を侮っていたみたいだね", recordedAt);
+            } else {
+              pushNewsItem(`${nextStreak}日連続で練習に来るとは･･･君の最速への熱意は本物だ！`, recordedAt);
+            }
+          } else {
+            meta.consecutiveDays = 1;
+            pushNewsItem("日々の練習が、最速への１番の近道だ！", recordedAt);
+          }
+          meta.lastRecordDateKey = todayKey;
+        }
+
+        // 3. Best time / score updated
+        if (prevBestVal !== null && isNewBest) {
+          if (mode === "endless" && newBestVal > prevBestVal) {
+            const diff = newBestVal - prevBestVal;
+            pushNewsItem(
+              `エンドレス：${course.name}　${formatNewsScore(newBestVal)}ptでベストスコアを${formatNewsScore(diff)}pt更新！`,
+              recordedAt
+            );
+          } else if (mode === "normal" && newBestVal < prevBestVal) {
+            const diff = prevBestVal - newBestVal;
+            pushNewsItem(
+              `ノーマル：${course.name}　${formatSeconds(newBestVal, 3)}秒でベストタイムを${formatSecondsTrimmed(diff)}秒更新！`,
+              recordedAt
+            );
+          }
+        }
+
+        // 4. Total records milestone: 10^n (10, 100, 1000, ...)
+        let m = 10;
+        while (m <= nextTotalAll) {
+          if (prevTotalAll < m && nextTotalAll >= m) {
+            pushNewsItem(`総記録数${m}回突破！`, recordedAt);
+          }
+          m *= 10;
+        }
+
+        saveNewsMeta(meta);
+      }
+
+      function renderHomeNews() {
+        if (!homeNewsListEl) return;
+        const items = loadNewsItems();
+        homeNewsListEl.innerHTML = items
+          .map(
+            (item) => `
+              <div class="home-news-item">
+                <span class="home-news-date">${escapeHtml(formatNewsDate(item.timestamp))}</span>
+                <span class="home-news-text">${escapeHtml(item.text)}</span>
+              </div>
+            `
+          )
+          .join("");
+      }
+
       function addRecord(
         timeMs,
         splitsMs,
@@ -4390,6 +4763,7 @@
         const prevBestList = loadRecords(course.id);
         const prevRecentList = loadRecentRecords(course.id);
         const prevTotalCount = loadTotalCount("normal", course.id);
+        const prevTotalAll = getTotalAllRecordsCount();
         const prevBest =
           prevBestList.length > 0 ? Math.min(...prevBestList.map((r) => r.timeMs)) : null;
 
@@ -4416,6 +4790,17 @@
         const rankIdx = nextBestTop.findIndex((r) => r.id === entry.id);
         const rank = rankIdx >= 0 ? rankIdx + 1 : null;
         const isNewRecord = prevBest === null || timeMs < prevBest;
+
+        recordNewsForSavedRun({
+          mode: "normal",
+          courseId: course.id,
+          prevTotalAll,
+          nextTotalAll: prevTotalAll + 1,
+          isNewBest: isNewRecord,
+          prevBestVal: prevBest,
+          newBestVal: timeMs,
+          recordedAt: entry.recordedAt
+        });
 
         return { id: entry.id, rank, total: nextTotal, isNewRecord };
       }
@@ -4564,6 +4949,7 @@
         const prevBestList = loadEndlessRecords(course.id);
         const prevRecentList = loadRecentEndlessRecords(course.id);
         const prevTotalCount = loadTotalCount("endless", course.id);
+        const prevTotalAll = getTotalAllRecordsCount();
         const prevBest = prevBestList.length > 0 ? sortEndlessRecordsBestFirst(prevBestList)[0] : null;
         const score = computeEndlessScore(clearCount, totalTimeMs, rounds);
 
@@ -4596,6 +4982,17 @@
           score > prevBestScore ||
           (score === prevBestScore && clearCount > prevBest.clearCount) ||
           (score === prevBestScore && clearCount === prevBest.clearCount && totalTimeMs < prevBest.totalTimeMs);
+
+        recordNewsForSavedRun({
+          mode: "endless",
+          courseId: course.id,
+          prevTotalAll,
+          nextTotalAll: prevTotalAll + 1,
+          isNewBest: prevBest !== null && score > prevBestScore,
+          prevBestVal: prevBest !== null ? prevBestScore : null,
+          newBestVal: score,
+          recordedAt: entry.recordedAt
+        });
 
         return { id: entry.id, score, rank, total: nextTotal, isNewRecord };
       }
@@ -4675,6 +5072,9 @@
           appEl.classList.toggle("wide", name === "analysis");
           appEl.classList.toggle("records-wide", name === "records");
         }
+        if (homeNewsPanelEl) {
+          homeNewsPanelEl.classList.toggle("hidden", name !== "home");
+        }
       }
 
       function stopAnimationLoop() {
@@ -4720,10 +5120,9 @@
         if (homeEndlessBestGendaiEl) homeEndlessBestGendaiEl.textContent = formatEndlessBestText(endlessGendaiRecords);
         if (homeEndlessBestSenjichuEl) homeEndlessBestSenjichuEl.textContent = formatEndlessBestText(endlessSenjichuRecords);
 
-        const totalAll =
-          COURSE_IDS.reduce((sum, cid) => sum + loadTotalCount("normal", cid), 0) +
-          COURSE_IDS.reduce((sum, cid) => sum + loadTotalCount("endless", cid), 0);
+        const totalAll = getTotalAllRecordsCount();
         homeCountEl.textContent = `${totalAll} 回`;
+        renderHomeNews();
         showScreen("home");
         startHomeDrumTimer();
       }
@@ -7353,6 +7752,7 @@
       });
 
       // Initialize
+      initNewsSystem();
       renderHome();
     })();
   </script>
