@@ -431,7 +431,8 @@
     }
 
     .help-wrap:hover .help-popup,
-    .help-wrap:focus-within .help-popup {
+    .help-wrap:focus-within .help-popup,
+    .help-wrap.open .help-popup {
       opacity: 1;
       visibility: visible;
       transform: translateX(-50%) translateY(0);
@@ -2660,6 +2661,22 @@
       line-height: 1.7;
     }
 
+    @media (max-width: 560px) {
+      .mode-select-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .mode-select-col.primary-col {
+        grid-column: 1 / -1;
+        grid-template-rows: none;
+      }
+
+      .mode-select-col.secret-col {
+        grid-template-rows: repeat(3, minmax(66px, 1fr));
+      }
+    }
+
     @media (max-width: 520px) {
       .app {
         padding: 26px 18px;
@@ -4055,14 +4072,71 @@
         "2015", "2016", "2017", "2018", "2019", "2020",
         "2024", "2025", "2026", "2027"
       ]);
+      const SECRET_CODE_SALT = "saisoku_muzai_v1:";
       const SECRET_CODES = {
-        "1759": { courseId: "kyusai", prompt: "この年代で獲得した称号は？", answer: "英雄" },
-        "1992": { courseId: "genkei", prompt: "この年代にふさわしい人物は？", answer: "松井秀喜" },
-        "2004": { courseId: "rigai", prompt: "この年代にふさわしい人物は？", answer: "本田圭佑" },
-        "2021": { courseId: "dojou", prompt: "この年代に出会った人は？", answer: "合田" },
-        "2022": { courseId: "dojou", prompt: "この年代に出会った人は？", answer: "合田" },
-        "2023": { courseId: "dojou", prompt: "この年代に出会った人は？", answer: "合田" }
+        "1759": { courseId: "kyusai", prompt: "この年代で獲得した称号は？", answerHash: "4fa5321e5bc999d15dcaa87d5e485c7832817a8f31473b89442bb807669c011c" },
+        "1992": { courseId: "genkei", prompt: "この年代にふさわしい人物は？", answerHash: "d83e3e0be9fd71389cb873d8845e8853e3b8276fb7e8f0ef82ad7fc78b68803f" },
+        "2004": { courseId: "rigai", prompt: "この年代にふさわしい人物は？", answerHash: "f388932726eacca4f5f748967084181b1d54b95052ce5231a28fb249b4d935b8" },
+        "2021": { courseId: "dojou", prompt: "この年代に出会った人は？", answerHash: "cfa07c6a5a2eadd6c2e8b561a9a77ae77fc453820e1d37ef5e39604a94beb981" },
+        "2022": { courseId: "dojou", prompt: "この年代に出会った人は？", answerHash: "decfc8518860bb5380c4df5436d1cf86219d5f52b8581d6e019d29aad8072ddb" },
+        "2023": { courseId: "dojou", prompt: "この年代に出会った人は？", answerHash: "c21a3f076e3f41c51719de2728c474f9f886219a4052edfa5f1c43dc14760d8b" }
       };
+
+      function sha256Utf8(str) {
+        const bytes = typeof TextEncoder === "function"
+          ? new TextEncoder().encode(String(str))
+          : (() => {
+              const s = unescape(encodeURIComponent(String(str)));
+              const arr = new Uint8Array(s.length);
+              for (let i = 0; i < s.length; i++) arr[i] = s.charCodeAt(i);
+              return arr;
+            })();
+        const K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+        const len = bytes.length;
+        const bitLenHi = Math.floor((len * 8) / 0x100000000);
+        const bitLenLo = (len * 8) >>> 0;
+        const padLen = Math.ceil((len + 9) / 64) * 64;
+        const padded = new Uint8Array(padLen);
+        padded.set(bytes);
+        padded[len] = 0x80;
+        const dv = new DataView(padded.buffer);
+        dv.setUint32(padLen - 8, bitLenHi, false);
+        dv.setUint32(padLen - 4, bitLenLo, false);
+        let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+        let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+        const w = new Uint32Array(64);
+        for (let i = 0; i < padLen; i += 64) {
+          for (let t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4, false);
+          for (let t = 16; t < 64; t++) {
+            const s0 = rotr(7, w[t - 15]) ^ rotr(18, w[t - 15]) ^ (w[t - 15] >>> 3);
+            const s1 = rotr(17, w[t - 2]) ^ rotr(19, w[t - 2]) ^ (w[t - 2] >>> 10);
+            w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+          }
+          let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+          for (let t = 0; t < 64; t++) {
+            const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+            const ch = (e & f) ^ ((~e) & g);
+            const temp1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+            const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + temp1) >>> 0; d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+          }
+          h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+          h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+        }
+        return [h0, h1, h2, h3, h4, h5, h6, h7].map((x) => x.toString(16).padStart(8, "0")).join("");
+      }
 
       function getCourse(courseId) {
         return COURSES[courseId] || COURSES.muzai;
@@ -4333,8 +4407,18 @@
       // Audio state (Web Audio API)
       let soundEnabled = true;
       let audioCtx = null;
+      let audioOutputNode = null;
       let roadNoiseBuffer = null;
       let carSoundSession = null;
+      let lastChainRattleAt = -Infinity;
+      let lastEngineRevAt = -Infinity;
+      const chainUnlockTimers = new Map();
+      const chainRattleTimers = new WeakMap();
+
+      function clearAllChainUnlockTimers() {
+        chainUnlockTimers.forEach((timerId) => clearTimeout(timerId));
+        chainUnlockTimers.clear();
+      }
 
       function ensureAudioContext() {
         if (!soundEnabled) return null;
@@ -4343,6 +4427,7 @@
           if (!AudioCtx) return null;
           if (!audioCtx) {
             audioCtx = new AudioCtx();
+            audioOutputNode = null;
           }
           if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
             audioCtx.resume().catch(() => {});
@@ -4351,6 +4436,27 @@
         } catch {
           return null;
         }
+      }
+
+      function getAudioDestination(ctx) {
+        if (!ctx) return null;
+        if (audioOutputNode) return audioOutputNode;
+        if (typeof ctx.createDynamicsCompressor === "function") {
+          try {
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-8, ctx.currentTime);
+            comp.knee.setValueAtTime(12, ctx.currentTime);
+            comp.ratio.setValueAtTime(12, ctx.currentTime);
+            comp.attack.setValueAtTime(0.003, ctx.currentTime);
+            comp.release.setValueAtTime(0.12, ctx.currentTime);
+            comp.connect(ctx.destination);
+            audioOutputNode = comp;
+            return comp;
+          } catch {
+            // Fallback to raw destination
+          }
+        }
+        return ctx.destination;
       }
 
       function getRoadNoiseBuffer(ctx) {
@@ -4405,7 +4511,7 @@
           const masterGain = ctx.createGain();
           masterGain.gain.setValueAtTime(0.0001, now);
           masterGain.gain.exponentialRampToValueAtTime(0.24, now + 0.07);
-          masterGain.connect(ctx.destination);
+          masterGain.connect(getAudioDestination(ctx));
 
           // Engine layer 1: sawtooth combustion harmonics
           const engineOsc = ctx.createOscillator();
@@ -4494,7 +4600,7 @@
           gain.gain.setValueAtTime(0.14, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(getAudioDestination(ctx));
           osc.start(now);
           osc.stop(now + 0.095);
         } catch {
@@ -4517,7 +4623,7 @@
           gain.gain.setValueAtTime(0.16, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(getAudioDestination(ctx));
           osc.start(now);
           osc.stop(now + 0.07);
         } catch {
@@ -4546,7 +4652,7 @@
             gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.008);
             gain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
             osc.connect(gain);
-            gain.connect(ctx.destination);
+            gain.connect(getAudioDestination(ctx));
             osc.start(t0);
             osc.stop(t0 + dur + 0.02);
 
@@ -4559,7 +4665,7 @@
             overGain.gain.exponentialRampToValueAtTime(peak * 0.24, t0 + 0.006);
             overGain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur * 0.55);
             over.connect(overGain);
-            overGain.connect(ctx.destination);
+            overGain.connect(getAudioDestination(ctx));
             over.start(t0);
             over.stop(t0 + dur * 0.6);
           });
@@ -4603,7 +4709,7 @@
             osc.connect(filter);
             sub.connect(filter);
             filter.connect(gain);
-            gain.connect(ctx.destination);
+            gain.connect(getAudioDestination(ctx));
 
             osc.start(t0);
             sub.start(t0);
@@ -4637,7 +4743,7 @@
             gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
             gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
             osc.connect(gain);
-            gain.connect(ctx.destination);
+            gain.connect(getAudioDestination(ctx));
             osc.start(t0);
             osc.stop(t0 + dur + 0.015);
           });
@@ -4648,6 +4754,9 @@
 
       // Motorcycle double-blip engine rev ("BrrBrr!" / ブルルッ、ブルルルッ！) on Space during countdown
       function playCarEngineRevSound() {
+        const nowMs = typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
+        if (nowMs - lastEngineRevAt < 90) return;
+        lastEngineRevAt = nowMs;
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
@@ -4741,7 +4850,7 @@
             oscSub.connect(subGain);
             subGain.connect(masterFilter);
             masterFilter.connect(blipGain);
-            blipGain.connect(ctx.destination);
+            blipGain.connect(getAudioDestination(ctx));
 
             oscMain.start(t0);
             oscHarm.start(t0);
@@ -4776,7 +4885,7 @@
 
             noiseSrc.connect(noiseBp);
             noiseBp.connect(noiseGain);
-            noiseGain.connect(ctx.destination);
+            noiseGain.connect(getAudioDestination(ctx));
             noiseSrc.start(t0);
             noiseSrc.stop(tEnd + 0.015);
           });
@@ -4802,7 +4911,7 @@
           gain.gain.exponentialRampToValueAtTime(isBack ? 0.12 : 0.13, now + 0.006);
           gain.gain.exponentialRampToValueAtTime(0.0008, now + (isBack ? 0.065 : 0.06));
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(getAudioDestination(ctx));
           osc.start(now);
           osc.stop(now + 0.07);
 
@@ -4815,7 +4924,7 @@
           crispGain.gain.exponentialRampToValueAtTime(isBack ? 0.04 : 0.05, now + 0.004);
           crispGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
           crisp.connect(crispGain);
-          crispGain.connect(ctx.destination);
+          crispGain.connect(getAudioDestination(ctx));
           crisp.start(now);
           crisp.stop(now + 0.04);
         } catch {
@@ -4833,7 +4942,7 @@
         sg.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.48 * amp), t0 + 0.006);
         sg.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.78);
         sub.connect(sg);
-        sg.connect(ctx.destination);
+        sg.connect(getAudioDestination(ctx));
         sub.start(t0);
         sub.stop(t0 + dur + 0.01);
 
@@ -4852,7 +4961,7 @@
           og.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
           osc.connect(lp);
           lp.connect(og);
-          og.connect(ctx.destination);
+          og.connect(getAudioDestination(ctx));
           osc.start(t0);
           osc.stop(t0 + dur + 0.02);
         });
@@ -4875,7 +4984,7 @@
         ng.gain.exponentialRampToValueAtTime(0.0001, t0 + nDur);
         n.connect(bp);
         bp.connect(ng);
-        ng.connect(ctx.destination);
+        ng.connect(getAudioDestination(ctx));
         n.start(t0);
         n.stop(t0 + nDur + 0.01);
       }
@@ -4898,7 +5007,7 @@
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
         src.connect(bp);
         bp.connect(g);
-        g.connect(ctx.destination);
+        g.connect(getAudioDestination(ctx));
         src.start(t0);
         src.stop(t0 + dur + 0.008);
       }
@@ -4917,13 +5026,16 @@
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
         osc.connect(lp);
         lp.connect(g);
-        g.connect(ctx.destination);
+        g.connect(getAudioDestination(ctx));
         osc.start(t0);
         osc.stop(t0 + dur + 0.01);
       }
 
       // Candidate #8: Ultra-low heavy anchor chain clanks ("ゴオン…ガアン…") when clicking a locked course/tab
       function playChainRattleSound() {
+        const nowMs = typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
+        if (nowMs - lastChainRattleAt < 85) return;
+        lastChainRattleAt = nowMs;
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
@@ -4991,7 +5103,7 @@
             nGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.11);
             noise.connect(hp);
             hp.connect(nGain);
-            nGain.connect(ctx.destination);
+            nGain.connect(getAudioDestination(ctx));
             noise.start(t0);
             noise.stop(t0 + 0.12);
 
@@ -5003,7 +5115,7 @@
             popGain.gain.setValueAtTime(0.28, t0);
             popGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.085);
             popOsc.connect(popGain);
-            popGain.connect(ctx.destination);
+            popGain.connect(getAudioDestination(ctx));
             popOsc.start(t0);
             popOsc.stop(t0 + 0.09);
           });
@@ -5038,7 +5150,7 @@
             osc.connect(lp);
             osc2.connect(lp);
             lp.connect(g);
-            g.connect(ctx.destination);
+            g.connect(getAudioDestination(ctx));
 
             osc.start(t0);
             osc2.start(t0);
@@ -5119,16 +5231,35 @@
 
       function filterValidEndlessRecords(parsed) {
         if (!Array.isArray(parsed)) return [];
-        return parsed.filter(
-          (item) =>
-            item &&
-            typeof item.clearCount === "number" &&
-            Number.isFinite(item.clearCount) &&
-            item.clearCount >= 0 &&
-            typeof item.totalTimeMs === "number" &&
-            Number.isFinite(item.totalTimeMs) &&
-            item.totalTimeMs >= 0
-        );
+        return parsed
+          .filter(
+            (item) =>
+              item &&
+              typeof item.clearCount === "number" &&
+              Number.isFinite(item.clearCount) &&
+              item.clearCount >= 0 &&
+              typeof item.totalTimeMs === "number" &&
+              Number.isFinite(item.totalTimeMs) &&
+              item.totalTimeMs >= 0
+          )
+          .map((item) => {
+            if (!Array.isArray(item.rounds)) return item;
+            const safeRounds = item.rounds
+              .filter((r) => r && typeof r === "object")
+              .map((r, idx) => ({
+                ...r,
+                round:
+                  typeof r.round === "number" && Number.isFinite(r.round) && r.round > 0
+                    ? Math.floor(r.round)
+                    : idx + 1,
+                timeMs:
+                  typeof r.timeMs === "number" && Number.isFinite(r.timeMs) && r.timeMs >= 0
+                    ? r.timeMs
+                    : 0,
+                year: typeof r.year === "string" ? r.year.slice(0, 16) : undefined
+              }));
+            return { ...item, rounds: safeRounds };
+          });
       }
 
       function loadRecords(courseId = "muzai") {
@@ -5142,7 +5273,6 @@
           return filterValidNormalRecords(JSON.parse(raw));
         } catch (err) {
           console.error("記録の読み込みに失敗しました:", err);
-          storageAvailable = false;
           return [...(memoryFallbackByCourse[course.id] || [])];
         }
       }
@@ -5174,7 +5304,6 @@
           return filterValidNormalRecords(JSON.parse(raw));
         } catch (err) {
           console.error("直近記録の読み込みに失敗しました:", err);
-          storageAvailable = false;
           return [...(memoryFallbackRecentByCourse[course.id] || [])];
         }
       }
@@ -5817,7 +5946,6 @@
           return filterValidEndlessRecords(JSON.parse(raw));
         } catch (err) {
           console.error("エンドレス記録の読み込みに失敗しました:", err);
-          storageAvailable = false;
           return [...(memoryFallbackEndlessByCourse[course.id] || [])];
         }
       }
@@ -5848,7 +5976,6 @@
           return filterValidEndlessRecords(JSON.parse(raw));
         } catch (err) {
           console.error("エンドレス直近記録の読み込みに失敗しました:", err);
-          storageAvailable = false;
           return [...(memoryFallbackEndlessRecentByCourse[course.id] || [])];
         }
       }
@@ -6096,6 +6223,13 @@
         if (name !== "records") {
           closeSortDropdown();
         }
+        if (name !== "modeSelect") {
+          clearAllChainUnlockTimers();
+        }
+        if (name !== "home" && typeof document.querySelector === "function") {
+          const hw = document.querySelector(".help-wrap.open");
+          if (hw) hw.classList.remove("open");
+        }
         Object.entries(screens).forEach(([key, el]) => {
           el.classList.toggle("active", key === name);
         });
@@ -6166,16 +6300,21 @@
 
       function triggerChainRattle(el) {
         if (!el) return;
+        const prev = chainRattleTimers.get(el);
+        if (prev) clearTimeout(prev);
         el.classList.remove("chain-rattling");
         void el.offsetWidth;
         el.classList.add("chain-rattling");
-        setTimeout(() => {
+        const tid = setTimeout(() => {
           el.classList.remove("chain-rattling");
+          chainRattleTimers.delete(el);
         }, 420);
+        chainRattleTimers.set(el, tid);
       }
 
       function renderModeSelect(mode = "normal") {
         stopAnimationLoop();
+        clearAllChainUnlockTimers();
         hideEndlessMissOverlay();
         hideStreakBonusPop();
         clearMilestoneCelebration();
@@ -6235,10 +6374,12 @@
                 overlay.classList.remove("chain-unlocking");
                 void overlay.offsetWidth;
                 overlay.classList.add("chain-unlocking");
-                setTimeout(() => {
+                const tid = setTimeout(() => {
+                  chainUnlockTimers.delete(cid);
                   overlay.classList.remove("chain-unlocking");
                   overlay.classList.add("hidden");
                 }, 860);
+                chainUnlockTimers.set(cid, tid);
               }
             } else if (overlay) {
               overlay.classList.remove("chain-unlocking");
@@ -6933,8 +7074,11 @@
         endlessRounds.forEach((r, idx) => {
           const chip = document.createElement("span");
           chip.className = "round-chip";
-          const yr = course.id !== "muzai" && r.year ? ` (${r.year})` : "";
-          chip.innerHTML = `<strong>R${r.round || idx + 1}</strong>${formatSeconds(r.timeMs, 3)}s${yr}`;
+          const yr = course.id !== "muzai" && r.year ? ` (${String(r.year)})` : "";
+          const strong = document.createElement("strong");
+          strong.textContent = `R${r.round || idx + 1}`;
+          chip.appendChild(strong);
+          chip.appendChild(document.createTextNode(`${formatSeconds(r.timeMs, 3)}s${yr}`));
           endlessRoundsChipsEl.appendChild(chip);
         });
 
@@ -6960,8 +7104,11 @@
           const chip = document.createElement("span");
           chip.className = "round-chip";
           const t = typeof r.timeMs === "number" ? formatSeconds(r.timeMs, 3) : "--";
-          const yr = courseId !== "muzai" && r.year ? ` (${r.year})` : "";
-          chip.innerHTML = `<strong>R${r.round || idx + 1}</strong>${t}s${yr}`;
+          const yr = courseId !== "muzai" && r.year ? ` (${String(r.year)})` : "";
+          const strong = document.createElement("strong");
+          strong.textContent = `R${r.round || idx + 1}`;
+          chip.appendChild(strong);
+          chip.appendChild(document.createTextNode(`${t}s${yr}`));
           chips.appendChild(chip);
         });
         td.appendChild(chips);
@@ -7152,8 +7299,15 @@
       function renderRecordsDistribution() {
         if (!recordsDistCardEl || !recordsDistChartEl || !recordsDistStatsEl) return;
         const isEndless = recordsMainMode === "endless";
+        const splitSortIdx = isEndless ? -1 : getSplitSortIndex(recordsSortMode);
+        const splitSortLabels = splitSortIdx >= 0 ? getActiveSplitSortLabels(recordsCourseId) : null;
         if (recordsDistSubtitleEl) {
-          recordsDistSubtitleEl.textContent = isEndless ? "スコア分布曲線（pt）" : "タイム分布曲線（秒）";
+          recordsDistSubtitleEl.textContent =
+            splitSortIdx >= 0
+              ? `${splitSortLabels[splitSortIdx]} 分布曲線（秒）`
+              : isEndless
+                ? "スコア分布曲線（pt）"
+                : "タイム分布曲線（秒）";
         }
 
         const selected = currentRenderedRecords
@@ -7165,10 +7319,16 @@
         }
 
         const paired = selected
-          .map((r) => ({
-            val: isEndless ? getRecordScore(r) : r.timeMs / 1000,
-            tags: normalizeTags(r.tags)
-          }))
+          .map((r) => {
+            if (isEndless) {
+              return { val: getRecordScore(r), tags: normalizeTags(r.tags) };
+            }
+            if (splitSortIdx >= 0) {
+              const sMs = getRecordSplitMs(r, splitSortIdx);
+              return { val: sMs < Infinity ? sMs / 1000 : NaN, tags: normalizeTags(r.tags) };
+            }
+            return { val: r.timeMs / 1000, tags: normalizeTags(r.tags) };
+          })
           .filter((item) => typeof item.val === "number" && Number.isFinite(item.val));
         const values = paired.map((item) => item.val);
 
@@ -7337,7 +7497,7 @@
         return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
       }
 
-      function getRecordTimeMetricForOutlier(record, mode) {
+      function getRecordTimeMetricForOutlier(record, mode, splitSortIdx = -1) {
         if (!record) return null;
         if (mode === "endless") {
           if (
@@ -7350,13 +7510,17 @@
           }
           return null;
         }
+        if (splitSortIdx >= 0) {
+          const sMs = getRecordSplitMs(record, splitSortIdx);
+          return sMs < Infinity ? sMs : null;
+        }
         return typeof record.timeMs === "number" && Number.isFinite(record.timeMs) ? record.timeMs : null;
       }
 
       // Compute ONLY slow-side (upper) outliers across currently displayed records
-      function computeSlowOutlierKeys(renderedItems, mode) {
+      function computeSlowOutlierKeys(renderedItems, mode, splitSortIdx = -1) {
         const entries = renderedItems
-          .map((item) => ({ key: item.key, val: getRecordTimeMetricForOutlier(item.record, mode) }))
+          .map((item) => ({ key: item.key, val: getRecordTimeMetricForOutlier(item.record, mode, splitSortIdx) }))
           .filter((e) => typeof e.val === "number" && Number.isFinite(e.val));
         if (entries.length < 4) return new Set();
 
@@ -8065,7 +8229,7 @@
           recordsTbodyEl.appendChild(fragment);
         }
 
-        currentOutlierRecordKeys = computeSlowOutlierKeys(currentRenderedRecords, recordsMainMode);
+        currentOutlierRecordKeys = computeSlowOutlierKeys(currentRenderedRecords, recordsMainMode, splitSortIdx);
         if (autoSelectAllRecords) {
           autoSelectAllRecords = false;
           applySelectionPreset("all");
@@ -8518,6 +8682,33 @@
 
       // Keyboard listener
       window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !event.repeat && !event.isComposing) {
+          if (sortDropdownEl && sortDropdownEl.classList.contains("open")) {
+            event.preventDefault();
+            closeSortDropdown();
+            return;
+          }
+          if (state === "analysis") {
+            event.preventDefault();
+            playButtonClickSound("back");
+            renderRecords(recordsMainMode, recordsCourseId);
+            return;
+          }
+          if (state === "records") {
+            event.preventDefault();
+            playButtonClickSound("back");
+            if (recordsReturnMode) returnToLastResultScreen();
+            else renderHome();
+            return;
+          }
+          if (["modeSelect", "countdown", "active", "miss", "result", "changelog"].includes(state)) {
+            event.preventDefault();
+            playButtonClickSound("back");
+            renderHome();
+            return;
+          }
+        }
+
         if (state === "result") {
           if (!event.repeat && isRetryShortcutKey(event)) {
             event.preventDefault();
@@ -8620,6 +8811,12 @@
           event.preventDefault();
           if (typedBuffer.length > 0) {
             typedBuffer = typedBuffer.slice(0, -1);
+            if (normalInputSteps.length > 0 && !normalInputSteps[normalInputSteps.length - 1].isEnter) {
+              normalInputSteps.pop();
+            }
+            for (let i = typedBuffer.length; i < prefixTimestamps.length; i++) {
+              prefixTimestamps[i] = null;
+            }
             keystrokeCount += 1;
             renderTypedDisplay();
             updateProgressForBuffer();
@@ -9045,7 +9242,8 @@
           return;
         }
         const trimmed = rawVal.trim();
-        if (trimmed === spec.answer) {
+        const candidateHash = sha256Utf8(`${SECRET_CODE_SALT}${activeSecretYear}:${trimmed}`);
+        if (candidateHash === spec.answerHash) {
           playPinPonSound();
           unlockCourse("normal", spec.courseId);
           const course = getCourse(spec.courseId);
@@ -9057,15 +9255,18 @@
       }
 
       if (codeInputEl) {
-        codeInputEl.addEventListener("input", () => {
+        codeInputEl.addEventListener("input", (event) => {
           const v = String(codeInputEl.value || "");
           if (codeStep === 1) {
-            codeInputEl.value = v.replace(/[^0-9]/g, "").slice(0, 4);
+            if (event && event.isComposing) return;
+            const normalized = v.replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+            codeInputEl.value = normalized.replace(/[^0-9]/g, "").slice(0, 4);
           } else {
             codeInputEl.value = v.slice(0, 20);
           }
         });
         codeInputEl.addEventListener("keydown", (event) => {
+          if (event.isComposing || event.keyCode === 229) return;
           if (isEnterKey(event) && !event.repeat) {
             event.preventDefault();
             handleCodeSubmit();
@@ -9163,6 +9364,31 @@
           if (btnOv) btnOv.innerHTML = buildChainOverlaySvg(`btn_${cid}`, false);
           const tabOv = eraTabChainEls[cid];
           if (tabOv) tabOv.innerHTML = buildChainOverlaySvg(`tab_${cid}`, true);
+        });
+      }
+
+      // Help "?" popup tap toggle for touch/mobile devices
+      const btnEndlessHelpEl = document.getElementById("btn-endless-help");
+      if (btnEndlessHelpEl && btnEndlessHelpEl.parentElement) {
+        btnEndlessHelpEl.addEventListener("click", (e) => {
+          if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+          btnEndlessHelpEl.parentElement.classList.toggle("open");
+        });
+        window.addEventListener("click", () => {
+          btnEndlessHelpEl.parentElement.classList.remove("open");
+        });
+      }
+
+      // Stop audio and abort active round if tab is backgrounded
+      if (typeof document.addEventListener === "function") {
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && (state === "countdown" || state === "active" || state === "miss")) {
+            stopAnimationLoop();
+            hideEndlessMissOverlay();
+            hideStreakBonusPop();
+            clearMilestoneCelebration();
+            renderModeSelect(playMode);
+          }
         });
       }
 
