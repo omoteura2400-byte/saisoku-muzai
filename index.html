@@ -7299,15 +7299,8 @@
       function renderRecordsDistribution() {
         if (!recordsDistCardEl || !recordsDistChartEl || !recordsDistStatsEl) return;
         const isEndless = recordsMainMode === "endless";
-        const splitSortIdx = isEndless ? -1 : getSplitSortIndex(recordsSortMode);
-        const splitSortLabels = splitSortIdx >= 0 ? getActiveSplitSortLabels(recordsCourseId) : null;
         if (recordsDistSubtitleEl) {
-          recordsDistSubtitleEl.textContent =
-            splitSortIdx >= 0
-              ? `${splitSortLabels[splitSortIdx]} 分布曲線（秒）`
-              : isEndless
-                ? "スコア分布曲線（pt）"
-                : "タイム分布曲線（秒）";
+          recordsDistSubtitleEl.textContent = isEndless ? "スコア分布曲線（pt）" : "タイム分布曲線（秒）";
         }
 
         const selected = currentRenderedRecords
@@ -7319,16 +7312,10 @@
         }
 
         const paired = selected
-          .map((r) => {
-            if (isEndless) {
-              return { val: getRecordScore(r), tags: normalizeTags(r.tags) };
-            }
-            if (splitSortIdx >= 0) {
-              const sMs = getRecordSplitMs(r, splitSortIdx);
-              return { val: sMs < Infinity ? sMs / 1000 : NaN, tags: normalizeTags(r.tags) };
-            }
-            return { val: r.timeMs / 1000, tags: normalizeTags(r.tags) };
-          })
+          .map((r) => ({
+            val: isEndless ? getRecordScore(r) : r.timeMs / 1000,
+            tags: normalizeTags(r.tags)
+          }))
           .filter((item) => typeof item.val === "number" && Number.isFinite(item.val));
         const values = paired.map((item) => item.val);
 
@@ -8018,6 +8005,13 @@
           if (autoSelectAllRecords) {
             autoSelectAllRecords = false;
             applySelectionPreset("all");
+          } else if (
+            selectionPreset === "all" ||
+            selectionPreset === "top10" ||
+            selectionPreset === "top20" ||
+            selectionPreset === "clear"
+          ) {
+            applySelectionPreset(selectionPreset);
           } else {
             updateSelectionUi();
           }
@@ -8233,6 +8227,13 @@
         if (autoSelectAllRecords) {
           autoSelectAllRecords = false;
           applySelectionPreset("all");
+        } else if (
+          selectionPreset === "all" ||
+          selectionPreset === "top10" ||
+          selectionPreset === "top20" ||
+          selectionPreset === "clear"
+        ) {
+          applySelectionPreset(selectionPreset);
         } else {
           updateSelectionUi();
         }
@@ -9068,7 +9069,6 @@
         closeSortDropdown();
         if (recordsSortMode !== "best") {
           recordsSortMode = "best";
-          autoSelectAllRecords = true;
           renderRecords(recordsMainMode, recordsCourseId);
         }
       });
@@ -9079,7 +9079,6 @@
         closeSortDropdown();
         if (recordsSortMode !== "recent") {
           recordsSortMode = "recent";
-          autoSelectAllRecords = true;
           renderRecords(recordsMainMode, recordsCourseId);
         }
       });
@@ -9093,7 +9092,6 @@
           closeSortDropdown();
           if (recordsSortMode !== modeName) {
             recordsSortMode = modeName;
-            autoSelectAllRecords = true;
             renderRecords(recordsMainMode, recordsCourseId);
           }
         });
