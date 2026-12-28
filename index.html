@@ -7484,7 +7484,7 @@
         return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
       }
 
-      function getRecordTimeMetricForOutlier(record, mode, splitSortIdx = -1) {
+      function getRecordTimeMetricForOutlier(record, mode) {
         if (!record) return null;
         if (mode === "endless") {
           if (
@@ -7497,17 +7497,13 @@
           }
           return null;
         }
-        if (splitSortIdx >= 0) {
-          const sMs = getRecordSplitMs(record, splitSortIdx);
-          return sMs < Infinity ? sMs : null;
-        }
         return typeof record.timeMs === "number" && Number.isFinite(record.timeMs) ? record.timeMs : null;
       }
 
       // Compute ONLY slow-side (upper) outliers across currently displayed records
-      function computeSlowOutlierKeys(renderedItems, mode, splitSortIdx = -1) {
+      function computeSlowOutlierKeys(renderedItems, mode) {
         const entries = renderedItems
-          .map((item) => ({ key: item.key, val: getRecordTimeMetricForOutlier(item.record, mode, splitSortIdx) }))
+          .map((item) => ({ key: item.key, val: getRecordTimeMetricForOutlier(item.record, mode) }))
           .filter((e) => typeof e.val === "number" && Number.isFinite(e.val));
         if (entries.length < 4) return new Set();
 
@@ -8223,7 +8219,7 @@
           recordsTbodyEl.appendChild(fragment);
         }
 
-        currentOutlierRecordKeys = computeSlowOutlierKeys(currentRenderedRecords, recordsMainMode, splitSortIdx);
+        currentOutlierRecordKeys = computeSlowOutlierKeys(currentRenderedRecords, recordsMainMode);
         if (autoSelectAllRecords) {
           autoSelectAllRecords = false;
           applySelectionPreset("all");
