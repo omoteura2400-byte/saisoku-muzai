@@ -1077,7 +1077,7 @@
 
     .era-tabs {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 6px;
       width: 100%;
       padding: 4px;
@@ -1088,7 +1088,7 @@
 
     @media (max-width: 640px) {
       .era-tabs {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
       }
     }
 
@@ -1134,19 +1134,19 @@
       height: 100%;
     }
 
-    /* Mode select screen (left 2x primary courses, right 1x secret courses) */
+    /* Mode select screen (left 1/2 primary courses, middle 1/4 secret courses, right 1/4 extra course) */
     .mode-select-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr;
+      grid-template-columns: 2fr 1fr 1fr;
       gap: 14px;
       width: 100%;
-      max-width: 560px;
+      max-width: 720px;
       align-items: stretch;
     }
 
     .mode-select-col {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: repeat(3, minmax(70px, 1fr));
       gap: 14px;
     }
 
@@ -1391,6 +1391,20 @@
 
     .btn-course.course-rigai .btn-course-sub {
       color: #99f6e4;
+    }
+
+    .btn-course.course-dojou {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(190, 24, 93, 0.28));
+      border-color: rgba(236, 72, 153, 0.48);
+    }
+
+    .btn-course.course-dojou:hover {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.34), rgba(190, 24, 93, 0.4));
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.28);
+    }
+
+    .btn-course.course-dojou .btn-course-sub {
+      color: #fbcfe8;
     }
 
     .year-tag {
@@ -2154,18 +2168,38 @@
     }
 
     .sort-dropdown {
-      position: absolute;
-      top: calc(100% + 6px);
+      position: fixed;
+      top: 0;
       right: 0;
-      min-width: 210px;
+      min-width: 268px;
+      max-width: calc(100vw - 24px);
       background: #17191f;
       border: 1px solid rgba(148, 163, 184, 0.24);
       border-radius: 14px;
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
-      overflow: hidden;
+      max-height: 260px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.38) transparent;
       text-align: left;
-      z-index: 50;
+      z-index: 200;
       display: none;
+    }
+
+    .sort-dropdown::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sort-dropdown::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sort-dropdown::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.38);
+      border-radius: 999px;
     }
 
     .sort-dropdown.open {
@@ -2173,6 +2207,10 @@
     }
 
     .sort-dropdown-header {
+      position: sticky;
+      top: 0;
+      background: #17191f;
+      z-index: 2;
       padding: 12px 16px;
       font-size: 0.85rem;
       font-weight: 700;
@@ -2195,6 +2233,7 @@
       font-weight: 600;
       cursor: pointer;
       text-align: left;
+      white-space: nowrap;
       transition: background 0.12s ease;
     }
 
@@ -2212,6 +2251,39 @@
 
     .sort-option.active .sort-check-icon {
       opacity: 1;
+    }
+
+    .sort-dropdown-divider {
+      height: 1px;
+      background: rgba(148, 163, 184, 0.16);
+      margin: 2px 0;
+    }
+
+    .sort-dropdown-section {
+      padding: 8px 16px 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+    }
+
+    .sort-split-group.hidden {
+      display: none;
+    }
+
+    .split-sort-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+      white-space: nowrap;
     }
 
     .year-select {
@@ -3361,6 +3433,13 @@
             </div>
           </button>
         </div>
+        <div class="mode-select-col secret-col secret-col-extra">
+          <button id="btn-course-dojou" class="btn-course course-dojou is-locked" type="button">
+            <span class="btn-course-title">同乗</span>
+            <span id="course-sub-dojou" class="btn-course-sub hidden"></span>
+            <div id="chain-overlay-dojou" class="chain-overlay" aria-hidden="true"></div>
+          </button>
+        </div>
       </div>
 
       <div class="button-group">
@@ -3515,6 +3594,7 @@
               <button id="tab-kyusai" class="mode-tab is-locked" type="button" role="tab" aria-selected="false">救済<span id="tab-chain-kyusai" class="tab-chain-overlay" aria-hidden="true"><svg viewBox="0 0 100 36" preserveAspectRatio="none"><line x1="-6" y1="3" x2="106" y2="33" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 5" /><line x1="-6" y1="33" x2="106" y2="3" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="7 5" /></svg></span></button>
               <button id="tab-genkei" class="mode-tab is-locked" type="button" role="tab" aria-selected="false">減刑<span id="tab-chain-genkei" class="tab-chain-overlay" aria-hidden="true"><svg viewBox="0 0 100 36" preserveAspectRatio="none"><line x1="-6" y1="3" x2="106" y2="33" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 5" /><line x1="-6" y1="33" x2="106" y2="3" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="7 5" /></svg></span></button>
               <button id="tab-rigai" class="mode-tab is-locked" type="button" role="tab" aria-selected="false">理外<span id="tab-chain-rigai" class="tab-chain-overlay" aria-hidden="true"><svg viewBox="0 0 100 36" preserveAspectRatio="none"><line x1="-6" y1="3" x2="106" y2="33" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 5" /><line x1="-6" y1="33" x2="106" y2="3" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="7 5" /></svg></span></button>
+              <button id="tab-dojou" class="mode-tab is-locked" type="button" role="tab" aria-selected="false">同乗<span id="tab-chain-dojou" class="tab-chain-overlay" aria-hidden="true"></span></button>
             </div>
           </div>
 
@@ -3605,6 +3685,40 @@
                             <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
                           </svg>
                         </button>
+                        <div id="sort-split-group" class="sort-split-group">
+                          <div class="sort-dropdown-divider"></div>
+                          <div class="sort-dropdown-section">区間タイム速い順</div>
+                          <button id="btn-sort-split-0" class="sort-option" type="button" role="menuitemradio" aria-checked="false" data-sort-mode="split_0">
+                            <span id="sort-label-split-0">開始→1 が速い順</span>
+                            <svg class="sort-check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                          <button id="btn-sort-split-1" class="sort-option" type="button" role="menuitemradio" aria-checked="false" data-sort-mode="split_1">
+                            <span id="sort-label-split-1">1→9 が速い順</span>
+                            <svg class="sort-check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                          <button id="btn-sort-split-2" class="sort-option" type="button" role="menuitemradio" aria-checked="false" data-sort-mode="split_2">
+                            <span id="sort-label-split-2">9→8 が速い順</span>
+                            <svg class="sort-check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                          <button id="btn-sort-split-3" class="sort-option" type="button" role="menuitemradio" aria-checked="false" data-sort-mode="split_3">
+                            <span id="sort-label-split-3">8→6 が速い順</span>
+                            <svg class="sort-check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                          <button id="btn-sort-split-4" class="sort-option" type="button" role="menuitemradio" aria-checked="false" data-sort-mode="split_4">
+                            <span id="sort-label-split-4">6→Enter が速い順</span>
+                            <svg class="sort-check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </th>
@@ -3737,10 +3851,13 @@
       const KYUSAI_STORAGE_KEY = "key_trainer_kyusai_records_v1";
       const GENKEI_STORAGE_KEY = "key_trainer_genkei_records_v1";
       const RIGAI_STORAGE_KEY = "key_trainer_rigai_records_v1";
+      const DOJOU_STORAGE_KEY = "key_trainer_dojou_records_v1";
       const KYUSAI_ENDLESS_STORAGE_KEY = "key_trainer_kyusai_endless_v2";
       const GENKEI_ENDLESS_STORAGE_KEY = "key_trainer_genkei_endless_v2";
       const RIGAI_ENDLESS_STORAGE_KEY = "key_trainer_rigai_endless_v2";
+      const DOJOU_ENDLESS_STORAGE_KEY = "key_trainer_dojou_endless_v2";
       const UNLOCK_STORAGE_KEY = "key_trainer_unlocks_v1";
+      const UNLOCK_REPLAY_VERSION = "2026/12/29 3:30";
       const NEWS_STORAGE_KEY = "key_trainer_news_items_v1";
       const NEWS_META_STORAGE_KEY = "key_trainer_news_meta_v1";
       const NEWS_LIMIT = 100;
@@ -3782,9 +3899,17 @@
 
       const UPDATE_HISTORY = [
         {
-          date: "2026/12/29/1:00",
+          date: "2026/12/29 3:30",
           items: [
-            "ノーマルモード・エンドレスモードに新たなモードを3つ追加しました。それに伴い、タイトル画面に「コード入力」を追加しました。",
+            "ノーマルモード・エンドレスモードに新たなコース「同乗」を追加しました。",
+            "記録を各区間の速さ順で並び替えられるようになりました。",
+            "その他、細かなUIや表現・効果音の修正を行いました。"
+          ]
+        },
+        {
+          date: "2026/12/29 1:00",
+          items: [
+            "ノーマルモード・エンドレスモードに新たなコースを3つ追加しました。それに伴い、タイトル画面に「コード入力」を追加しました。",
             "お知らせをすぐに確認できるよう、右上に通知が出るようになりました。"
           ]
         },
@@ -3902,21 +4027,41 @@
           hintCountdown: "カウントダウンに合わせて入力！（2004 → Enter）",
           hintActive: "「2004」を入力して Enter を押してください（Backspaceで修正可）",
           hintEndlessActive: "「2 → 0 → 0 → 4 → Enter」をミスなく入力してください"
+        },
+        dojou: {
+          id: "dojou",
+          name: "同乗",
+          secret: true,
+          storageKey: DOJOU_STORAGE_KEY,
+          recentStorageKey: `${DOJOU_STORAGE_KEY}_recent_v1`,
+          countStorageKey: `${DOJOU_STORAGE_KEY}_count_v1`,
+          endlessStorageKey: DOJOU_ENDLESS_STORAGE_KEY,
+          endlessRecentStorageKey: `${DOJOU_ENDLESS_STORAGE_KEY}_recent_v1`,
+          endlessCountStorageKey: `${DOJOU_ENDLESS_STORAGE_KEY}_count_v1`,
+          targets: ["2021", "2022", "2023"],
+          rangeLabel: "2021〜2023",
+          placeholder: "2021〜2023 の年号 + Enter",
+          hintCountdown: "カウントダウンに合わせて入力！（2021〜2023 のいずれか → Enter）",
+          hintActive: "2021〜2023 のいずれかを入力して Enter（Backspaceで修正可）",
+          hintEndlessActive: "2021〜2023 のいずれか＋Enter をミスなく入力してください"
         }
       };
 
-      const COURSE_IDS = ["muzai", "gendai", "senjichu", "kyusai", "genkei", "rigai"];
-      const SECRET_COURSE_IDS = ["kyusai", "genkei", "rigai"];
+      const COURSE_IDS = ["muzai", "gendai", "senjichu", "kyusai", "genkei", "rigai", "dojou"];
+      const SECRET_COURSE_IDS = ["kyusai", "genkei", "rigai", "dojou"];
       const ALWAYS_UNLOCKED_YEARS = new Set([
         "1940", "1941", "1942", "1943", "1944", "1945",
         "1986",
         "2015", "2016", "2017", "2018", "2019", "2020",
-        "2021", "2022", "2023", "2024", "2025", "2026", "2027"
+        "2024", "2025", "2026", "2027"
       ]);
       const SECRET_CODES = {
         "1759": { courseId: "kyusai", prompt: "この年代で獲得した称号は？", answer: "英雄" },
         "1992": { courseId: "genkei", prompt: "この年代にふさわしい人物は？", answer: "松井秀喜" },
-        "2004": { courseId: "rigai", prompt: "この年代にふさわしい人物は？", answer: "本田圭佑" }
+        "2004": { courseId: "rigai", prompt: "この年代にふさわしい人物は？", answer: "本田圭佑" },
+        "2021": { courseId: "dojou", prompt: "この年代に出会った人は？", answer: "合田" },
+        "2022": { courseId: "dojou", prompt: "この年代に出会った人は？", answer: "合田" },
+        "2023": { courseId: "dojou", prompt: "この年代に出会った人は？", answer: "合田" }
       };
 
       function getCourse(courseId) {
@@ -4077,27 +4222,32 @@
         senjichu: document.getElementById("tab-senjichu"),
         kyusai: document.getElementById("tab-kyusai"),
         genkei: document.getElementById("tab-genkei"),
-        rigai: document.getElementById("tab-rigai")
+        rigai: document.getElementById("tab-rigai"),
+        dojou: document.getElementById("tab-dojou")
       };
       const eraTabChainEls = {
         kyusai: document.getElementById("tab-chain-kyusai"),
         genkei: document.getElementById("tab-chain-genkei"),
-        rigai: document.getElementById("tab-chain-rigai")
+        rigai: document.getElementById("tab-chain-rigai"),
+        dojou: document.getElementById("tab-chain-dojou")
       };
       const secretCourseBtnEls = {
         kyusai: document.getElementById("btn-course-kyusai"),
         genkei: document.getElementById("btn-course-genkei"),
-        rigai: document.getElementById("btn-course-rigai")
+        rigai: document.getElementById("btn-course-rigai"),
+        dojou: document.getElementById("btn-course-dojou")
       };
       const secretCourseSubEls = {
         kyusai: document.getElementById("course-sub-kyusai"),
         genkei: document.getElementById("course-sub-genkei"),
-        rigai: document.getElementById("course-sub-rigai")
+        rigai: document.getElementById("course-sub-rigai"),
+        dojou: document.getElementById("course-sub-dojou")
       };
       const secretChainOverlayEls = {
         kyusai: document.getElementById("chain-overlay-kyusai"),
         genkei: document.getElementById("chain-overlay-genkei"),
-        rigai: document.getElementById("chain-overlay-rigai")
+        rigai: document.getElementById("chain-overlay-rigai"),
+        dojou: document.getElementById("chain-overlay-dojou")
       };
       const btnToggleAllSplits = document.getElementById("btn-toggle-all-splits");
       const btnSoundToggleEl = document.getElementById("btn-sound-toggle");
@@ -4108,6 +4258,9 @@
       const sortMenuWrapEl = document.getElementById("sort-menu-wrap");
       const btnSortBestEl = document.getElementById("btn-sort-best");
       const btnSortRecentEl = document.getElementById("btn-sort-recent");
+      const sortSplitGroupEl = document.getElementById("sort-split-group");
+      const btnSortSplitEls = [0, 1, 2, 3, 4].map((i) => document.getElementById(`btn-sort-split-${i}`));
+      const sortLabelSplitEls = [0, 1, 2, 3, 4].map((i) => document.getElementById(`sort-label-split-${i}`));
       const yearFilterWrapEl = document.getElementById("year-filter-wrap");
       const selectYearFilterEl = document.getElementById("select-year-filter");
       const tagFilterBtnEls = Array.from(document.querySelectorAll("#records-controls .tag-filter-btn"));
@@ -4155,7 +4308,7 @@
       let recordsMainMode = "normal"; // "normal" | "endless"
       let recordsCourseId = "muzai"; // "muzai" | "gendai" | "senjichu"
       let recordsReturnMode = null; // null | "normal" | "endless"
-      let recordsSortMode = "best"; // "best" | "recent"
+      let recordsSortMode = "best"; // "best" | "recent" | "split_0".."split_4"
       let recordsYearFilter = "all";
       let recordsTagFilter = "all"; // "all" | "heart" | "diamond" | "spade" | "club"
       let currentResultRecordMeta = null; // { mode, courseId, id }
@@ -4670,182 +4823,142 @@
         }
       }
 
-      // Heavy low-pitched iron-chain rattle ("ガシャンッ…ゴシャッ！") when clicking a locked course/tab
+      function emitAnchorIronHit(ctx, t0, f, amp, dur, lpFreq = 980, noiseCenter = null, noiseQ = 1.5, noiseAmp = 0.42) {
+        const sub = ctx.createOscillator();
+        const sg = ctx.createGain();
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(f * 1.35, t0);
+        sub.frequency.exponentialRampToValueAtTime(42, t0 + dur * 0.7);
+        sg.gain.setValueAtTime(0.0001, t0);
+        sg.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.48 * amp), t0 + 0.006);
+        sg.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.78);
+        sub.connect(sg);
+        sg.connect(ctx.destination);
+        sub.start(t0);
+        sub.stop(t0 + dur + 0.01);
+
+        [192, 316, 488, 725].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const lp = ctx.createBiquadFilter();
+          const og = ctx.createGain();
+          osc.type = i === 0 ? "sawtooth" : "triangle";
+          const scaled = freq * (f / 96);
+          osc.frequency.setValueAtTime(scaled, t0);
+          osc.frequency.exponentialRampToValueAtTime(scaled * 0.91, t0 + dur);
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(lpFreq, t0);
+          og.gain.setValueAtTime(0.0001, t0);
+          og.gain.exponentialRampToValueAtTime(Math.max(0.0001, (0.12 / (i * 0.5 + 1)) * amp), t0 + 0.004);
+          og.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(lp);
+          lp.connect(og);
+          og.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        });
+
+        const nDur = Math.max(0.02, dur * 0.65);
+        const nLen = Math.max(1, Math.floor(ctx.sampleRate * nDur));
+        const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+        const ch = nBuf.getChannelData(0);
+        for (let i = 0; i < nLen; i++) {
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.25));
+        }
+        const n = ctx.createBufferSource();
+        n.buffer = nBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(noiseCenter !== null ? noiseCenter : 420 + f * 1.8, t0);
+        bp.Q.setValueAtTime(noiseQ, t0);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(Math.max(0.0001, noiseAmp * amp), t0);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t0 + nDur);
+        n.connect(bp);
+        bp.connect(ng);
+        ng.connect(ctx.destination);
+        n.start(t0);
+        n.stop(t0 + nDur + 0.01);
+      }
+
+      function emitLockClickNoise(ctx, t0, dur, freq, q, peak, decayRatio = 0.22) {
+        const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * decayRatio));
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(freq, t0);
+        bp.Q.setValueAtTime(q, t0);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(Math.max(0.0001, peak), t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ctx.destination);
+        src.start(t0);
+        src.stop(t0 + dur + 0.008);
+      }
+
+      function emitLockMetalTone(ctx, t0, type, fStart, fEnd, dur, peak, lpFreq = 1800) {
+        const osc = ctx.createOscillator();
+        const lp = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(fStart, t0);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, fEnd), t0 + dur);
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(lpFreq, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak), t0 + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.01);
+      }
+
+      // Candidate #8: Ultra-low heavy anchor chain clanks ("ゴオン…ガアン…") when clicking a locked course/tab
       function playChainRattleSound() {
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
           const now = ctx.currentTime;
-          const emitHeavyLinkClank = (t0, baseFreq, amp, dur) => {
-            // 1. Heavy iron mass thump (gives weight and thickness)
-            const thud = ctx.createOscillator();
-            const thudG = ctx.createGain();
-            thud.type = "triangle";
-            thud.frequency.setValueAtTime(175 + (baseFreq - 290) * 0.28, t0);
-            thud.frequency.exponentialRampToValueAtTime(62 + (baseFreq - 290) * 0.11, t0 + Math.min(0.14, dur));
-            thudG.gain.setValueAtTime(0.0001, t0);
-            thudG.gain.exponentialRampToValueAtTime(Math.max(0.001, amp * 0.22), t0 + 0.004);
-            thudG.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.min(0.14, dur));
-            thud.connect(thudG);
-            thudG.connect(ctx.destination);
-            thud.start(t0);
-            thud.stop(t0 + Math.min(0.15, dur + 0.01));
-
-            // 2. Low-pitched inharmonic iron resonance partials
-            const ratios = [1.0, 1.43, 2.09, 2.86];
-            ratios.forEach((ratio, rIdx) => {
-              const osc = ctx.createOscillator();
-              const lp = ctx.createBiquadFilter();
-              const og = ctx.createGain();
-              osc.type = rIdx % 2 === 0 ? "sawtooth" : "triangle";
-              const fStart = baseFreq * ratio;
-              osc.frequency.setValueAtTime(fStart, t0);
-              osc.frequency.exponentialRampToValueAtTime(fStart * 0.89, t0 + dur);
-              lp.type = "lowpass";
-              lp.frequency.setValueAtTime(1950, t0);
-              const partialPeak = amp * (rIdx === 0 ? 0.11 : rIdx === 1 ? 0.075 : rIdx === 2 ? 0.05 : 0.032);
-              og.gain.setValueAtTime(0.0001, t0);
-              og.gain.exponentialRampToValueAtTime(Math.max(0.0005, partialPeak), t0 + 0.003);
-              og.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * (rIdx >= 2 ? 0.72 : 1.0));
-              osc.connect(lp);
-              lp.connect(og);
-              og.connect(ctx.destination);
-              osc.start(t0);
-              osc.stop(t0 + dur + 0.012);
-            });
-
-            // 3. Low-mid thick iron scrape noise
-            const nLen = Math.max(1, Math.floor(ctx.sampleRate * dur));
-            const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
-            const ch = nBuf.getChannelData(0);
-            for (let i = 0; i < nLen; i++) {
-              const env = Math.exp(-i / (nLen * 0.28));
-              ch[i] = (Math.random() * 2 - 1) * env;
-            }
-            const lowSrc = ctx.createBufferSource();
-            lowSrc.buffer = nBuf;
-            const lowBp = ctx.createBiquadFilter();
-            lowBp.type = "bandpass";
-            lowBp.frequency.setValueAtTime(620 + (baseFreq - 290) * 2.5, t0);
-            lowBp.Q.setValueAtTime(2.2, t0);
-            const lowG = ctx.createGain();
-            lowG.gain.setValueAtTime(Math.max(0.001, amp * 0.34), t0);
-            lowG.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-            lowSrc.connect(lowBp);
-            lowBp.connect(lowG);
-            lowG.connect(ctx.destination);
-            lowSrc.start(t0);
-            lowSrc.stop(t0 + dur + 0.006);
-
-            // 4. Restrained mid-high metallic clack noise (no tinny jingle)
-            const midSrc = ctx.createBufferSource();
-            midSrc.buffer = nBuf;
-            const midBp = ctx.createBiquadFilter();
-            midBp.type = "bandpass";
-            midBp.frequency.setValueAtTime(1550 + (baseFreq - 290) * 5.2, t0);
-            midBp.Q.setValueAtTime(3.2, t0);
-            const midG = ctx.createGain();
-            midG.gain.setValueAtTime(Math.max(0.001, amp * 0.16), t0);
-            midG.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.78);
-            midSrc.connect(midBp);
-            midBp.connect(midG);
-            midG.connect(ctx.destination);
-            midSrc.start(t0);
-            midSrc.stop(t0 + dur + 0.006);
-          };
-
-          // Slow, heavy 6-hit inertial iron chain sway
           const hits = [
-            { t: 0.0,   f: 330, amp: 1.15, dur: 0.115 },
-            { t: 0.052, f: 410, amp: 0.78, dur: 0.088 },
-            { t: 0.115, f: 295, amp: 1.05, dur: 0.125 },
-            { t: 0.195, f: 365, amp: 1.18, dur: 0.130 },
-            { t: 0.260, f: 430, amp: 0.74, dur: 0.095 },
-            { t: 0.345, f: 305, amp: 0.68, dur: 0.140 }
+            { t: 0.0, f: 96, amp: 1.0, dur: 0.28 },
+            { t: 0.145, f: 74, amp: 1.1, dur: 0.32 },
+            { t: 0.31, f: 112, amp: 0.78, dur: 0.26 }
           ];
-          hits.forEach((h) => emitHeavyLinkClank(now + h.t, h.f, h.amp, h.dur));
+          hits.forEach((h) => emitAnchorIronHit(ctx, now + h.t, h.f, h.amp, h.dur, 980, null, 1.5, 0.42));
         } catch {
           // Ignore audio errors
         }
       }
 
-      // Realistic padlock key-turn unlock ("カチャッ…ガチャッ！") + subtle falling chain clatter
+      // Candidate #1 (based on #8 anchor chain): Heavy iron key-turn unlock ("カチッ…ガチャッ！…ゴオン…")
       function playChainBreakSound() {
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
           const now = ctx.currentTime;
 
-          const makeClickNoise = (t0, dur, freq, q, peak) => {
-            const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-            const ch = buf.getChannelData(0);
-            for (let i = 0; i < len; i++) {
-              ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
-            }
-            const src = ctx.createBufferSource();
-            src.buffer = buf;
-            const bp = ctx.createBiquadFilter();
-            bp.type = "bandpass";
-            bp.frequency.setValueAtTime(freq, t0);
-            bp.Q.setValueAtTime(q, t0);
-            const g = ctx.createGain();
-            g.gain.setValueAtTime(Math.max(0.001, peak), t0);
-            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-            src.connect(bp);
-            bp.connect(g);
-            g.connect(ctx.destination);
-            src.start(t0);
-            src.stop(t0 + dur + 0.006);
-          };
+          // 1. Low-mid key tumbler click ("カチッ")
+          emitLockClickNoise(ctx, now, 0.036, 1180, 3.2, 0.34, 0.2);
+          emitLockMetalTone(ctx, now, "triangle", 760, 520, 0.035, 0.09, 1600);
+          emitLockClickNoise(ctx, now + 0.03, 0.03, 1480, 3.6, 0.24, 0.18);
 
-          const makeMetalTone = (t0, type, fStart, fEnd, dur, peak) => {
-            const osc = ctx.createOscillator();
-            const lp = ctx.createBiquadFilter();
-            const g = ctx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(fStart, t0);
-            osc.frequency.exponentialRampToValueAtTime(fEnd, t0 + dur);
-            lp.type = "lowpass";
-            lp.frequency.setValueAtTime(2800, t0);
-            g.gain.setValueAtTime(0.0001, t0);
-            g.gain.exponentialRampToValueAtTime(Math.max(0.0005, peak), t0 + 0.002);
-            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-            osc.connect(lp);
-            lp.connect(g);
-            g.connect(ctx.destination);
-            osc.start(t0);
-            osc.stop(t0 + dur + 0.008);
-          };
+          // 2. Heavy iron bolt turn ("ガチャッ！")
+          const tBolt = now + 0.115;
+          emitAnchorIronHit(ctx, tBolt, 108, 0.85, 0.18, 1120, 620, 1.8, 0.48);
+          emitLockClickNoise(ctx, tBolt + 0.015, 0.055, 980, 2.5, 0.42, 0.2);
+          emitLockMetalTone(ctx, tBolt + 0.015, "sawtooth", 420, 240, 0.08, 0.1, 1300);
 
-          // 1. Key pin tumbler click ("カチャ") at 0.00s
-          makeClickNoise(now, 0.032, 2400, 3.8, 0.24);
-          makeMetalTone(now, "square", 1650, 1180, 0.03, 0.06);
-          makeMetalTone(now + 0.022, "triangle", 2480, 1920, 0.028, 0.055);
-
-          // 2. Heavy bolt turning ("ガッ") at 0.095s
-          const tBolt = now + 0.095;
-          makeClickNoise(tBolt, 0.055, 760, 2.0, 0.34);
-          makeMetalTone(tBolt, "triangle", 210, 82, 0.08, 0.26);
-          makeMetalTone(tBolt, "sawtooth", 390, 260, 0.06, 0.1);
-
-          // 3. Padlock shackle popping open ("チャッ！") at 0.128s
-          const tSnap = now + 0.128;
-          makeClickNoise(tSnap, 0.058, 1950, 3.4, 0.36);
-          makeMetalTone(tSnap, "square", 780, 560, 0.068, 0.11);
-          makeMetalTone(tSnap, "triangle", 1190, 890, 0.062, 0.09);
-          makeMetalTone(tSnap, "sine", 1840, 1480, 0.055, 0.07);
-
-          // 4. Released heavy iron chain settling down ("ゴシャッ") at 0.205s & 0.275s
-          [
-            { t: 0.205, f: 310, nf: 780, amp: 0.72, dur: 0.095 },
-            { t: 0.275, f: 365, nf: 920, amp: 0.45, dur: 0.11 }
-          ].forEach((c) => {
-            const t0 = now + c.t;
-            makeClickNoise(t0, c.dur, c.nf, 2.4, c.amp * 0.26);
-            makeMetalTone(t0, "sawtooth", c.f, c.f * 0.85, c.dur, c.amp * 0.09);
-            makeMetalTone(t0, "triangle", c.f * 1.44, c.f * 1.24, c.dur * 0.85, c.amp * 0.065);
-          });
+          // 3. #8 anchor chain slacking down ("ゴオン…")
+          emitAnchorIronHit(ctx, now + 0.27, 82, 0.92, 0.34, 900, 480, 1.4, 0.36);
         } catch {
           // Ignore audio errors
         }
@@ -4951,15 +5064,15 @@
       let endlessLastRoundMs = null;
       let endlessMissStartTime = 0;
 
-      let lastSavedRecordIds = { muzai: null, gendai: null, senjichu: null, kyusai: null, genkei: null, rigai: null };
-      let lastSavedEndlessIds = { muzai: null, gendai: null, senjichu: null, kyusai: null, genkei: null, rigai: null };
+      let lastSavedRecordIds = { muzai: null, gendai: null, senjichu: null, kyusai: null, genkei: null, rigai: null, dojou: null };
+      let lastSavedEndlessIds = { muzai: null, gendai: null, senjichu: null, kyusai: null, genkei: null, rigai: null, dojou: null };
       let allSplitsExpanded = false;
-      let memoryFallbackByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [] };
-      let memoryFallbackRecentByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [] };
-      let memoryFallbackCountByCourse = { muzai: 0, gendai: 0, senjichu: 0, kyusai: 0, genkei: 0, rigai: 0 };
-      let memoryFallbackEndlessByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [] };
-      let memoryFallbackEndlessRecentByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [] };
-      let memoryFallbackEndlessCountByCourse = { muzai: 0, gendai: 0, senjichu: 0, kyusai: 0, genkei: 0, rigai: 0 };
+      let memoryFallbackByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [], dojou: [] };
+      let memoryFallbackRecentByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [], dojou: [] };
+      let memoryFallbackCountByCourse = { muzai: 0, gendai: 0, senjichu: 0, kyusai: 0, genkei: 0, rigai: 0, dojou: 0 };
+      let memoryFallbackEndlessByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [], dojou: [] };
+      let memoryFallbackEndlessRecentByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [], dojou: [] };
+      let memoryFallbackEndlessCountByCourse = { muzai: 0, gendai: 0, senjichu: 0, kyusai: 0, genkei: 0, rigai: 0, dojou: 0 };
       let memoryFallbackNewsItems = [];
       let memoryFallbackNewsMeta = null;
       let memoryFallbackUnlocks = null;
@@ -5140,6 +5253,38 @@
         });
       }
 
+      function getSplitSortIndex(sortMode) {
+        if (typeof sortMode !== "string" || !sortMode.startsWith("split_")) return -1;
+        const idx = parseInt(sortMode.slice(6), 10);
+        return Number.isInteger(idx) && idx >= 0 && idx < SPLIT_LABELS.length ? idx : -1;
+      }
+
+      function getRecordSplitMs(rec, splitIdx) {
+        if (!rec || !Array.isArray(rec.splitsMs) || splitIdx < 0 || splitIdx >= rec.splitsMs.length) {
+          return Infinity;
+        }
+        const val = rec.splitsMs[splitIdx];
+        return typeof val === "number" && Number.isFinite(val) && val >= 0 ? val : Infinity;
+      }
+
+      function sortRecordsBySplit(records, splitIdx) {
+        return [...records].sort((a, b) => {
+          const sa = getRecordSplitMs(a, splitIdx);
+          const sb = getRecordSplitMs(b, splitIdx);
+          if (sa !== sb) return sa - sb;
+          const ta = typeof a.timeMs === "number" && Number.isFinite(a.timeMs) ? a.timeMs : Infinity;
+          const tb = typeof b.timeMs === "number" && Number.isFinite(b.timeMs) ? b.timeMs : Infinity;
+          if (ta !== tb) return ta - tb;
+          return String(b.recordedAt || "").localeCompare(String(a.recordedAt || ""));
+        });
+      }
+
+      function getActiveSplitSortLabels(courseId) {
+        return getCourse(courseId).targets.length > 1 && recordsYearFilter !== "all"
+          ? getSplitLabelsForYear(recordsYearFilter)
+          : getBestSplitBadgeLabels(courseId);
+      }
+
       function normalizeTags(tags) {
         if (!Array.isArray(tags)) return [];
         const unique = [];
@@ -5317,12 +5462,13 @@
 
       function createDefaultUnlocks() {
         return {
-          normal: { kyusai: false, genkei: false, rigai: false },
-          endless: { kyusai: false, genkei: false, rigai: false },
+          normal: { kyusai: false, genkei: false, rigai: false, dojou: false },
+          endless: { kyusai: false, genkei: false, rigai: false, dojou: false },
           seenUnlockAnim: {
-            normal: { kyusai: false, genkei: false, rigai: false },
-            endless: { kyusai: false, genkei: false, rigai: false }
-          }
+            normal: { kyusai: false, genkei: false, rigai: false, dojou: false },
+            endless: { kyusai: false, genkei: false, rigai: false, dojou: false }
+          },
+          replayVersion: ""
         };
       }
 
@@ -5340,6 +5486,7 @@
               base.seenUnlockAnim.endless[cid] = true;
             }
           });
+          base.replayVersion = typeof raw.replayVersion === "string" ? raw.replayVersion : "";
           return base;
         };
         if (!storageAvailable) return merge(memoryFallbackUnlocks);
@@ -5350,6 +5497,22 @@
         } catch {
           return merge(memoryFallbackUnlocks);
         }
+      }
+
+      function initUnlockReplayMigration() {
+        const unlocks = loadUnlockState();
+        if (unlocks.replayVersion === UNLOCK_REPLAY_VERSION) return;
+        SECRET_COURSE_IDS.forEach((cid) => {
+          if (unlocks.normal[cid]) {
+            unlocks.seenUnlockAnim.normal[cid] = false;
+          }
+          if (unlocks.endless[cid] || loadTotalCount("normal", cid) >= 5) {
+            unlocks.endless[cid] = true;
+            unlocks.seenUnlockAnim.endless[cid] = false;
+          }
+        });
+        unlocks.replayVersion = UNLOCK_REPLAY_VERSION;
+        saveUnlockState(unlocks);
       }
 
       function saveUnlockState(unlocks) {
@@ -5475,7 +5638,7 @@
 
         let metaChanged = false;
         if (currentUpdateKey && meta.lastSeenUpdateKey !== currentUpdateKey) {
-          pushNewsItem("アップデートが来てます！", new Date().toISOString());
+          pushNewsItem("アップデートが来ています！", new Date().toISOString());
           meta.lastSeenUpdateKey = currentUpdateKey;
           metaChanged = true;
         }
@@ -5568,7 +5731,7 @@
         const items = loadNewsItems();
         homeNewsListEl.innerHTML = items
           .map((item) => {
-            const isUpdate = item.kind === "update" || item.text === "アップデートが来てます！";
+            const isUpdate = item.kind === "update" || item.text === "アップデートが来ています！" || item.text === "アップデートが来てます！";
             const isUnlock = !isUpdate && (item.kind === "unlock" || /が解放されました！$/.test(item.text));
             const dateCls = isUpdate
               ? "home-news-date is-update"
@@ -5880,14 +6043,47 @@
       }
 
       function closeSortDropdown() {
-        if (sortDropdownEl) sortDropdownEl.classList.remove("open");
+        if (sortDropdownEl) {
+          sortDropdownEl.classList.remove("open");
+          sortDropdownEl.scrollTop = 0;
+        }
         if (btnSortMenuEl) btnSortMenuEl.setAttribute("aria-expanded", "false");
+      }
+
+      function positionSortDropdown() {
+        if (!sortDropdownEl || !btnSortMenuEl || typeof btnSortMenuEl.getBoundingClientRect !== "function") return;
+        const rect = btnSortMenuEl.getBoundingClientRect();
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 800;
+        const spaceBelow = vh - rect.bottom - 16;
+        const spaceAbove = rect.top - 16;
+        if (spaceBelow >= 200 || spaceBelow >= spaceAbove) {
+          sortDropdownEl.style.top = `${Math.round(rect.bottom + 6)}px`;
+          sortDropdownEl.style.bottom = "auto";
+          sortDropdownEl.style.maxHeight = `${Math.max(150, Math.min(280, Math.floor(spaceBelow)))}px`;
+        } else {
+          sortDropdownEl.style.top = "auto";
+          sortDropdownEl.style.bottom = `${Math.round(vh - rect.top + 6)}px`;
+          sortDropdownEl.style.maxHeight = `${Math.max(150, Math.min(280, Math.floor(spaceAbove)))}px`;
+        }
+        sortDropdownEl.style.right = `${Math.max(12, Math.round(vw - rect.right))}px`;
       }
 
       function toggleSortDropdown() {
         if (!sortDropdownEl) return;
         const isOpen = sortDropdownEl.classList.toggle("open");
         if (btnSortMenuEl) btnSortMenuEl.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        if (isOpen) {
+          positionSortDropdown();
+          sortDropdownEl.scrollTop = 0;
+          if (typeof requestAnimationFrame === "function") {
+            requestAnimationFrame(() => {
+              if (sortDropdownEl) sortDropdownEl.scrollTop = 0;
+            });
+          }
+        } else {
+          sortDropdownEl.scrollTop = 0;
+        }
       }
 
       // Screen navigation
@@ -5907,7 +6103,7 @@
           btnSoundToggleEl.classList.toggle("hidden", name === "records");
         }
         if (appEl) {
-          appEl.classList.toggle("wide", name === "analysis");
+          appEl.classList.toggle("wide", name === "analysis" || name === "modeSelect");
           appEl.classList.toggle("records-wide", name === "records");
         }
         if (homeCodePanelEl) {
@@ -7352,13 +7548,39 @@
       }
 
       function syncRecordsControlsUi(allRecords) {
+        const isEndless = recordsMainMode === "endless";
         const isRecent = recordsSortMode === "recent";
-        btnSortBestEl.classList.toggle("active", !isRecent);
-        btnSortBestEl.setAttribute("aria-checked", !isRecent ? "true" : "false");
+        const splitIdx = isEndless ? -1 : getSplitSortIndex(recordsSortMode);
+        const isBest = recordsSortMode === "best" || (isEndless && getSplitSortIndex(recordsSortMode) >= 0);
+
+        btnSortBestEl.classList.toggle("active", isBest);
+        btnSortBestEl.setAttribute("aria-checked", isBest ? "true" : "false");
         btnSortRecentEl.classList.toggle("active", isRecent);
         btnSortRecentEl.setAttribute("aria-checked", isRecent ? "true" : "false");
+
+        if (sortSplitGroupEl) {
+          sortSplitGroupEl.classList.toggle("hidden", isEndless);
+        }
+        const splitLabels = getActiveSplitSortLabels(recordsCourseId);
+        btnSortSplitEls.forEach((btn, idx) => {
+          if (!btn) return;
+          const active = !isEndless && splitIdx === idx;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-checked", active ? "true" : "false");
+        });
+        sortLabelSplitEls.forEach((labelEl, idx) => {
+          if (!labelEl) return;
+          labelEl.textContent = `${splitLabels[idx]} が速い順`;
+        });
+
         if (sortMenuLabelEl) {
-          sortMenuLabelEl.textContent = isRecent ? "直近" : "ベストタイム";
+          if (isRecent) {
+            sortMenuLabelEl.textContent = "直近";
+          } else if (splitIdx >= 0) {
+            sortMenuLabelEl.textContent = `${splitLabels[splitIdx]} 速い順`;
+          } else {
+            sortMenuLabelEl.textContent = "ベストタイム";
+          }
         }
 
         tagFilterBtnEls.forEach((btn) => {
@@ -7366,7 +7588,7 @@
           btn.classList.toggle("active", tag === recordsTagFilter);
         });
 
-        const showYearFilter = recordsCourseId === "gendai" || recordsCourseId === "senjichu";
+        const showYearFilter = getCourse(recordsCourseId).targets.length > 1;
         yearFilterWrapEl.classList.toggle("hidden", !showYearFilter);
 
         if (showYearFilter) {
@@ -7429,6 +7651,8 @@
         const enteringFromOutside = prevState !== "records" && prevState !== "analysis";
         if (changedContext) {
           selectedRecordIds.clear();
+          recordsSortMode = "best";
+          closeSortDropdown();
           recordsYearFilter = "all";
           recordsTagFilter = "all";
           allSplitsExpanded = false;
@@ -7466,6 +7690,9 @@
         const course = getCourse(recordsCourseId);
 
         if (recordsMainMode === "endless") {
+          if (getSplitSortIndex(recordsSortMode) >= 0) {
+            recordsSortMode = "best";
+          }
           const bestRecords = loadEndlessRecords(course.id);
           const recentRecords = loadRecentEndlessRecords(course.id);
           const sourceRecords = recordsSortMode === "recent" ? recentRecords : bestRecords;
@@ -7474,7 +7701,7 @@
 
           const filtered = sourceRecords.filter((rec) => {
             if (
-              (course.id === "gendai" || course.id === "senjichu") &&
+              course.targets.length > 1 &&
               recordsYearFilter !== "all"
             ) {
               const hasYear = (Array.isArray(rec.rounds) ? rec.rounds : []).some(
@@ -7635,16 +7862,23 @@
           return;
         }
 
-        // Normal mode course records (muzai / gendai / senjichu)
+        // Normal mode course records (muzai / gendai / senjichu / secret courses)
         const bestRecords = loadRecords(course.id);
         const recentRecords = loadRecentRecords(course.id);
-        const sourceRecords = recordsSortMode === "recent" ? recentRecords : bestRecords;
+        const splitSortIdx = getSplitSortIndex(recordsSortMode);
+        const splitSortLabels = getActiveSplitSortLabels(course.id);
+        const sourceRecords =
+          recordsSortMode === "recent"
+            ? recentRecords
+            : splitSortIdx >= 0
+              ? mergeUniqueRecords(bestRecords, recentRecords)
+              : bestRecords;
         const totalCount = loadTotalCount("normal", course.id);
         syncRecordsControlsUi(sourceRecords);
 
         const filtered = sourceRecords.filter((rec) => {
           if (
-            (course.id === "gendai" || course.id === "senjichu") &&
+            course.targets.length > 1 &&
             recordsYearFilter !== "all" &&
             rec.year !== recordsYearFilter
           ) {
@@ -7659,9 +7893,16 @@
         const sortedList =
           recordsSortMode === "recent"
             ? sortRecordsRecentFirst(filtered).slice(0, TOP_LIMIT)
-            : sortRecordsFastestFirst(filtered).slice(0, TOP_LIMIT);
+            : splitSortIdx >= 0
+              ? sortRecordsBySplit(filtered, splitSortIdx).slice(0, TOP_LIMIT)
+              : sortRecordsFastestFirst(filtered).slice(0, TOP_LIMIT);
         const badgeLabels = getBestSplitBadgeLabels(course.id);
-        const scopeLabel = recordsSortMode === "recent" ? "直近100件" : "ベスト100件";
+        const scopeLabel =
+          recordsSortMode === "recent"
+            ? "直近100件"
+            : splitSortIdx >= 0
+              ? `${splitSortLabels[splitSortIdx]}最速順`
+              : "ベスト100件";
 
         recordsHeadingEl.textContent = `ノーマル：${course.name}（${scopeLabel}）`;
         recordsStat1LabelEl.textContent = "最速タイム";
@@ -7697,7 +7938,12 @@
           selectionBarEl.style.display = "none";
           btnToggleAllSplits.style.visibility = "hidden";
         } else {
-          const sortLabel = recordsSortMode === "recent" ? "直近順（ベスト順位に関係なく直近100件）" : "ベストタイム順（ベスト100件）";
+          const sortLabel =
+            recordsSortMode === "recent"
+              ? "直近順（ベスト順位に関係なく直近100件）"
+              : splitSortIdx >= 0
+                ? `${splitSortLabels[splitSortIdx]}の速い順（上位100件）`
+                : "ベストタイム順（ベスト100件）";
           recordsSubtitleEl.textContent = `ノーマル（${course.name}）${sortLabel}・${sortedList.length} 件を表示中`;
           recordsTableEl.style.display = "table";
           recordsEmptyEl.style.display = "none";
@@ -7739,7 +7985,7 @@
             });
 
             const rankClass =
-              recordsSortMode === "best"
+              recordsSortMode !== "recent"
                 ? rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : ""
                 : "";
 
@@ -7776,6 +8022,17 @@
               timeLine.appendChild(tag);
             }
             inlineWrap.appendChild(timeLine);
+
+            if (splitSortIdx >= 0) {
+              const splitVal = getRecordSplitMs(record, splitSortIdx);
+              const splitPill = document.createElement("span");
+              splitPill.className = "split-sort-pill";
+              splitPill.textContent =
+                splitVal < Infinity
+                  ? `${splitSortLabels[splitSortIdx]}: ${formatSeconds(splitVal, 3)}秒`
+                  : `${splitSortLabels[splitSortIdx]}: --`;
+              inlineWrap.appendChild(splitPill);
+            }
 
             if (bestSplitIndices.length > 0) {
               const badgesWrap = document.createElement("div");
@@ -8587,11 +8844,26 @@
         });
       }
 
+      if (sortDropdownEl && document.body && typeof document.body.appendChild === "function") {
+        document.body.appendChild(sortDropdownEl);
+      }
+
+      if (sortDropdownEl) {
+        sortDropdownEl.addEventListener("click", (e) => e.stopPropagation());
+      }
+
       if (sortMenuWrapEl) {
         sortMenuWrapEl.addEventListener("click", (e) => e.stopPropagation());
       }
 
       window.addEventListener("click", () => closeSortDropdown());
+      window.addEventListener("resize", () => closeSortDropdown());
+      if (typeof document.querySelector === "function") {
+        const recordsListWrapEl = document.querySelector(".records-list-wrap");
+        if (recordsListWrapEl) {
+          recordsListWrapEl.addEventListener("scroll", () => closeSortDropdown());
+        }
+      }
 
       btnSortBestEl.addEventListener("click", (e) => {
         if (e && typeof e.stopPropagation === "function") e.stopPropagation();
@@ -8613,6 +8885,21 @@
           autoSelectAllRecords = true;
           renderRecords(recordsMainMode, recordsCourseId);
         }
+      });
+
+      btnSortSplitEls.forEach((btn, idx) => {
+        if (!btn) return;
+        const modeName = `split_${idx}`;
+        btn.addEventListener("click", (e) => {
+          if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+          playButtonClickSound();
+          closeSortDropdown();
+          if (recordsSortMode !== modeName) {
+            recordsSortMode = modeName;
+            autoSelectAllRecords = true;
+            renderRecords(recordsMainMode, recordsCourseId);
+          }
+        });
       });
 
       selectYearFilterEl.addEventListener("change", () => {
@@ -8881,6 +9168,7 @@
 
       // Initialize
       initChainOverlays();
+      initUnlockReplayMigration();
       initNewsSystem();
       renderHome();
     })();
