@@ -1077,7 +1077,7 @@
 
     .era-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 6px;
       width: 100%;
       padding: 4px;
@@ -1086,7 +1086,15 @@
       border: 1px solid var(--border);
     }
 
+    @media (max-width: 640px) {
+      .era-tabs {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     .mode-tab {
+      position: relative;
+      overflow: hidden;
       padding: 9px 10px;
       border: none;
       border-radius: 10px;
@@ -1101,21 +1109,50 @@
     }
 
     .era-tabs .mode-tab {
-      padding: 8px 8px;
-      font-size: 0.85rem;
+      padding: 8px 6px;
+      font-size: 0.82rem;
       border-radius: 8px;
     }
 
-    /* Mode select screen */
-    .mode-select-list {
+    .era-tabs .mode-tab.is-locked {
+      color: rgba(203, 213, 225, 0.72);
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .tab-chain-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.85;
+    }
+
+    .tab-chain-overlay svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Mode select screen (left 2x primary courses, right 1x secret courses) */
+    .mode-select-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      width: 100%;
+      max-width: 560px;
+      align-items: stretch;
+    }
+
+    .mode-select-col {
       display: flex;
       flex-direction: column;
       gap: 14px;
-      width: 100%;
-      max-width: 380px;
     }
 
     .btn-course {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       padding: 16px 22px;
       border-radius: 16px;
@@ -1128,7 +1165,128 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      min-height: 70px;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .secret-col .btn-course {
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 8px;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .secret-col .btn-course-title {
+      font-size: 1.12rem;
+    }
+
+    .secret-col .btn-course-sub {
+      font-size: 0.7rem;
+      line-height: 1.25;
+      padding: 2px 7px;
+    }
+
+    .btn-course.is-locked {
+      filter: brightness(0.76) saturate(0.6);
+      border-color: rgba(148, 163, 184, 0.34);
+    }
+
+    .btn-course.is-locked:hover {
+      filter: brightness(0.86) saturate(0.7);
+    }
+
+    .btn-course.is-locked .btn-course-title {
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .btn-course.is-locked .btn-course-sub.lock-hint {
+      position: relative;
+      z-index: 2;
+      background: rgba(2, 6, 23, 0.82);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      line-height: 1.28;
+    }
+
+    .chain-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chain-overlay svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .chain-rattling {
+      animation: chainRattle 0.4s ease-in-out;
+    }
+
+    @keyframes chainRattle {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-4px, 1px) rotate(-1.6deg); }
+      30% { transform: translate(4px, -1px) rotate(1.6deg); }
+      45% { transform: translate(-3px, -1px) rotate(-1.2deg); }
+      60% { transform: translate(3px, 1px) rotate(1.1deg); }
+      75% { transform: translate(-2px, 0) rotate(-0.6deg); }
+      90% { transform: translate(1px, 0) rotate(0.4deg); }
+    }
+
+    .chain-overlay.chain-unlocking {
+      animation: chainFadeAway 0.85s ease-out forwards;
+    }
+
+    .chain-overlay.chain-unlocking .chain-strand-a {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: chainBreakA 0.85s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
+    }
+
+    .chain-overlay.chain-unlocking .chain-strand-b {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: chainBreakB 0.85s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
+    }
+
+    .chain-overlay.chain-unlocking .chain-lock-core {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: lockSnap 0.65s ease-out forwards;
+    }
+
+    @keyframes chainBreakA {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      25% { transform: translate(-8px, -10px) rotate(-12deg) scale(1.06); opacity: 1; }
+      100% { transform: translate(-64px, -54px) rotate(-42deg) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes chainBreakB {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      25% { transform: translate(8px, 10px) rotate(12deg) scale(1.06); opacity: 1; }
+      100% { transform: translate(64px, 54px) rotate(42deg) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes lockSnap {
+      0% { transform: scale(1); opacity: 1; filter: brightness(1); }
+      22% { transform: scale(1.38) rotate(10deg); opacity: 1; filter: brightness(2.2); }
+      100% { transform: scale(0.2) translateY(38px) rotate(35deg); opacity: 0; }
+    }
+
+    @keyframes chainFadeAway {
+      0%, 70% { opacity: 1; }
+      100% { opacity: 0; }
     }
 
     .btn-course:active {
@@ -1191,6 +1349,48 @@
 
     .btn-course.course-senjichu .btn-course-sub {
       color: #fca5a5;
+    }
+
+    .btn-course.course-kyusai {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(126, 34, 206, 0.28));
+      border-color: rgba(168, 85, 247, 0.48);
+    }
+
+    .btn-course.course-kyusai:hover {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.34), rgba(126, 34, 206, 0.4));
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.28);
+    }
+
+    .btn-course.course-kyusai .btn-course-sub {
+      color: #d8b4fe;
+    }
+
+    .btn-course.course-genkei {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(180, 83, 9, 0.28));
+      border-color: rgba(245, 158, 11, 0.48);
+    }
+
+    .btn-course.course-genkei:hover {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.34), rgba(180, 83, 9, 0.4));
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-course.course-genkei .btn-course-sub {
+      color: #fde68a;
+    }
+
+    .btn-course.course-rigai {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.22), rgba(15, 118, 110, 0.28));
+      border-color: rgba(20, 184, 166, 0.48);
+    }
+
+    .btn-course.course-rigai:hover {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.34), rgba(15, 118, 110, 0.4));
+      box-shadow: 0 8px 24px rgba(20, 184, 166, 0.28);
+    }
+
+    .btn-course.course-rigai .btn-course-sub {
+      color: #99f6e4;
     }
 
     .year-tag {
@@ -2752,6 +2952,14 @@
       margin-bottom: 3px;
     }
 
+    .home-news-date.is-update {
+      color: #a3e635;
+    }
+
+    .home-news-date.is-unlock {
+      color: #38bdf8;
+    }
+
     .home-news-text {
       display: block;
       font-size: 0.86rem;
@@ -2760,9 +2968,165 @@
       word-break: break-word;
     }
 
+    .home-code-panel {
+      position: fixed;
+      top: 50%;
+      right: calc(50% + 344px);
+      transform: translateY(-50%);
+      width: clamp(230px, calc(50vw - 368px), 300px);
+      background: rgba(19, 28, 49, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(12px);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .code-panel-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .code-input-field {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(11, 17, 32, 0.85);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .code-input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .code-input-field::placeholder {
+      color: rgba(148, 163, 184, 0.65);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .code-instruction {
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+      min-height: 2.9em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .code-actions {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-code-back {
+      flex: 1;
+      padding: 8px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-code-back:hover {
+      background: #243559;
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+
+    .btn-code-submit {
+      flex: 1.15;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #041322;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+      transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-code-submit:hover {
+      background: linear-gradient(135deg, #7dd3fc, #0ea5e9);
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.4);
+    }
+
+    .btn-code-submit:active {
+      transform: translateY(1px);
+    }
+
+    .news-toast {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      z-index: 80;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 16px rgba(239, 68, 68, 0.22);
+      color: #f8fafc;
+      font-size: 0.85rem;
+      font-weight: 800;
+      animation: toastSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .news-toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+      flex-shrink: 0;
+    }
+
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     @media (max-width: 1180px) {
       body {
         flex-direction: column;
+      }
+
+      .home-code-panel {
+        position: static;
+        transform: none;
+        width: 100%;
+        max-width: 640px;
+        margin-top: 16px;
       }
 
       .home-news-panel {
@@ -2923,19 +3287,80 @@
       <h2 id="mode-select-title" style="font-size: 1.55rem; font-weight: 800;">ノーマル：コースを選択</h2>
       <p id="mode-select-subtitle" class="subtitle">挑戦する時代を選んでください（対象年号のいずれかを入力して Enter）</p>
 
-      <div class="mode-select-list">
-        <button id="btn-course-muzai" class="btn-course course-muzai" type="button">
-          <span class="btn-course-title">無罪</span>
-          <span class="btn-course-sub">1986</span>
-        </button>
-        <button id="btn-course-gendai" class="btn-course course-gendai" type="button">
-          <span class="btn-course-title">現代</span>
-          <span class="btn-course-sub">2015 〜 2027</span>
-        </button>
-        <button id="btn-course-senjichu" class="btn-course course-senjichu" type="button">
-          <span class="btn-course-title">戦時中</span>
-          <span class="btn-course-sub">1940 〜 1945</span>
-        </button>
+      <div class="mode-select-grid">
+        <div class="mode-select-col primary-col">
+          <button id="btn-course-muzai" class="btn-course course-muzai" type="button">
+            <span class="btn-course-title">無罪</span>
+            <span class="btn-course-sub">1986</span>
+          </button>
+          <button id="btn-course-gendai" class="btn-course course-gendai" type="button">
+            <span class="btn-course-title">現代</span>
+            <span class="btn-course-sub">2015 〜 2027</span>
+          </button>
+          <button id="btn-course-senjichu" class="btn-course course-senjichu" type="button">
+            <span class="btn-course-title">戦時中</span>
+            <span class="btn-course-sub">1940 〜 1945</span>
+          </button>
+        </div>
+        <div class="mode-select-col secret-col">
+          <button id="btn-course-kyusai" class="btn-course course-kyusai is-locked" type="button">
+            <span class="btn-course-title">救済</span>
+            <span id="course-sub-kyusai" class="btn-course-sub hidden"></span>
+            <div id="chain-overlay-kyusai" class="chain-overlay" aria-hidden="true">
+              <svg viewBox="0 0 180 76" preserveAspectRatio="none">
+                <g class="chain-strand-a" stroke="#94a3b8" stroke-width="5" stroke-dasharray="11 6" fill="none" stroke-linecap="round">
+                  <line x1="-10" y1="6" x2="190" y2="70" />
+                  <line x1="-10" y1="10" x2="190" y2="74" stroke="#475569" stroke-width="2" />
+                </g>
+                <g class="chain-strand-b" stroke="#cbd5e1" stroke-width="5" stroke-dasharray="11 6" fill="none" stroke-linecap="round">
+                  <line x1="-10" y1="70" x2="190" y2="6" />
+                  <line x1="-10" y1="66" x2="190" y2="2" stroke="#475569" stroke-width="2" />
+                </g>
+                <g class="chain-lock-core">
+                  <circle cx="90" cy="38" r="11" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5" opacity="0.72" />
+                </g>
+              </svg>
+            </div>
+          </button>
+          <button id="btn-course-genkei" class="btn-course course-genkei is-locked" type="button">
+            <span class="btn-course-title">減刑</span>
+            <span id="course-sub-genkei" class="btn-course-sub hidden"></span>
+            <div id="chain-overlay-genkei" class="chain-overlay" aria-hidden="true">
+              <svg viewBox="0 0 180 76" preserveAspectRatio="none">
+                <g class="chain-strand-a" stroke="#94a3b8" stroke-width="5" stroke-dasharray="11 6" fill="none" stroke-linecap="round">
+                  <line x1="-10" y1="6" x2="190" y2="70" />
+                  <line x1="-10" y1="10" x2="190" y2="74" stroke="#475569" stroke-width="2" />
+                </g>
+                <g class="chain-strand-b" stroke="#cbd5e1" stroke-width="5" stroke-dasharray="11 6" fill="none" stroke-linecap="round">
+                  <line x1="-10" y1="70" x2="190" y2="6" />
+                  <line x1="-10" y1="66" x2="190" y2="2" stroke="#475569" stroke-width="2" />
+                </g>
+                <g class="chain-lock-core">
+                  <circle cx="90" cy="38" r="11" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5" opacity="0.72" />
+                </g>
+              </svg>
+            </div>
+          </button>
+          <button id="btn-course-rigai" class="btn-course course-rigai is-locked" type="button">
+            <span class="btn-course-title">理外</span>
+            <span id="course-sub-rigai" class="btn-course-sub hidden"></span>
+            <div id="chain-overlay-rigai" class="chain-overlay" aria-hidden="true">
+              <svg viewBox="0 0 180 76" preserveAspectRatio="none">
+                <g class="chain-strand-a" stroke="#94a3b8" stroke-width="5" stroke-dasharray="11 6" fill="none" stroke-linecap="round">
+                  <line x1="-10" y1="6" x2="190" y2="70" />
+                  <line x1="-10" y1="10" x2="190" y2="74" stroke="#475569" stroke-width="2" />
+                </g>
+                <g class="chain-strand-b" stroke="#cbd5e1" stroke-width="5" stroke-dasharray="11 6" fill="none" stroke-linecap="round">
+                  <line x1="-10" y1="70" x2="190" y2="6" />
+                  <line x1="-10" y1="66" x2="190" y2="2" stroke="#475569" stroke-width="2" />
+                </g>
+                <g class="chain-lock-core">
+                  <circle cx="90" cy="38" r="11" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5" opacity="0.72" />
+                </g>
+              </svg>
+            </div>
+          </button>
+        </div>
       </div>
 
       <div class="button-group">
@@ -3087,6 +3512,9 @@
               <button id="tab-muzai" class="mode-tab active" type="button" role="tab" aria-selected="true">無罪</button>
               <button id="tab-gendai" class="mode-tab" type="button" role="tab" aria-selected="false">現代</button>
               <button id="tab-senjichu" class="mode-tab" type="button" role="tab" aria-selected="false">戦時中</button>
+              <button id="tab-kyusai" class="mode-tab is-locked" type="button" role="tab" aria-selected="false">救済<span id="tab-chain-kyusai" class="tab-chain-overlay" aria-hidden="true"><svg viewBox="0 0 100 36" preserveAspectRatio="none"><line x1="-6" y1="3" x2="106" y2="33" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 5" /><line x1="-6" y1="33" x2="106" y2="3" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="7 5" /></svg></span></button>
+              <button id="tab-genkei" class="mode-tab is-locked" type="button" role="tab" aria-selected="false">減刑<span id="tab-chain-genkei" class="tab-chain-overlay" aria-hidden="true"><svg viewBox="0 0 100 36" preserveAspectRatio="none"><line x1="-6" y1="3" x2="106" y2="33" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 5" /><line x1="-6" y1="33" x2="106" y2="3" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="7 5" /></svg></span></button>
+              <button id="tab-rigai" class="mode-tab is-locked" type="button" role="tab" aria-selected="false">理外<span id="tab-chain-rigai" class="tab-chain-overlay" aria-hidden="true"><svg viewBox="0 0 100 36" preserveAspectRatio="none"><line x1="-6" y1="3" x2="106" y2="33" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 5" /><line x1="-6" y1="33" x2="106" y2="3" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="7 5" /></svg></span></button>
             </div>
           </div>
 
@@ -3258,9 +3686,24 @@
     </section>
   </main>
 
+  <aside id="home-code-panel" class="home-code-panel" aria-label="コード入力">
+    <div class="code-panel-title">コード入力</div>
+    <input id="code-input" class="code-input-field" type="text" inputmode="numeric" maxlength="4" placeholder="半角で入力" autocomplete="off" aria-label="コード入力欄" />
+    <p id="code-instruction" class="code-instruction">解放したい年代を入力してください。</p>
+    <div class="code-actions">
+      <button id="btn-code-back" class="btn-code-back hidden" type="button">年代入力<br />に戻る</button>
+      <button id="btn-code-submit" class="btn-code-submit" type="button">確定</button>
+    </div>
+  </aside>
+
   <aside id="home-news-panel" class="home-news-panel" aria-label="お知らせ">
     <div id="home-news-list" class="home-news-list"></div>
   </aside>
+
+  <div id="news-toast" class="news-toast hidden" role="status" aria-live="polite">
+    <span class="news-toast-dot" aria-hidden="true"></span>
+    <span id="news-toast-text">新たなお知らせが来ています！</span>
+  </div>
 
   <div id="milestone-celebration-layer" class="milestone-celebration-layer hidden" aria-hidden="true">
     <div id="milestone-bg-text" class="milestone-bg-text" aria-hidden="true"></div>
@@ -3291,6 +3734,13 @@
       const ENDLESS_STORAGE_KEY = "key_trainer_1986_enter_endless_v2";
       const GENDAI_ENDLESS_STORAGE_KEY = "key_trainer_gendai_endless_v2";
       const SENJICHU_ENDLESS_STORAGE_KEY = "key_trainer_senjichu_endless_v2";
+      const KYUSAI_STORAGE_KEY = "key_trainer_kyusai_records_v1";
+      const GENKEI_STORAGE_KEY = "key_trainer_genkei_records_v1";
+      const RIGAI_STORAGE_KEY = "key_trainer_rigai_records_v1";
+      const KYUSAI_ENDLESS_STORAGE_KEY = "key_trainer_kyusai_endless_v2";
+      const GENKEI_ENDLESS_STORAGE_KEY = "key_trainer_genkei_endless_v2";
+      const RIGAI_ENDLESS_STORAGE_KEY = "key_trainer_rigai_endless_v2";
+      const UNLOCK_STORAGE_KEY = "key_trainer_unlocks_v1";
       const NEWS_STORAGE_KEY = "key_trainer_news_items_v1";
       const NEWS_META_STORAGE_KEY = "key_trainer_news_meta_v1";
       const NEWS_LIMIT = 100;
@@ -3331,6 +3781,13 @@
       const VALID_TAG_IDS = new Set(SUIT_TAGS.map((t) => t.id));
 
       const UPDATE_HISTORY = [
+        {
+          date: "2026/12/29/1:00",
+          items: [
+            "ノーマルモード・エンドレスモードに新たなモードを3つ追加しました。それに伴い、タイトル画面に「コード入力」を追加しました。",
+            "お知らせをすぐに確認できるよう、右上に通知が出るようになりました。"
+          ]
+        },
         {
           date: "2026/12/28 1:00",
           items: [
@@ -3394,10 +3851,73 @@
           hintCountdown: "カウントダウンに合わせて入力！（1940〜1945 のいずれか → Enter）",
           hintActive: "1940〜1945 のいずれかを入力して Enter（Backspaceで修正可）",
           hintEndlessActive: "1940〜1945 のいずれか＋Enter をミスなく入力してください"
+        },
+        kyusai: {
+          id: "kyusai",
+          name: "救済",
+          secret: true,
+          storageKey: KYUSAI_STORAGE_KEY,
+          recentStorageKey: `${KYUSAI_STORAGE_KEY}_recent_v1`,
+          countStorageKey: `${KYUSAI_STORAGE_KEY}_count_v1`,
+          endlessStorageKey: KYUSAI_ENDLESS_STORAGE_KEY,
+          endlessRecentStorageKey: `${KYUSAI_ENDLESS_STORAGE_KEY}_recent_v1`,
+          endlessCountStorageKey: `${KYUSAI_ENDLESS_STORAGE_KEY}_count_v1`,
+          targets: ["1759"],
+          rangeLabel: "1759",
+          placeholder: "1759 と入力して Enter",
+          hintCountdown: "カウントダウンに合わせて入力！（1759 → Enter）",
+          hintActive: "「1759」を入力して Enter を押してください（Backspaceで修正可）",
+          hintEndlessActive: "「1 → 7 → 5 → 9 → Enter」をミスなく入力してください"
+        },
+        genkei: {
+          id: "genkei",
+          name: "減刑",
+          secret: true,
+          storageKey: GENKEI_STORAGE_KEY,
+          recentStorageKey: `${GENKEI_STORAGE_KEY}_recent_v1`,
+          countStorageKey: `${GENKEI_STORAGE_KEY}_count_v1`,
+          endlessStorageKey: GENKEI_ENDLESS_STORAGE_KEY,
+          endlessRecentStorageKey: `${GENKEI_ENDLESS_STORAGE_KEY}_recent_v1`,
+          endlessCountStorageKey: `${GENKEI_ENDLESS_STORAGE_KEY}_count_v1`,
+          targets: ["1992"],
+          rangeLabel: "1992",
+          placeholder: "1992 と入力して Enter",
+          hintCountdown: "カウントダウンに合わせて入力！（1992 → Enter）",
+          hintActive: "「1992」を入力して Enter を押してください（Backspaceで修正可）",
+          hintEndlessActive: "「1 → 9 → 9 → 2 → Enter」をミスなく入力してください"
+        },
+        rigai: {
+          id: "rigai",
+          name: "理外",
+          secret: true,
+          storageKey: RIGAI_STORAGE_KEY,
+          recentStorageKey: `${RIGAI_STORAGE_KEY}_recent_v1`,
+          countStorageKey: `${RIGAI_STORAGE_KEY}_count_v1`,
+          endlessStorageKey: RIGAI_ENDLESS_STORAGE_KEY,
+          endlessRecentStorageKey: `${RIGAI_ENDLESS_STORAGE_KEY}_recent_v1`,
+          endlessCountStorageKey: `${RIGAI_ENDLESS_STORAGE_KEY}_count_v1`,
+          targets: ["2004"],
+          rangeLabel: "2004",
+          placeholder: "2004 と入力して Enter",
+          hintCountdown: "カウントダウンに合わせて入力！（2004 → Enter）",
+          hintActive: "「2004」を入力して Enter を押してください（Backspaceで修正可）",
+          hintEndlessActive: "「2 → 0 → 0 → 4 → Enter」をミスなく入力してください"
         }
       };
 
-      const COURSE_IDS = ["muzai", "gendai", "senjichu"];
+      const COURSE_IDS = ["muzai", "gendai", "senjichu", "kyusai", "genkei", "rigai"];
+      const SECRET_COURSE_IDS = ["kyusai", "genkei", "rigai"];
+      const ALWAYS_UNLOCKED_YEARS = new Set([
+        "1940", "1941", "1942", "1943", "1944", "1945",
+        "1986",
+        "2015", "2016", "2017", "2018", "2019", "2020",
+        "2021", "2022", "2023", "2024", "2025", "2026", "2027"
+      ]);
+      const SECRET_CODES = {
+        "1759": { courseId: "kyusai", prompt: "この年代で獲得した称号は？", answer: "英雄" },
+        "1992": { courseId: "genkei", prompt: "この年代にふさわしい人物は？", answer: "松井秀喜" },
+        "2004": { courseId: "rigai", prompt: "この年代にふさわしい人物は？", answer: "本田圭佑" }
+      };
 
       function getCourse(courseId) {
         return COURSES[courseId] || COURSES.muzai;
@@ -3438,7 +3958,10 @@
       }
 
       function getBestSplitBadgeLabels(courseId) {
-        return courseId === "muzai" ? SPLIT_LABELS : GENERIC_SPLIT_LABELS;
+        const course = getCourse(courseId);
+        return course.targets.length === 1
+          ? getSplitLabelsForYear(course.targets[0])
+          : GENERIC_SPLIT_LABELS;
       }
 
       const CODE_CHAR_MAP = {
@@ -3474,8 +3997,14 @@
       const homeEndlessBestGendaiEl = document.getElementById("home-endless-best-gendai");
       const homeEndlessBestSenjichuEl = document.getElementById("home-endless-best-senjichu");
       const homeCountEl = document.getElementById("home-count");
+      const homeCodePanelEl = document.getElementById("home-code-panel");
+      const codeInputEl = document.getElementById("code-input");
+      const codeInstructionEl = document.getElementById("code-instruction");
+      const btnCodeBackEl = document.getElementById("btn-code-back");
+      const btnCodeSubmitEl = document.getElementById("btn-code-submit");
       const homeNewsPanelEl = document.getElementById("home-news-panel");
       const homeNewsListEl = document.getElementById("home-news-list");
+      const newsToastEl = document.getElementById("news-toast");
       const modeSelectBadgeEl = document.getElementById("mode-select-badge");
       const modeSelectTitleEl = document.getElementById("mode-select-title");
       const modeSelectSubtitleEl = document.getElementById("mode-select-subtitle");
@@ -3545,7 +4074,30 @@
       const eraTabEls = {
         muzai: document.getElementById("tab-muzai"),
         gendai: document.getElementById("tab-gendai"),
-        senjichu: document.getElementById("tab-senjichu")
+        senjichu: document.getElementById("tab-senjichu"),
+        kyusai: document.getElementById("tab-kyusai"),
+        genkei: document.getElementById("tab-genkei"),
+        rigai: document.getElementById("tab-rigai")
+      };
+      const eraTabChainEls = {
+        kyusai: document.getElementById("tab-chain-kyusai"),
+        genkei: document.getElementById("tab-chain-genkei"),
+        rigai: document.getElementById("tab-chain-rigai")
+      };
+      const secretCourseBtnEls = {
+        kyusai: document.getElementById("btn-course-kyusai"),
+        genkei: document.getElementById("btn-course-genkei"),
+        rigai: document.getElementById("btn-course-rigai")
+      };
+      const secretCourseSubEls = {
+        kyusai: document.getElementById("course-sub-kyusai"),
+        genkei: document.getElementById("course-sub-genkei"),
+        rigai: document.getElementById("course-sub-rigai")
+      };
+      const secretChainOverlayEls = {
+        kyusai: document.getElementById("chain-overlay-kyusai"),
+        genkei: document.getElementById("chain-overlay-genkei"),
+        rigai: document.getElementById("chain-overlay-rigai")
       };
       const btnToggleAllSplits = document.getElementById("btn-toggle-all-splits");
       const btnSoundToggleEl = document.getElementById("btn-sound-toggle");
@@ -4118,6 +4670,187 @@
         }
       }
 
+      // Heavy low-pitched iron-chain rattle ("ガシャンッ…ゴシャッ！") when clicking a locked course/tab
+      function playChainRattleSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const emitHeavyLinkClank = (t0, baseFreq, amp, dur) => {
+            // 1. Heavy iron mass thump (gives weight and thickness)
+            const thud = ctx.createOscillator();
+            const thudG = ctx.createGain();
+            thud.type = "triangle";
+            thud.frequency.setValueAtTime(175 + (baseFreq - 290) * 0.28, t0);
+            thud.frequency.exponentialRampToValueAtTime(62 + (baseFreq - 290) * 0.11, t0 + Math.min(0.14, dur));
+            thudG.gain.setValueAtTime(0.0001, t0);
+            thudG.gain.exponentialRampToValueAtTime(Math.max(0.001, amp * 0.22), t0 + 0.004);
+            thudG.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.min(0.14, dur));
+            thud.connect(thudG);
+            thudG.connect(ctx.destination);
+            thud.start(t0);
+            thud.stop(t0 + Math.min(0.15, dur + 0.01));
+
+            // 2. Low-pitched inharmonic iron resonance partials
+            const ratios = [1.0, 1.43, 2.09, 2.86];
+            ratios.forEach((ratio, rIdx) => {
+              const osc = ctx.createOscillator();
+              const lp = ctx.createBiquadFilter();
+              const og = ctx.createGain();
+              osc.type = rIdx % 2 === 0 ? "sawtooth" : "triangle";
+              const fStart = baseFreq * ratio;
+              osc.frequency.setValueAtTime(fStart, t0);
+              osc.frequency.exponentialRampToValueAtTime(fStart * 0.89, t0 + dur);
+              lp.type = "lowpass";
+              lp.frequency.setValueAtTime(1950, t0);
+              const partialPeak = amp * (rIdx === 0 ? 0.11 : rIdx === 1 ? 0.075 : rIdx === 2 ? 0.05 : 0.032);
+              og.gain.setValueAtTime(0.0001, t0);
+              og.gain.exponentialRampToValueAtTime(Math.max(0.0005, partialPeak), t0 + 0.003);
+              og.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * (rIdx >= 2 ? 0.72 : 1.0));
+              osc.connect(lp);
+              lp.connect(og);
+              og.connect(ctx.destination);
+              osc.start(t0);
+              osc.stop(t0 + dur + 0.012);
+            });
+
+            // 3. Low-mid thick iron scrape noise
+            const nLen = Math.max(1, Math.floor(ctx.sampleRate * dur));
+            const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+            const ch = nBuf.getChannelData(0);
+            for (let i = 0; i < nLen; i++) {
+              const env = Math.exp(-i / (nLen * 0.28));
+              ch[i] = (Math.random() * 2 - 1) * env;
+            }
+            const lowSrc = ctx.createBufferSource();
+            lowSrc.buffer = nBuf;
+            const lowBp = ctx.createBiquadFilter();
+            lowBp.type = "bandpass";
+            lowBp.frequency.setValueAtTime(620 + (baseFreq - 290) * 2.5, t0);
+            lowBp.Q.setValueAtTime(2.2, t0);
+            const lowG = ctx.createGain();
+            lowG.gain.setValueAtTime(Math.max(0.001, amp * 0.34), t0);
+            lowG.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            lowSrc.connect(lowBp);
+            lowBp.connect(lowG);
+            lowG.connect(ctx.destination);
+            lowSrc.start(t0);
+            lowSrc.stop(t0 + dur + 0.006);
+
+            // 4. Restrained mid-high metallic clack noise (no tinny jingle)
+            const midSrc = ctx.createBufferSource();
+            midSrc.buffer = nBuf;
+            const midBp = ctx.createBiquadFilter();
+            midBp.type = "bandpass";
+            midBp.frequency.setValueAtTime(1550 + (baseFreq - 290) * 5.2, t0);
+            midBp.Q.setValueAtTime(3.2, t0);
+            const midG = ctx.createGain();
+            midG.gain.setValueAtTime(Math.max(0.001, amp * 0.16), t0);
+            midG.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.78);
+            midSrc.connect(midBp);
+            midBp.connect(midG);
+            midG.connect(ctx.destination);
+            midSrc.start(t0);
+            midSrc.stop(t0 + dur + 0.006);
+          };
+
+          // Slow, heavy 6-hit inertial iron chain sway
+          const hits = [
+            { t: 0.0,   f: 330, amp: 1.15, dur: 0.115 },
+            { t: 0.052, f: 410, amp: 0.78, dur: 0.088 },
+            { t: 0.115, f: 295, amp: 1.05, dur: 0.125 },
+            { t: 0.195, f: 365, amp: 1.18, dur: 0.130 },
+            { t: 0.260, f: 430, amp: 0.74, dur: 0.095 },
+            { t: 0.345, f: 305, amp: 0.68, dur: 0.140 }
+          ];
+          hits.forEach((h) => emitHeavyLinkClank(now + h.t, h.f, h.amp, h.dur));
+        } catch {
+          // Ignore audio errors
+        }
+      }
+
+      // Realistic padlock key-turn unlock ("カチャッ…ガチャッ！") + subtle falling chain clatter
+      function playChainBreakSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+
+          const makeClickNoise = (t0, dur, freq, q, peak) => {
+            const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+            }
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(freq, t0);
+            bp.Q.setValueAtTime(q, t0);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(Math.max(0.001, peak), t0);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            src.connect(bp);
+            bp.connect(g);
+            g.connect(ctx.destination);
+            src.start(t0);
+            src.stop(t0 + dur + 0.006);
+          };
+
+          const makeMetalTone = (t0, type, fStart, fEnd, dur, peak) => {
+            const osc = ctx.createOscillator();
+            const lp = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(fStart, t0);
+            osc.frequency.exponentialRampToValueAtTime(fEnd, t0 + dur);
+            lp.type = "lowpass";
+            lp.frequency.setValueAtTime(2800, t0);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(Math.max(0.0005, peak), t0 + 0.002);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(lp);
+            lp.connect(g);
+            g.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.008);
+          };
+
+          // 1. Key pin tumbler click ("カチャ") at 0.00s
+          makeClickNoise(now, 0.032, 2400, 3.8, 0.24);
+          makeMetalTone(now, "square", 1650, 1180, 0.03, 0.06);
+          makeMetalTone(now + 0.022, "triangle", 2480, 1920, 0.028, 0.055);
+
+          // 2. Heavy bolt turning ("ガッ") at 0.095s
+          const tBolt = now + 0.095;
+          makeClickNoise(tBolt, 0.055, 760, 2.0, 0.34);
+          makeMetalTone(tBolt, "triangle", 210, 82, 0.08, 0.26);
+          makeMetalTone(tBolt, "sawtooth", 390, 260, 0.06, 0.1);
+
+          // 3. Padlock shackle popping open ("チャッ！") at 0.128s
+          const tSnap = now + 0.128;
+          makeClickNoise(tSnap, 0.058, 1950, 3.4, 0.36);
+          makeMetalTone(tSnap, "square", 780, 560, 0.068, 0.11);
+          makeMetalTone(tSnap, "triangle", 1190, 890, 0.062, 0.09);
+          makeMetalTone(tSnap, "sine", 1840, 1480, 0.055, 0.07);
+
+          // 4. Released heavy iron chain settling down ("ゴシャッ") at 0.205s & 0.275s
+          [
+            { t: 0.205, f: 310, nf: 780, amp: 0.72, dur: 0.095 },
+            { t: 0.275, f: 365, nf: 920, amp: 0.45, dur: 0.11 }
+          ].forEach((c) => {
+            const t0 = now + c.t;
+            makeClickNoise(t0, c.dur, c.nf, 2.4, c.amp * 0.26);
+            makeMetalTone(t0, "sawtooth", c.f, c.f * 0.85, c.dur, c.amp * 0.09);
+            makeMetalTone(t0, "triangle", c.f * 1.44, c.f * 1.24, c.dur * 0.85, c.amp * 0.065);
+          });
+        } catch {
+          // Ignore audio errors
+        }
+      }
+
       // Crackers + bright party horn on endless score milestones (slightly higher pitch from 1,000,000 pt)
       function playMilestoneCelebrationSound(milestoneValue = 0) {
         const ctx = ensureAudioContext();
@@ -4218,17 +4951,21 @@
       let endlessLastRoundMs = null;
       let endlessMissStartTime = 0;
 
-      let lastSavedRecordIds = { muzai: null, gendai: null, senjichu: null };
-      let lastSavedEndlessIds = { muzai: null, gendai: null, senjichu: null };
+      let lastSavedRecordIds = { muzai: null, gendai: null, senjichu: null, kyusai: null, genkei: null, rigai: null };
+      let lastSavedEndlessIds = { muzai: null, gendai: null, senjichu: null, kyusai: null, genkei: null, rigai: null };
       let allSplitsExpanded = false;
-      let memoryFallbackByCourse = { muzai: [], gendai: [], senjichu: [] };
-      let memoryFallbackRecentByCourse = { muzai: [], gendai: [], senjichu: [] };
-      let memoryFallbackCountByCourse = { muzai: 0, gendai: 0, senjichu: 0 };
-      let memoryFallbackEndlessByCourse = { muzai: [], gendai: [], senjichu: [] };
-      let memoryFallbackEndlessRecentByCourse = { muzai: [], gendai: [], senjichu: [] };
-      let memoryFallbackEndlessCountByCourse = { muzai: 0, gendai: 0, senjichu: 0 };
+      let memoryFallbackByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [] };
+      let memoryFallbackRecentByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [] };
+      let memoryFallbackCountByCourse = { muzai: 0, gendai: 0, senjichu: 0, kyusai: 0, genkei: 0, rigai: 0 };
+      let memoryFallbackEndlessByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [] };
+      let memoryFallbackEndlessRecentByCourse = { muzai: [], gendai: [], senjichu: [], kyusai: [], genkei: [], rigai: [] };
+      let memoryFallbackEndlessCountByCourse = { muzai: 0, gendai: 0, senjichu: 0, kyusai: 0, genkei: 0, rigai: 0 };
       let memoryFallbackNewsItems = [];
       let memoryFallbackNewsMeta = null;
+      let memoryFallbackUnlocks = null;
+      let newsToastTimerId = null;
+      let codeStep = 1;
+      let activeSecretYear = null;
       let storageAvailable = true;
 
       function checkStorageAvailable() {
@@ -4578,7 +5315,91 @@
         }
       }
 
-      function pushNewsItem(text, isoTimestamp = new Date().toISOString()) {
+      function createDefaultUnlocks() {
+        return {
+          normal: { kyusai: false, genkei: false, rigai: false },
+          endless: { kyusai: false, genkei: false, rigai: false },
+          seenUnlockAnim: {
+            normal: { kyusai: false, genkei: false, rigai: false },
+            endless: { kyusai: false, genkei: false, rigai: false }
+          }
+        };
+      }
+
+      function loadUnlockState() {
+        const base = createDefaultUnlocks();
+        const merge = (raw) => {
+          if (!raw || typeof raw !== "object") return base;
+          SECRET_COURSE_IDS.forEach((cid) => {
+            if (raw.normal && raw.normal[cid]) base.normal[cid] = true;
+            if (raw.endless && raw.endless[cid]) base.endless[cid] = true;
+            if (raw.seenUnlockAnim && raw.seenUnlockAnim.normal && raw.seenUnlockAnim.normal[cid]) {
+              base.seenUnlockAnim.normal[cid] = true;
+            }
+            if (raw.seenUnlockAnim && raw.seenUnlockAnim.endless && raw.seenUnlockAnim.endless[cid]) {
+              base.seenUnlockAnim.endless[cid] = true;
+            }
+          });
+          return base;
+        };
+        if (!storageAvailable) return merge(memoryFallbackUnlocks);
+        try {
+          const text = localStorage.getItem(UNLOCK_STORAGE_KEY);
+          if (!text) return base;
+          return merge(JSON.parse(text));
+        } catch {
+          return merge(memoryFallbackUnlocks);
+        }
+      }
+
+      function saveUnlockState(unlocks) {
+        memoryFallbackUnlocks = JSON.parse(JSON.stringify(unlocks));
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(unlocks));
+        } catch {
+          // ignore
+        }
+      }
+
+      function isCourseUnlocked(mode, courseId) {
+        if (!SECRET_COURSE_IDS.includes(courseId)) return true;
+        const unlocks = loadUnlockState();
+        const isEndless = mode === "endless";
+        if (isEndless) {
+          return Boolean(unlocks.endless[courseId] || loadTotalCount("normal", courseId) >= 5);
+        }
+        return Boolean(unlocks.normal[courseId]);
+      }
+
+      function unlockCourse(mode, courseId) {
+        if (!SECRET_COURSE_IDS.includes(courseId)) return false;
+        const unlocks = loadUnlockState();
+        const bucket = mode === "endless" ? "endless" : "normal";
+        if (unlocks[bucket][courseId]) return false;
+        unlocks[bucket][courseId] = true;
+        unlocks.seenUnlockAnim[bucket][courseId] = false;
+        saveUnlockState(unlocks);
+        const course = getCourse(courseId);
+        const label = mode === "endless" ? "エンドレス" : "ノーマル";
+        pushNewsItem(`${label}：${course.name}が解放されました！`, new Date().toISOString(), true);
+        return true;
+      }
+
+      function showNewsToast() {
+        if (!newsToastEl) return;
+        if (newsToastTimerId !== null) {
+          clearTimeout(newsToastTimerId);
+          newsToastTimerId = null;
+        }
+        newsToastEl.classList.remove("hidden");
+        newsToastTimerId = setTimeout(() => {
+          newsToastEl.classList.add("hidden");
+          newsToastTimerId = null;
+        }, 4000);
+      }
+
+      function pushNewsItem(text, isoTimestamp = new Date().toISOString(), notify = true) {
         const items = loadNewsItems();
         const entry = {
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -4587,6 +5408,12 @@
         };
         const next = [entry, ...items].slice(0, NEWS_LIMIT);
         saveNewsItems(next);
+        if (notify) {
+          showNewsToast();
+        }
+        if (state === "home") {
+          renderHomeNews();
+        }
         return entry;
       }
 
@@ -4625,7 +5452,7 @@
                 dateKeysSet.add(getLocalDateKey(d));
               }
             });
-            pushNewsItem("君の最速伝説は、ここから始まる！", earliestIso || new Date().toISOString());
+            pushNewsItem("君の最速伝説は、ここから始まる！", earliestIso || new Date().toISOString(), false);
             meta.firstRecordNewsAdded = true;
 
             if (dateKeysSet.size > 0) {
@@ -4740,14 +5567,21 @@
         if (!homeNewsListEl) return;
         const items = loadNewsItems();
         homeNewsListEl.innerHTML = items
-          .map(
-            (item) => `
+          .map((item) => {
+            const isUpdate = item.kind === "update" || item.text === "アップデートが来てます！";
+            const isUnlock = !isUpdate && (item.kind === "unlock" || /が解放されました！$/.test(item.text));
+            const dateCls = isUpdate
+              ? "home-news-date is-update"
+              : isUnlock
+                ? "home-news-date is-unlock"
+                : "home-news-date";
+            return `
               <div class="home-news-item">
-                <span class="home-news-date">${escapeHtml(formatNewsDate(item.timestamp))}</span>
+                <span class="${dateCls}">${escapeHtml(formatNewsDate(item.timestamp))}</span>
                 <span class="home-news-text">${escapeHtml(item.text)}</span>
               </div>
-            `
-          )
+            `;
+          })
           .join("");
       }
 
@@ -4786,6 +5620,10 @@
         saveRecentRecords(nextRecentTop, course.id);
         saveTotalCount("normal", course.id, nextTotal);
         lastSavedRecordIds[course.id] = entry.id;
+
+        if (SECRET_COURSE_IDS.includes(course.id) && nextTotal >= 5) {
+          unlockCourse("endless", course.id);
+        }
 
         const rankIdx = nextBestTop.findIndex((r) => r.id === entry.id);
         const rank = rankIdx >= 0 ? rankIdx + 1 : null;
@@ -5072,6 +5910,9 @@
           appEl.classList.toggle("wide", name === "analysis");
           appEl.classList.toggle("records-wide", name === "records");
         }
+        if (homeCodePanelEl) {
+          homeCodePanelEl.classList.toggle("hidden", name !== "home");
+        }
         if (homeNewsPanelEl) {
           homeNewsPanelEl.classList.toggle("hidden", name !== "home");
         }
@@ -5127,6 +5968,16 @@
         startHomeDrumTimer();
       }
 
+      function triggerChainRattle(el) {
+        if (!el) return;
+        el.classList.remove("chain-rattling");
+        void el.offsetWidth;
+        el.classList.add("chain-rattling");
+        setTimeout(() => {
+          el.classList.remove("chain-rattling");
+        }, 420);
+      }
+
       function renderModeSelect(mode = "normal") {
         stopAnimationLoop();
         hideEndlessMissOverlay();
@@ -5142,6 +5993,65 @@
           modeSelectBadgeEl.textContent = "NORMAL MODE";
           modeSelectTitleEl.textContent = "ノーマル：コースを選択";
           modeSelectSubtitleEl.textContent = "挑戦する時代を選んでください（対象年号のいずれかを入力して Enter）";
+        }
+
+        const unlocks = loadUnlockState();
+        let anyBreakPlayed = false;
+        SECRET_COURSE_IDS.forEach((cid) => {
+          const btn = secretCourseBtnEls[cid];
+          const sub = secretCourseSubEls[cid];
+          const overlay = secretChainOverlayEls[cid];
+          const course = getCourse(cid);
+          const unlocked = isCourseUnlocked(pendingSelectMode, cid);
+          if (unlocked && !unlocks[pendingSelectMode][cid]) {
+            unlocks[pendingSelectMode][cid] = true;
+            saveUnlockState(unlocks);
+          }
+
+          if (!unlocked) {
+            if (btn) btn.classList.add("is-locked");
+            if (overlay) {
+              overlay.classList.remove("hidden");
+              overlay.classList.remove("chain-unlocking");
+            }
+            if (sub) {
+              if (pendingSelectMode === "endless") {
+                sub.innerHTML = "ノーマルを5回<br />クリアで解放";
+                sub.className = "btn-course-sub lock-hint";
+              } else {
+                sub.textContent = "";
+                sub.className = "btn-course-sub hidden";
+              }
+            }
+          } else {
+            if (btn) btn.classList.remove("is-locked");
+            if (sub) {
+              sub.textContent = course.rangeLabel;
+              sub.className = "btn-course-sub";
+            }
+            const seenAnim = unlocks.seenUnlockAnim[pendingSelectMode][cid];
+            if (!seenAnim) {
+              unlocks.seenUnlockAnim[pendingSelectMode][cid] = true;
+              saveUnlockState(unlocks);
+              anyBreakPlayed = true;
+              if (overlay) {
+                overlay.classList.remove("hidden");
+                overlay.classList.remove("chain-unlocking");
+                void overlay.offsetWidth;
+                overlay.classList.add("chain-unlocking");
+                setTimeout(() => {
+                  overlay.classList.remove("chain-unlocking");
+                  overlay.classList.add("hidden");
+                }, 860);
+              }
+            } else if (overlay) {
+              overlay.classList.remove("chain-unlocking");
+              overlay.classList.add("hidden");
+            }
+          }
+        });
+        if (anyBreakPlayed) {
+          playChainBreakSound();
         }
         showScreen("modeSelect");
       }
@@ -6527,6 +7437,10 @@
           autoSelectAllRecords = true;
         }
 
+        if (!isCourseUnlocked(recordsMainMode, recordsCourseId)) {
+          recordsCourseId = "muzai";
+        }
+
         Object.entries(modeTabEls).forEach(([modeKey, el]) => {
           if (!el) return;
           const active = recordsMainMode === modeKey;
@@ -6537,8 +7451,13 @@
         Object.entries(eraTabEls).forEach(([courseKey, el]) => {
           if (!el) return;
           const active = recordsCourseId === courseKey;
+          const unlocked = isCourseUnlocked(recordsMainMode, courseKey);
           el.classList.toggle("active", active);
+          el.classList.toggle("is-locked", !unlocked);
           el.setAttribute("aria-selected", active ? "true" : "false");
+          if (eraTabChainEls[courseKey]) {
+            eraTabChainEls[courseKey].classList.toggle("hidden", unlocked);
+          }
         });
 
         storageWarningEl.style.display = storageAvailable ? "none" : "block";
@@ -7530,6 +8449,19 @@
         playButtonClickSound();
         startPractice(pendingSelectMode, "senjichu");
       });
+      SECRET_COURSE_IDS.forEach((cid) => {
+        const btn = secretCourseBtnEls[cid];
+        if (!btn) return;
+        btn.addEventListener("click", () => {
+          if (!isCourseUnlocked(pendingSelectMode, cid)) {
+            playChainRattleSound();
+            triggerChainRattle(btn);
+            return;
+          }
+          playButtonClickSound();
+          startPractice(pendingSelectMode, cid);
+        });
+      });
       document.getElementById("btn-mode-select-back").addEventListener("click", () => {
         playButtonClickSound("back");
         renderHome();
@@ -7586,6 +8518,11 @@
       Object.entries(eraTabEls).forEach(([courseKey, el]) => {
         if (!el) return;
         el.addEventListener("click", () => {
+          if (!isCourseUnlocked(recordsMainMode, courseKey)) {
+            playChainRattleSound();
+            triggerChainRattle(el);
+            return;
+          }
           if (recordsCourseId !== courseKey) {
             playButtonClickSound();
             renderRecords(recordsMainMode, courseKey);
@@ -7751,7 +8688,199 @@
         renderHome();
       });
 
+      function resetCodePanelToStep1(instructionText = "解放したい年代を入力してください。") {
+        codeStep = 1;
+        activeSecretYear = null;
+        if (codeInputEl) {
+          codeInputEl.value = "";
+          codeInputEl.maxLength = 4;
+          codeInputEl.placeholder = "半角で入力";
+          codeInputEl.setAttribute("inputmode", "numeric");
+        }
+        if (codeInstructionEl) {
+          codeInstructionEl.textContent = instructionText;
+        }
+        if (btnCodeBackEl) {
+          btnCodeBackEl.classList.add("hidden");
+        }
+      }
+
+      function enterCodePanelStep2(yearKey) {
+        const spec = SECRET_CODES[yearKey];
+        if (!spec) return;
+        codeStep = 2;
+        activeSecretYear = yearKey;
+        if (codeInputEl) {
+          codeInputEl.value = "";
+          codeInputEl.maxLength = 20;
+          codeInputEl.placeholder = "漢字で入力";
+          codeInputEl.setAttribute("inputmode", "text");
+        }
+        if (codeInstructionEl) {
+          codeInstructionEl.textContent = spec.prompt;
+        }
+        if (btnCodeBackEl) {
+          btnCodeBackEl.classList.remove("hidden");
+        }
+      }
+
+      function handleCodeSubmit() {
+        if (!codeInputEl || !codeInstructionEl) return;
+        const rawVal = String(codeInputEl.value || "");
+        if (codeStep === 1) {
+          const val = rawVal.replace(/[^0-9]/g, "").slice(0, 4);
+          codeInputEl.value = val;
+          if (Object.prototype.hasOwnProperty.call(SECRET_CODES, val)) {
+            const spec = SECRET_CODES[val];
+            if (isCourseUnlocked("normal", spec.courseId)) {
+              playButtonClickSound();
+              codeInstructionEl.textContent = "この年代は既に解放されています。";
+            } else {
+              playButtonClickSound();
+              enterCodePanelStep2(val);
+            }
+            return;
+          }
+          if (ALWAYS_UNLOCKED_YEARS.has(val)) {
+            playButtonClickSound();
+            codeInstructionEl.textContent = "その年代は既に解放されています。";
+            return;
+          }
+          playLifeLostSound();
+          codeInstructionEl.textContent = "その年代は解放できません。";
+          return;
+        }
+
+        // Step 2: check secret keyword
+        const spec = activeSecretYear ? SECRET_CODES[activeSecretYear] : null;
+        if (!spec) {
+          resetCodePanelToStep1();
+          return;
+        }
+        const trimmed = rawVal.trim();
+        if (trimmed === spec.answer) {
+          playPinPonSound();
+          unlockCourse("normal", spec.courseId);
+          const course = getCourse(spec.courseId);
+          resetCodePanelToStep1(`ノーマル：${course.name}が解放されました！`);
+        } else {
+          playLifeLostSound();
+          codeInstructionEl.textContent = "コードが間違っています。";
+        }
+      }
+
+      if (codeInputEl) {
+        codeInputEl.addEventListener("input", () => {
+          const v = String(codeInputEl.value || "");
+          if (codeStep === 1) {
+            codeInputEl.value = v.replace(/[^0-9]/g, "").slice(0, 4);
+          } else {
+            codeInputEl.value = v.slice(0, 20);
+          }
+        });
+        codeInputEl.addEventListener("keydown", (event) => {
+          if (isEnterKey(event) && !event.repeat) {
+            event.preventDefault();
+            handleCodeSubmit();
+          }
+        });
+      }
+      if (btnCodeSubmitEl) {
+        btnCodeSubmitEl.addEventListener("click", handleCodeSubmit);
+      }
+      if (btnCodeBackEl) {
+        btnCodeBackEl.addEventListener("click", () => {
+          playButtonClickSound("back");
+          resetCodePanelToStep1();
+        });
+      }
+
+      // Build realistic interlocking rectangular-link iron chain SVG (diagonal X + padlock on buttons)
+      function buildChainOverlaySvg(idPrefix, isCompact = false) {
+        const W = isCompact ? 104 : 180;
+        const H = isCompact ? 38 : 76;
+        const gradId = `ironGrad_${idPrefix}`;
+        const linkGradId = `ironSide_${idPrefix}`;
+        const linkCount = isCompact ? 6 : 8;
+        const linkW = isCompact ? 14 : 21;
+        const linkH = isCompact ? 7 : 10.5;
+        const linkRx = isCompact ? 1.8 : 2.6;
+        const step = isCompact ? 19.5 : 25.5;
+        const barW = isCompact ? 11.5 : 17;
+        const barH = isCompact ? 3.0 : 4.2;
+
+        const buildStrand = (clsName, angleDeg) => {
+          const startX = -((linkCount - 1) * step) / 2;
+          let outerLinks = "";
+          let innerLinks = "";
+          for (let i = 0; i < linkCount; i++) {
+            const x = startX + i * step;
+            // Rectangular outer link frame (dark shadow border + metallic body + top specular rim)
+            outerLinks += `
+              <g transform="translate(${x.toFixed(1)}, 0)">
+                <rect x="${(-linkW / 2).toFixed(1)}" y="${(-linkH / 2).toFixed(1)}" width="${linkW}" height="${linkH}" rx="${linkRx}" ry="${linkRx}" fill="none" stroke="#090d16" stroke-width="${isCompact ? 3.4 : 4.8}" />
+                <rect x="${(-linkW / 2).toFixed(1)}" y="${(-linkH / 2).toFixed(1)}" width="${linkW}" height="${linkH}" rx="${linkRx}" ry="${linkRx}" fill="none" stroke="url(#${gradId})" stroke-width="${isCompact ? 2.1 : 3.0}" />
+                <line x1="${(-linkW / 2 + 2).toFixed(1)}" y1="${(-linkH / 2 + 0.5).toFixed(1)}" x2="${(linkW / 2 - 2).toFixed(1)}" y2="${(-linkH / 2 + 0.5).toFixed(1)}" stroke="rgba(248,250,252,0.55)" stroke-width="${isCompact ? 0.6 : 0.85}" stroke-linecap="round" />
+              </g>`;
+            // Interlocking perpendicular rectangular link bridging between adjacent links
+            if (i < linkCount - 1) {
+              const midX = x + step / 2;
+              innerLinks += `
+                <g transform="translate(${midX.toFixed(1)}, 0)">
+                  <rect x="${(-barW / 2).toFixed(1)}" y="${(-barH / 2).toFixed(1)}" width="${barW}" height="${barH}" rx="${isCompact ? 0.8 : 1.1}" ry="${isCompact ? 0.8 : 1.1}" fill="url(#${linkGradId})" stroke="#090d16" stroke-width="${isCompact ? 0.9 : 1.2}" />
+                  <line x1="${(-barW / 2 + 1.5).toFixed(1)}" y1="${(-barH / 2 + 0.65).toFixed(1)}" x2="${(barW / 2 - 1.5).toFixed(1)}" y2="${(-barH / 2 + 0.65).toFixed(1)}" stroke="rgba(248,250,252,0.62)" stroke-width="${isCompact ? 0.55 : 0.75}" stroke-linecap="round" />
+                </g>`;
+            }
+          }
+          return `<g transform="translate(${W / 2}, ${H / 2}) rotate(${angleDeg})"><g class="${clsName}">${outerLinks}${innerLinks}</g></g>`;
+        };
+
+        const angle = isCompact ? 18 : 22;
+        const padlock = isCompact
+          ? ""
+          : `
+            <g transform="translate(${W / 2}, ${H / 2})">
+              <g class="chain-lock-core">
+                <path d="M-7,-3 V-10 A7,7 0 0 1 7,-10 V-3" fill="none" stroke="#090d16" stroke-width="5.2" stroke-linecap="round" />
+                <path d="M-7,-3 V-10 A7,7 0 0 1 7,-10 V-3" fill="none" stroke="url(#${gradId})" stroke-width="3.0" stroke-linecap="round" />
+                <rect x="-11" y="-5" width="22" height="17" rx="3" ry="3" fill="url(#${gradId})" stroke="#090d16" stroke-width="1.8" />
+                <rect x="-8.5" y="-2.5" width="17" height="12" rx="1.5" ry="1.5" fill="none" stroke="rgba(15,23,42,0.45)" stroke-width="1" />
+                <circle cx="0" cy="2.2" r="2.1" fill="#090d16" />
+                <rect x="-1.1" y="3.2" width="2.2" height="4.2" rx="0.8" fill="#090d16" />
+              </g>
+            </g>`;
+
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f1f5f9" />
+              <stop offset="32%" stop-color="#94a3b8" />
+              <stop offset="68%" stop-color="#475569" />
+              <stop offset="100%" stop-color="#1e293b" />
+            </linearGradient>
+            <linearGradient id="${linkGradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#cbd5e1" />
+              <stop offset="48%" stop-color="#64748b" />
+              <stop offset="100%" stop-color="#1e293b" />
+            </linearGradient>
+          </defs>
+          ${buildStrand("chain-strand-a", angle)}
+          ${buildStrand("chain-strand-b", -angle)}
+          ${padlock}
+        </svg>`;
+      }
+
+      function initChainOverlays() {
+        SECRET_COURSE_IDS.forEach((cid) => {
+          const btnOv = secretChainOverlayEls[cid];
+          if (btnOv) btnOv.innerHTML = buildChainOverlaySvg(`btn_${cid}`, false);
+          const tabOv = eraTabChainEls[cid];
+          if (tabOv) tabOv.innerHTML = buildChainOverlaySvg(`tab_${cid}`, true);
+        });
+      }
+
       // Initialize
+      initChainOverlays();
       initNewsSystem();
       renderHome();
     })();
